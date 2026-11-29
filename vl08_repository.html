@@ -1015,7 +1015,7 @@ Führe git push, git reset und git push --force nur nach meiner Rückfrage aus.<
   <summary>Typischer Fehler: Repository im Repository</summary>
   <div class="details-body">
     <p>Sie haben das Repository geklont, und der Agent legt darin ein neues Projekt mit eigenem <code>git init</code> an. Dann steckt ein zweiter Ordner <code>.git</code> in einem Unterordner. Git behandelt diesen Unterordner als fremdes Repository und speichert seinen Inhalt nicht mit. Auf GitHub erscheint der Ordner grau und lässt sich nicht öffnen; der Code darin fehlt bei der Abgabe.</p>
-    <p>Prüfen: Im Terminal im Projektordner zeigt <code>git status</code> bei so einem Unterordner nur den Ordnernamen. Abhilfe: Den inneren Ordner <code>.git</code> im Unterordner löschen, dann <code>git add .</code> und committen. Die Anweisung oben enthält deshalb den Satz zu <code>git init</code>.</p>
+    <p>Prüfen: Im Terminal im Projektordner zeigt <code>git status</code> bei so einem Unterordner nur den Ordnernamen. Abhilfe: Den inneren Ordner <code>.git</code> im Unterordner löschen, dann <code>git add .</code> und committen. Wurde der Unterordner schon einmal committet, vorher <code>git rm --cached ordnername</code> ausführen. Die Anweisung oben enthält deshalb den Satz zu <code>git init</code>.</p>
   </div>
 </details>
 
