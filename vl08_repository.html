@@ -771,8 +771,8 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
   <tr><td>Vorgänger</td><td><code>b71e004</code></td><td>Commits bilden eine Kette; so lässt sich jeder frühere Stand wiederherstellen</td></tr>
 </table>
 
-<h2><span class="num">3</span>Simulator: erst ausprobieren, dann am echten Rechner</h2>
-<p class="lead">Im Team, etwa 15 Minuten. Ausgangslage: Das Repository wurde auf GitHub angelegt und geklont. Bearbeiten Sie Dateien, stellen Sie sie mit <code>git add</code> bereit, committen und pushen Sie. Mit „Partnerin pusht“ arbeitet Ihre Teampartnerin parallel. Die Ausgaben im Terminal sind den echten Meldungen von Git nachgebildet, gekürzt auf das Wesentliche.</p>
+<h2><span class="num">3</span>Simulator</h2>
+<p class="lead">Hier können Sie testen, wie Git funktioniert. Im Team, etwa 15 Minuten. Ausgangslage: Das Repository wurde auf GitHub angelegt und geklont. Bearbeiten Sie Dateien, stellen Sie sie mit <code>git add</code> bereit, committen und pushen Sie. Mit „Partnerin pusht“ arbeitet Ihre Teampartnerin parallel. Die Ausgaben im Terminal sind den echten Meldungen von Git nachgebildet, gekürzt auf das Wesentliche. Die Missionen stehen unter dem Simulator.</p>
 
 <div class="sim" id="sim">
   <div class="sim-cols">
@@ -2170,7 +2170,8 @@ keine Fangfragen.</code></pre>
   if (EDIT) (function () {
     body.classList.add("editing");
     document.querySelectorAll("main details").forEach(function (d) { d.open = true; });
-    var KEY = "vl08-edit-" + location.pathname;
+    var KEY = "vl08-edit2-" + location.pathname;
+    try { window.localStorage.removeItem("vl08-edit-" + location.pathname); } catch (e) {}
     var saved = {};
     try { saved = JSON.parse(store.get(KEY) || "{}") || {}; } catch (e) { saved = {}; }
 
@@ -2214,7 +2215,7 @@ keine Fangfragen.</code></pre>
       el._orig = el.innerText.trim();
       els.push(el);
     });
-    els.forEach(function (el, i) { if (saved[i] !== undefined) el.innerHTML = saved[i].html; });
+    els.forEach(function (el) { if (saved.hasOwnProperty(el._orig)) el.innerHTML = saved[el._orig]; });
 
     // Klicks auf Übungen im Bearbeitungsmodus nicht auslösen
     document.querySelector("main").addEventListener("click", function (e) {
@@ -2251,7 +2252,7 @@ keine Fangfragen.</code></pre>
     document.body.appendChild(bar);
     function save() {
       var s = {};
-      els.forEach(function (el, i) { if (el.innerText.trim() !== el._orig) s[i] = { html: el.innerHTML }; });
+      els.forEach(function (el) { if (el.innerText.trim() !== el._orig) s[el._orig] = el.innerHTML; });
       store.set(KEY, JSON.stringify(s));
       var n = changes().length;
       document.getElementById("ed-n").textContent = n ? n + " Änderung" + (n > 1 ? "en" : "") : "";
