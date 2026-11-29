@@ -547,6 +547,27 @@
   .edit-attr { margin-top: 0.5rem; background: #FFFBEB; border: 1px dashed var(--amber); border-radius: 6px; padding: 0.45rem 0.7rem; font-size: 0.88rem; }
   .edit-attr::before { content: attr(data-label); display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #B45309; margin-bottom: 0.15rem; }
   body.editing .opt-t { flex: 1; }
+
+  /* Projektphasen */
+  .phases { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; margin: 0.6rem 0 1rem; }
+  @media (max-width: 760px) { .phases { grid-template-columns: repeat(2, 1fr); } }
+  .ph { background: var(--card); border: 1px solid var(--border); border-top: 4px solid #CBD5E1; border-radius: 8px; padding: 0.45rem 0.6rem; font-size: 0.85rem; color: var(--text); }
+  .ph b { display: block; color: var(--thws-navy); font-size: 0.8rem; }
+  .ph small { display: block; color: var(--muted); font-size: 0.75rem; line-height: 1.3; margin-top: 0.15rem; }
+  .ph.done { border-top-color: var(--success); color: var(--muted); }
+  .ph.now { border-top-color: var(--thws-orange); background: #FFF4EC; font-weight: 700; }
+
+  /* Einstieg Dateichaos */
+  .chaos { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 0.6rem; margin: 1rem 0 0.5rem; }
+  .chaos-head, .chaos button { display: grid; grid-template-columns: 1fr 130px 60px; gap: 0.5rem; padding: 0.4rem 0.7rem; }
+  .chaos-head { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 700; }
+  .chaos button { width: 100%; text-align: left; background: #fff; border: 1px solid transparent; border-radius: 6px; font-family: var(--mono); font-size: 0.92rem; cursor: pointer; color: var(--text); }
+  .chaos button span:not(:first-child) { color: var(--muted); font-size: 0.82rem; }
+  .chaos button:hover { background: #FFF4EC; border-color: #FDBA74; }
+  .chaos button.sel { background: #FFF4EC; border-color: var(--thws-orange); }
+  .chaos-fb { min-height: 1rem; }
+  .chaos-fb p { margin: 0.3rem 0; }
+  .chaos-git { margin-top: 1rem; }
 </style>
 </head>
 <body class="os-win">
@@ -583,8 +604,8 @@
 <section class="hero">
   <p class="kicker">Modul M5 · Vorlesung 08 · Mo 30.11.2026</p>
   <h1>Vom Konzept zum Repository</h1>
-  <p>Ihr Konzept für das TM-Lerntool steht. Heute bekommt das Projekt einen Ort, an dem beide Teammitglieder am selben Code arbeiten und jeder Stand gespeichert bleibt: ein Git-Repository auf GitHub, mit virtueller Umgebung, <code>requirements.txt</code>, <code>.gitignore</code> und README.</p>
-  <p>Am Ende der Vorlesung hat jedes Team sein Repository angelegt. Bis Mittwoch, 02.12., ist <code>profhofmann</code> als Collaborator eingeladen.</p>
+  <p>Ihr Konzept für das TM-Lerntool steht? Heute bekommt das Projekt einen Ort, an dem beide Teammitglieder am selben Code arbeiten und jeder Stand gespeichert bleibt: ein Git-Repository auf GitHub, mit virtueller Umgebung, <code>requirements.txt</code>, <code>.gitignore</code> und README.</p>
+  <p>Am Ende der Vorlesung hat jedes Team sein Repository angelegt. Bis Mittwoch, 02.12., ist <code>profhofmann</code> als Collaborator einzuladen.</p>
   <div class="meta">
     <div><b>Dauer</b>90 Minuten, davon 25 Minuten live am Rechner</div>
     <div><b>Mitbringen</b>Laptop mit Python, VS Code und Git, GitHub-Account</div>
@@ -593,7 +614,7 @@
 </section>
 
 <div class="note-box">
-  <p><b>Vor der Vorlesung prüfen:</b> Terminal in VS Code öffnen und <code>git --version</code> eingeben. Erscheint eine Versionsnummer, ist Git installiert. Unter Windows sonst Git von <code>git-scm.com</code> installieren. Unter macOS bietet das System beim ersten Aufruf die Installation der Command Line Tools an.</p>
+  <p><b>Prüfen:</b> Terminal in VS Code öffnen und <code>git --version</code> eingeben. Erscheint eine Versionsnummer, ist Git installiert. Unter Windows sonst Git von <code>git-scm.com</code> installieren. Unter macOS bietet das System beim ersten Aufruf die Installation der Command Line Tools an.</p>
 </div>
 
 <h2><span class="num">0</span>Lernziele</h2>
@@ -624,48 +645,63 @@
   </div>
 </div>
 
+<h3>Wo das Projekt steht</h3>
+<div class="phases">
+  <div class="ph done"><b>23.11.</b>Ausgabe</div>
+  <div class="ph done"><b>25.11.</b>Themenwahl</div>
+  <div class="ph now"><b>30.11.</b>Repository<small>heute</small></div>
+  <div class="ph"><b>02.12.</b>Betreuung 01<small>Konzept, User Flow, Repository</small></div>
+  <div class="ph"><b>09.12.</b>Entwurf<small>zwei Wireframes</small></div>
+  <div class="ph"><b>16.12.</b>Betreuung 02<small>Hauptthema läuft lokal</small></div>
+  <div class="ph"><b>21.12.</b>Testplan</div>
+  <div class="ph"><b>13.01.</b>Betreuung 03</div>
+  <div class="ph"><b>17.01.</b>Abgabe<small>Stand des Repositorys</small></div>
+  <div class="ph"><b>18./20.01.</b>Präsentation</div>
+</div>
+
 <h3>Ablauf heute</h3>
-<p class="lead">Sie arbeiten den größten Teil der Zeit selbst, im Projektteam. Ziel der Vorlesung: Am Ende hat jedes Team sein echtes Repository mit Commits von beiden Personen.</p>
 <table class="agenda">
-  <tr><th>Wer</th><th>Zeit</th><th>Was</th></tr>
-  <tr><td>Paare</td><td>0:00–0:08</td><td>Einstieg: die vier Fragen zum Dateichaos zu zweit beantworten, dann kurz sammeln</td></tr>
-  <tr><td>Dozent</td><td>0:08–0:15</td><td>Impuls: vier Bereiche, fünf Befehle</td></tr>
-  <tr><td>Paare</td><td>0:15–0:30</td><td>Simulator: vier Missionen; danach erklärt ein Team den abgelehnten Push am Beamer</td></tr>
-  <tr><td>Teams</td><td>0:30–1:15</td><td>Projekt-Sprint in drei Etappen: eigenes Repository einrichten, erster Push, zweite Person steigt ein, README schreiben</td></tr>
-  <tr><td>alle</td><td>1:15–1:25</td><td>Ein Team zeigt sein Repository auf GitHub; gemeinsam die Commit-Historie lesen</td></tr>
-  <tr><td>alle</td><td>1:25–1:30</td><td>Mentimeter, Ausblick auf Mittwoch</td></tr>
+  <tr><th>Wer</th><th>Dauer</th><th>Was</th></tr>
+  <tr><td>alle</td><td>ca. 5 min</td><td>Einstieg: Welche Datei gilt? Gemeinsam am Beamer</td></tr>
+  <tr><td>Dozent</td><td>ca. 10 min</td><td>Impuls: vier Bereiche, fünf Befehle</td></tr>
+  <tr><td>Team</td><td>ca. 15 min</td><td>Simulator: vier Missionen; danach erklärt ein Team den abgelehnten Push am Beamer</td></tr>
+  <tr><td>Team</td><td>ca. 45 min</td><td>Projekt-Sprint in drei Etappen: eigenes Repository einrichten, erster Push, zweite Person steigt ein, README schreiben</td></tr>
+  <tr><td>alle</td><td>ca. 10 min</td><td>Ein Team zeigt sein Repository auf GitHub; gemeinsam die Commit-Historie lesen</td></tr>
+  <tr><td>alle</td><td>ca. 5 min</td><td>Mentimeter, Ausblick auf Mittwoch</td></tr>
 </table>
 <p style="font-size:0.9rem;color:var(--muted)">Die Übungen „Befehl gesucht“, „Ins Repository oder nicht?“ und der Abschnitt „Training“ sind für Wartezeiten und für zu Hause. Die Punkte unten rechts zählen nicht für die Note.</p>
 
 <!-- ============================================== A -->
 <div class="part-head" id="einstieg">
   <p class="kicker">Einstieg</p>
-  <h2>Einstieg: Welche Datei gilt?</h2>
-  <p>So sieht ein Projektordner nach drei Wochen Teamarbeit ohne Versionsverwaltung aus. Beantworten Sie die Fragen zu zweit, zwei Minuten.</p>
+  <h2>Welche Datei gilt?</h2>
+  <p>So sieht ein Projektordner nach drei Wochen Teamarbeit ohne Versionsverwaltung aus. Morgen ist Abgabe. Klicken Sie die Datei an, die Sie abgeben würden.</p>
 </div>
 
-<div class="two">
-  <div class="folder">
-    <div class="head">themen/</div>
-    <div>auflager.py</div>
-    <div>auflager_neu.py</div>
-    <div>auflager_neu_final.py</div>
-    <div>auflager_final_lena.py</div>
-    <div>auflager_final_wirklich.py</div>
-    <div>auflager_alt_NICHT_LOESCHEN.py</div>
-    <div>auflager (1).py</div>
-  </div>
-  <div>
-    <p>Fragen an Sie:</p>
-    <ul>
-      <li>Welche Datei ist der aktuelle Stand?</li>
-      <li>Was hat sich zwischen <code>auflager_neu.py</code> und <code>auflager_neu_final.py</code> geändert, und warum?</li>
-      <li>Wer hat <code>auflager (1).py</code> per Messenger geschickt, und hat sie die Änderung von Lena überschrieben?</li>
-      <li>Das Programm lief letzte Woche. Wie kommen Sie an genau diesen Stand zurück?</li>
-    </ul>
-    <p>Git beantwortet alle vier Fragen. Es gibt nur noch eine Datei <code>auflager.py</code>. Jeder gespeicherte Stand hat Datum, Autor und eine Nachricht, warum er entstanden ist. Ältere Stände bleiben abrufbar.</p>
-    <p>Bei den Übungen haben Sie Dateien als <code>uebung-2.6.py</code> kopiert. Das war dieselbe Idee von Hand.</p>
-  </div>
+<div class="chaos" id="chaos">
+  <div class="chaos-head"><span>themen/</span><span>geändert</span><span>Größe</span></div>
+  <button type="button" data-f="0"><span>auflager.py</span><span>02.11. 14:10</span><span>2 KB</span></button>
+  <button type="button" data-f="1"><span>auflager_neu.py</span><span>09.11. 18:22</span><span>3 KB</span></button>
+  <button type="button" data-f="2"><span>auflager_neu_final.py</span><span>16.11. 23:47</span><span>4 KB</span></button>
+  <button type="button" data-f="3"><span>auflager_final_lena.py</span><span>18.11. 10:05</span><span>4 KB</span></button>
+  <button type="button" data-f="4"><span>auflager_final_wirklich.py</span><span>18.11. 22:31</span><span>4 KB</span></button>
+  <button type="button" data-f="5"><span>auflager_alt_NICHT_LOESCHEN.py</span><span>20.11. 09:14</span><span>3 KB</span></button>
+  <button type="button" data-f="6"><span>auflager (1).py</span><span>22.11. 16:58</span><span>4 KB</span></button>
+</div>
+<div class="chaos-fb" id="chaos-fb"></div>
+
+<div class="chaos-git" id="chaos-git" hidden>
+  <h3>Derselbe Ordner mit Git</h3>
+  <div class="folder" style="display:inline-block;min-width:260px"><div class="head">themen/</div><div>auflager.py</div></div>
+  <p>Es gibt eine Datei. Die Geschichte steckt in den Commits:</p>
+<pre><code><span class="k">$ git log --format="%h  %an  %ad  %s" --date=short</span>
+c41d9e7  Jonas Weber  2026-11-22  Rechenweg für Kragarm ergänzt
+a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
+5be0c19  Jonas Weber  2026-11-16  Gleichstreckenlast eingebaut
+91d4a6e  Lena Maier   2026-11-09  Eingabeprüfung für negative Längen
+2f7c3a8  Jonas Weber  2026-11-02  Einzellasten am Einfeldträger</code></pre>
+  <p>Jetzt lassen sich die Fragen beantworten: Der oberste Commit ist der aktuelle Stand. Jeder Commit nennt, wer was wann geändert hat und warum. Lenas Korrektur vom 18.11. ist enthalten, weil Jonas danach auf ihrem Stand weitergearbeitet hat. Und wenn das Programm letzte Woche noch lief, lässt sich der Stand vom 16.11. wiederherstellen.</p>
+  <p>Bei den Übungen haben Sie Dateien als <code>uebung-2.6.py</code> kopiert. Das war dieselbe Idee von Hand.</p>
 </div>
 
 <!-- ============================================== B -->
@@ -699,7 +735,7 @@
 </table>
 
 <h2><span class="num">2</span>Simulator: erst ausprobieren, dann am echten Rechner</h2>
-<p class="lead">Zu zweit, zehn Minuten. Ausgangslage: Das Repository wurde auf GitHub angelegt und geklont. Bearbeiten Sie Dateien, stellen Sie sie mit <code>git add</code> bereit, committen und pushen Sie. Mit „Partnerin pusht“ arbeitet Ihre Teampartnerin parallel. Die Ausgaben im Terminal sind den echten Meldungen von Git nachgebildet, gekürzt auf das Wesentliche.</p>
+<p class="lead">Im Team, etwa 15 Minuten. Ausgangslage: Das Repository wurde auf GitHub angelegt und geklont. Bearbeiten Sie Dateien, stellen Sie sie mit <code>git add</code> bereit, committen und pushen Sie. Mit „Partnerin pusht“ arbeitet Ihre Teampartnerin parallel. Die Ausgaben im Terminal sind den echten Meldungen von Git nachgebildet, gekürzt auf das Wesentliche.</p>
 
 <div class="sim" id="sim">
   <div class="sim-cols">
@@ -1493,6 +1529,28 @@ keine Fangfragen.</code></pre>
     if (next >= heads.length) next = heads.length - 1;
     window.scrollTo({ top: heads[next].getBoundingClientRect().top + window.pageYOffset - y, behavior: "smooth" });
   });
+
+  // ---------- Einstieg: Welche Datei gilt ----------
+  (function () {
+    var fb = document.getElementById("chaos-fb");
+    var txt = [
+      "Das älteste Datum. Hier fehlen mindestens drei Wochen Arbeit.",
+      "Danach kamen noch fünf weitere Dateien. Ob „neu“ noch stimmt, weiß niemand.",
+      "„final“ vom 16.11. Danach wurde aber noch dreimal gespeichert.",
+      "Lenas Fassung. Hat Jonas sie danach übernommen oder an seiner alten weitergeschrieben?",
+      "„wirklich final“. Stammt sie von Lena oder von Jonas? Enthält sie Lenas Korrektur?",
+      "Das neueste Datum hat eine Datei, die laut Namen alt ist. Vielleicht hat sie nur jemand geöffnet und gespeichert.",
+      "Das neueste Datum. Die Datei kam per Messenger, der Browser hat „(1)“ angehängt, weil es den Namen schon gab. Wessen Stand ist das?"
+    ];
+    document.querySelectorAll("#chaos button").forEach(function (bt) {
+      bt.addEventListener("click", function () {
+        document.querySelectorAll("#chaos button").forEach(function (x) { x.classList.remove("sel"); });
+        bt.classList.add("sel");
+        fb.innerHTML = "<p>" + txt[+bt.dataset.f] + "</p><p><b>Eine sichere Antwort gibt es nicht.</b> Dateiname und Datum sagen nicht, welcher Stand der richtige ist.</p>";
+        document.getElementById("chaos-git").hidden = false;
+      });
+    });
+  })();
 
   // ---------- Kopieren ----------
   function copyText(text, btn) {
