@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VL08 Vom Konzept zum Repository · Programmieren</title>
+<meta name="description" content="VL08 im Modul M5 Programmieren, THWS: Git und GitHub, virtuelle Umgebung, requirements.txt, .gitignore und README für die Projektarbeit TM-Lerntool.">
+<style>
+  :root {
+    --thws-orange: #FF6A00;
+    --thws-orange-hover: #D95A00;
+    --thws-navy: #002B49;
+    --thws-navy-dark: #001A2C;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --text: #0F172A;
+    --muted: #475569;
+    --border: #E2E8F0;
+    --success: #10B981;
+    --success-bg: #ECFDF5;
+    --success-text: #065F46;
+    --error: #EF4444;
+    --error-bg: #FEF2F2;
+    --error-text: #991B1B;
+    --amber: #F59E0B;
+    --amber-bg: #FFFBEB;
+    --amber-border: #FDE68A;
+    --blue-bg: #F0F7FF;
+    --blue-border: #BAE6FD;
+    --radius: 12px;
+    --shadow: 0 4px 20px -2px rgba(0, 43, 73, 0.08);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+  }
+  code, pre { font-family: var(--mono); }
+  code { background: #EEF2F7; padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
+  pre {
+    background: var(--thws-navy-dark);
+    color: #E2E8F0;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin: 0.75rem 0;
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  pre .c { color: #94A3B8; }
+  pre .k { color: #FCA5A5; }
+  pre .o { color: #FDE68A; }
+
+  /* Layout */
+  .brandband { background: #fff; border-bottom: 1px solid var(--border); }
+  .brandband-inner {
+    max-width: 1040px; margin: 0 auto; padding: 0.75rem 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  }
+  .brandband img { height: 84px; width: auto; display: block; }
+  .brandband .module { text-align: right; font-size: 0.85rem; color: var(--muted); line-height: 1.35; }
+  .brandband .module b { display: block; color: var(--thws-navy); font-size: 0.95rem; }
+  @media (max-width: 560px) { .brandband img { height: 48px; } .brandband .module { display: none; } }
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--thws-navy);
+    color: #fff;
+    border-bottom: 4px solid var(--thws-orange);
+  }
+  .topbar-inner {
+    max-width: 1040px; margin: 0 auto; padding: 0.6rem 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  }
+  .topbar .brand { font-weight: 700; letter-spacing: 0.3px; font-size: 0.95rem; }
+  .topbar .brand span { color: #94A3B8; font-weight: 500; }
+  .topbar nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+  .topbar nav a {
+    color: #fff; text-decoration: none; font-size: 0.85rem; font-weight: 600;
+    padding: 0.3rem 0.7rem; border-radius: 6px;
+  }
+  .topbar nav a:hover { background: rgba(255,255,255,0.12); }
+  .topbar nav a.part { background: var(--thws-orange); }
+  .topbar nav a.part:hover { background: var(--thws-orange-hover); }
+
+  main { max-width: 1040px; margin: 0 auto; padding: 1.5rem 16px 4rem; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--thws-navy) 0%, var(--thws-navy-dark) 100%);
+    color: #fff;
+    padding: 2.25rem 2rem;
+    border-radius: var(--radius);
+    border-left: 6px solid var(--thws-orange);
+    box-shadow: var(--shadow);
+    margin-bottom: 2rem;
+  }
+  .hero .kicker { text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.75rem; color: #FFB380; font-weight: 700; margin: 0 0 0.5rem; }
+  .hero h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 3.5vw, 2.3rem); line-height: 1.15; }
+  .hero p { color: #CBD5E1; margin: 0.4rem 0; max-width: 70ch; }
+  .hero .meta { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.25rem; font-size: 0.85rem; color: #94A3B8; }
+  .hero .meta b { color: #fff; display: block; font-size: 0.95rem; }
+
+  h2 {
+    color: var(--thws-navy);
+    font-size: 1.5rem;
+    margin: 2.75rem 0 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 3px solid var(--thws-orange);
+  }
+  h2 .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2rem; height: 2rem; border-radius: 6px;
+    background: var(--thws-navy); color: #fff; font-size: 1rem; margin-right: 0.6rem;
+    vertical-align: middle;
+  }
+  h3 { color: var(--thws-navy); font-size: 1.15rem; margin: 1.75rem 0 0.5rem; }
+  .part-head {
+    margin: 3.5rem 0 1rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 6px solid var(--thws-orange);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .part-head .kicker { text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.72rem; color: var(--thws-orange); font-weight: 700; margin: 0; }
+  .part-head h2 { border: none; margin: 0.2rem 0 0.3rem; padding: 0; font-size: 1.6rem; }
+  .part-head p { margin: 0; color: var(--muted); }
+  .lead { color: var(--muted); margin: 0 0 1rem; }
+
+  /* Lernziele */
+  .goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1rem 0; }
+  .goal {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1rem 1.25rem; box-shadow: var(--shadow);
+  }
+  .goal h4 { margin: 0 0 0.5rem; color: var(--thws-navy); font-size: 1rem; }
+  .goal ul { margin: 0; padding-left: 1.1rem; font-size: 0.93rem; color: var(--muted); }
+
+  /* Flip cards */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin: 1.25rem 0; }
+  .flip { perspective: 1000px; min-height: 230px; cursor: pointer; }
+  .flip-inner {
+    position: relative; width: 100%; min-height: 230px; height: 100%;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+  }
+  .flip.flipped .flip-inner { transform: rotateY(180deg); }
+  .flip-front, .flip-back {
+    position: absolute; inset: 0;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 1.25rem; display: flex; flex-direction: column; justify-content: center;
+  }
+  .flip-front {
+    background: linear-gradient(135deg, var(--thws-navy) 0%, var(--thws-navy-dark) 100%);
+    color: #fff; text-align: center; align-items: center;
+    border-top: 5px solid var(--thws-orange);
+  }
+  .flip-front h4 { margin: 0; font-size: 1.1rem; color: #fff; }
+  .flip-front .hint { font-size: 0.72rem; margin-top: 0.75rem; background: rgba(255,106,0,0.5); padding: 3px 10px; border-radius: 12px; letter-spacing: 0.5px; }
+  .flip-back {
+    background: var(--card); border: 2px solid var(--thws-orange);
+    transform: rotateY(180deg); font-size: 0.92rem; line-height: 1.5;
+  }
+  .flip-back p { margin: 0 0 0.4rem; }
+  .flip-back code { font-size: 0.85em; }
+
+  /* Details / Deep dive */
+  details {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    margin: 0.75rem 0; box-shadow: 0 2px 4px rgba(0,0,0,0.03); overflow: hidden;
+  }
+  summary {
+    list-style: none; cursor: pointer; font-weight: 700; color: var(--thws-navy);
+    padding: 0.9rem 1rem 0.9rem 2.6rem; position: relative; background: rgba(255,106,0,0.05);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before {
+    content: "▶"; position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+    color: var(--thws-orange); font-size: 0.8rem; transition: transform 0.25s;
+  }
+  details[open] summary::before { transform: translateY(-50%) rotate(90deg); }
+  details[open] summary { border-bottom: 1px solid var(--border); }
+  .details-body { padding: 1rem 1.25rem 1rem 2.6rem; }
+  .details-body ul { margin: 0.25rem 0; padding-left: 1.1rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; margin: 0.5rem 0; background: #fff; }
+  th, td { border: 1px solid var(--border); padding: 0.45rem 0.7rem; text-align: left; vertical-align: top; }
+  th { background: #EEF2F7; color: var(--thws-navy); }
+
+  /* Prediction (Interpreter) */
+  .predict {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1.25rem; box-shadow: var(--shadow); margin: 1rem 0;
+  }
+  .predict-row {
+    display: grid; grid-template-columns: minmax(140px, 1fr) minmax(120px, 1fr) auto; gap: 0.75rem; align-items: center;
+    padding: 0.55rem 0; border-bottom: 1px dashed var(--border);
+  }
+  .predict-row:last-of-type { border-bottom: none; }
+  .predict-row .expr { font-family: var(--mono); font-size: 0.95rem; }
+  .predict-row .expr::before { content: ">>> "; color: var(--muted); }
+  .predict-row input {
+    font-family: var(--mono); font-size: 0.95rem; padding: 0.45rem 0.6rem;
+    border: 2px solid var(--border); border-radius: 6px; width: 100%;
+  }
+  .predict-row input:focus { outline: none; border-color: var(--thws-orange); }
+  .predict-row input.ok { border-color: var(--success); background: var(--success-bg); }
+  .predict-row input.bad { border-color: var(--error); background: var(--error-bg); }
+  .predict-row .why { font-size: 0.82rem; color: var(--muted); grid-column: 1 / -1; display: none; margin-top: -0.25rem; }
+  .predict-row.revealed .why { display: block; }
+  .predict-row .why b.ans { font-family: var(--mono); color: var(--thws-navy); }
+  .predict-actions { display: flex; gap: 0.6rem; margin-top: 1rem; flex-wrap: wrap; align-items: center; }
+  .predict-score { font-weight: 600; color: var(--muted); font-size: 0.9rem; margin-left: auto; }
+  @media (max-width: 560px) { .predict-row { grid-template-columns: 1fr; } }
+
+  /* Buttons */
+  .btn {
+    padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 600; font-size: 0.92rem;
+    cursor: pointer; border: none; transition: all 0.2s; font-family: inherit;
+  }
+  .btn.primary { background: var(--thws-orange); color: #fff; }
+  .btn.primary:hover { background: var(--thws-orange-hover); box-shadow: 0 4px 12px rgba(255,106,0,0.3); }
+  .btn.secondary { background: #E2E8F0; color: var(--thws-navy); }
+  .btn.secondary:hover { background: #CBD5E1; }
+  .btn.outline { background: transparent; border: 2px solid var(--thws-navy); color: var(--thws-navy); }
+  .btn.outline:hover { background: var(--thws-navy); color: #fff; }
+
+  /* Case study */
+  .case {
+    background: var(--blue-bg); border: 1px solid var(--blue-border); border-left: 5px solid var(--thws-navy);
+    border-radius: var(--radius); padding: 1.25rem 1.5rem; margin: 1.25rem 0;
+  }
+  .case h4 { margin: 0 0 0.5rem; color: var(--thws-navy); }
+  .case textarea {
+    width: 100%; min-height: 110px; margin: 0.75rem 0 0.5rem; padding: 0.7rem; font-family: inherit; font-size: 0.95rem;
+    border: 1px solid #93C5FD; border-radius: 8px; resize: vertical; background: #fff;
+  }
+  .case .solution {
+    display: none; background: #fff; border: 1px dashed #93C5FD; border-radius: 8px; padding: 1rem 1.25rem; margin-top: 0.75rem;
+  }
+  .case .solution.show { display: block; animation: fadeIn 0.3s; }
+  .case .solution ol, .case .solution ul { padding-left: 1.2rem; margin: 0.3rem 0; }
+
+  /* Gap text */
+  .gap-ex {
+    background: var(--amber-bg); border: 1px solid var(--amber-border); border-left: 5px solid var(--amber);
+    border-radius: var(--radius); padding: 1.25rem; margin: 1.25rem 0; font-size: 1.02rem;
+  }
+  .gap-ex .gap-text { line-height: 2.1; }
+  .gap {
+    display: inline-block; min-width: 110px; height: 1.9em; vertical-align: middle; line-height: 1.8em;
+    border: 2px dashed var(--amber); border-radius: 6px; background: #fff; padding: 0 0.6rem; margin: 0 0.15rem;
+    text-align: center; cursor: pointer; font-weight: 600; font-family: var(--mono); font-size: 0.92em;
+  }
+  .gap.filled { border-style: solid; color: #B45309; }
+  .gap.ok { border-color: var(--success); background: var(--success-bg); color: var(--success-text); }
+  .gap.bad { border-color: var(--error); background: var(--error-bg); color: var(--error-text); }
+  .pool { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.9rem 0; }
+  .pool button {
+    font-family: var(--mono); font-weight: 600; font-size: 0.9rem; padding: 0.35rem 0.8rem; border-radius: 6px;
+    border: 2px solid var(--amber); background: #fff; color: #B45309; cursor: pointer;
+  }
+  .pool button.selected { background: var(--amber); color: #fff; }
+  .pool button.used { opacity: 0.3; cursor: default; }
+  .gap-result { font-size: 0.9rem; color: var(--muted); margin-left: 0.75rem; font-weight: 600; }
+
+  /* Quick check */
+  .qc {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1.25rem 1.5rem; margin: 1rem 0; box-shadow: var(--shadow);
+  }
+  .qc .q { font-weight: 600; color: var(--thws-navy); margin: 0 0 0.9rem; }
+  .qc .q small { display: block; font-weight: 500; color: var(--muted); font-size: 0.8rem; margin-bottom: 0.2rem; }
+  .qc pre { margin: 0.5rem 0 0.9rem; }
+  .qc .opts { display: flex; flex-direction: column; gap: 0.6rem; }
+  .qc .opt {
+    display: flex; align-items: center; gap: 0.9rem; width: 100%; text-align: left;
+    background: #F8FAFC; border: 2px solid var(--border); border-radius: 10px;
+    padding: 0.75rem 1rem; font-size: 0.97rem; color: var(--text); cursor: pointer; transition: all 0.2s; font-family: inherit;
+  }
+  .qc .opt code { background: #E2E8F0; }
+  .qc .opt:hover:not(:disabled) { border-color: var(--thws-orange); background: #FFF4EC; transform: translateX(4px); }
+  .qc .opt .pre {
+    flex-shrink: 0; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+    background: #E2E8F0; color: var(--thws-navy); font-weight: 700; border-radius: 6px;
+  }
+  .qc .opt:hover:not(:disabled) .pre { background: var(--thws-orange); color: #fff; }
+  .qc .opt:disabled { cursor: default; }
+  .qc .opt.correct { border-color: var(--success) !important; background: var(--success-bg) !important; }
+  .qc .opt.correct .pre { background: var(--success); color: #fff; }
+  .qc .opt.wrong { border-color: var(--error) !important; background: var(--error-bg) !important; }
+  .qc .opt.wrong .pre { background: var(--error); color: #fff; }
+  .qc .opt.dim { opacity: 0.85; }
+  .qc .fb { display: none; margin-top: 1rem; padding: 0.9rem 1.1rem; border-radius: 8px; font-size: 0.93rem; animation: fadeIn 0.3s; }
+  .qc .fb.ok { display: block; background: var(--success-bg); border-left: 4px solid var(--success); color: var(--success-text); }
+  .qc .fb.no { display: block; background: var(--error-bg); border-left: 4px solid var(--error); color: var(--error-text); }
+
+  /* Result */
+  .result {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 2rem; text-align: center; box-shadow: var(--shadow); margin: 1.5rem 0;
+  }
+  .score-circle {
+    width: 140px; height: 140px; border-radius: 50%; margin: 1rem auto;
+    background: linear-gradient(135deg, var(--thws-navy) 0%, var(--thws-orange) 100%);
+    color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 8px 24px rgba(0,43,73,0.2);
+  }
+  .score-circle .n { font-size: 1.7rem; font-weight: 800; line-height: 1; }
+  .score-circle .p { font-size: 0.85rem; opacity: 0.9; margin-top: 0.3rem; }
+  .result .breakdown { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin: 1rem 0; color: var(--muted); font-size: 0.92rem; }
+  .result .breakdown b { color: var(--thws-navy); display: block; font-size: 1.2rem; }
+  .result .verdict { max-width: 60ch; margin: 0.5rem auto 1rem; }
+
+  footer { max-width: 1040px; margin: 0 auto; padding: 1.5rem 16px 3rem; color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--border); }
+  footer p { margin: 0.3rem 0; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .flip-inner { transition: none; } html { scroll-behavior: auto; } }
+
+  /* ---------- Ergänzungen VL08 ---------- */
+  .topbar .tools { display: flex; gap: 0.35rem; align-items: center; }
+  .topbar .tools button {
+    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 6px; padding: 0.25rem 0.6rem; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  }
+  .topbar .tools button.on { background: var(--thws-orange); border-color: var(--thws-orange); }
+  body.os-win [data-os="mac"], body.os-mac [data-os="win"] { display: none !important; }
+  .os-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: var(--thws-orange); font-weight: 700; margin: 0.6rem 0 -0.4rem; }
+
+  body.present main { max-width: 1280px; }
+  body.present { font-size: 1.22rem; }
+  body.present pre { font-size: 1.05rem; }
+  body.present .brandband { display: none; }
+
+  /* Agenda */
+  .agenda td:first-child { font-weight: 700; color: var(--thws-navy); width: 3rem; text-align: center; }
+  .agenda td:nth-child(2) { white-space: nowrap; font-family: var(--mono); font-size: 0.85rem; color: var(--muted); }
+
+  /* Kopieren */
+  .pre-wrap { position: relative; }
+  .pre-wrap .copy {
+    position: absolute; top: 0.45rem; right: 0.45rem; background: rgba(255,255,255,0.12); color: #E2E8F0;
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 5px; font: inherit; font-size: 0.72rem; padding: 0.15rem 0.5rem; cursor: pointer;
+  }
+  .pre-wrap .copy:hover { background: var(--thws-orange); border-color: var(--thws-orange); }
+
+  /* Dateichaos */
+  .folder {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 1rem 1.25rem; font-family: var(--mono); font-size: 0.92rem; margin: 1rem 0;
+  }
+  .folder div::before { content: "📄 "; }
+  .folder .head { font-family: inherit; color: var(--muted); margin-bottom: 0.4rem; }
+  .folder .head::before { content: "📁 "; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+
+  /* Bereiche */
+  .areas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin: 1.25rem 0 0.5rem; align-items: stretch; }
+  .area {
+    background: var(--card); border: 1px solid var(--border); border-top: 5px solid var(--thws-navy);
+    border-radius: 10px; padding: 0.8rem 0.9rem; box-shadow: var(--shadow); font-size: 0.9rem;
+  }
+  .area.remote { border-top-color: var(--thws-orange); }
+  .area h4 { margin: 0 0 0.3rem; color: var(--thws-navy); font-size: 0.98rem; }
+  .area p { margin: 0; color: var(--muted); }
+  .arrows { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; font-family: var(--mono); font-size: 0.85rem; text-align: center; color: var(--thws-navy); }
+  .arrows span { background: #FFF4EC; border: 1px dashed var(--thws-orange); border-radius: 6px; padding: 0.25rem; }
+  .arrows span.back { background: #EEF2F7; border-color: var(--thws-navy); }
+  @media (max-width: 760px) { .areas, .arrows { grid-template-columns: 1fr 1fr; } }
+
+  /* Simulator */
+  .sim { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.25rem; margin: 1rem 0; }
+  .sim-cols { display: grid; grid-template-columns: 1.7fr 0.9fr 1fr 1fr; gap: 0.75rem; }
+  @media (max-width: 900px) { .sim-cols { grid-template-columns: 1fr 1fr; } }
+  .sim-col { min-width: 0; background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem; min-height: 190px; }
+  .sim-col h4 { margin: 0 0 0.5rem; font-size: 0.85rem; color: var(--thws-navy); text-transform: uppercase; letter-spacing: 0.6px; }
+  .sim-col.remote { background: #FFF8F2; border-color: #FFD3B0; }
+  .file { display: flex; align-items: center; gap: 0.4rem; font-family: var(--mono); font-size: 0.82rem; padding: 0.25rem 0.35rem; border-radius: 5px; margin-bottom: 0.2rem; background: #fff; border: 1px solid var(--border); }
+  .file .nm { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .tag { font-family: system-ui, sans-serif; font-size: 0.68rem; font-weight: 700; border-radius: 4px; padding: 0 0.35rem; white-space: nowrap; }
+  .tag.clean { background: #E2E8F0; color: var(--muted); }
+  .tag.mod { background: var(--amber-bg); color: #B45309; border: 1px solid var(--amber-border); }
+  .tag.new { background: var(--error-bg); color: var(--error-text); }
+  .tag.ign { background: #F1F5F9; color: #94A3B8; }
+  .tag.stg { background: var(--success-bg); color: var(--success-text); }
+  .file button { font: inherit; font-size: 0.68rem; border: 1px solid var(--border); background: #fff; border-radius: 4px; cursor: pointer; padding: 0 0.3rem; color: var(--thws-navy); }
+  .file button:hover { border-color: var(--thws-orange); }
+  .commit { overflow-wrap: anywhere; font-family: var(--mono); font-size: 0.8rem; padding: 0.3rem 0.4rem; border-left: 3px solid var(--thws-navy); background: #fff; margin-bottom: 0.3rem; border-radius: 0 5px 5px 0; }
+  .commit .h { color: var(--thws-orange); font-weight: 700; }
+  .commit .a { color: var(--muted); font-size: 0.72rem; display: block; }
+  .commit.merge { border-left-color: var(--thws-orange); }
+  .commit .ref { font-family: system-ui, sans-serif; font-size: 0.65rem; background: var(--thws-navy); color: #fff; border-radius: 3px; padding: 0 0.3rem; margin-left: 0.25rem; }
+  .empty { color: #94A3B8; font-size: 0.82rem; font-style: italic; }
+  .sim-ctrl { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 1rem 0 0.5rem; }
+  .sim-ctrl input[type=text] { flex: 1 1 260px; font-family: var(--mono); font-size: 0.9rem; padding: 0.5rem 0.6rem; border: 2px solid var(--border); border-radius: 6px; }
+  .sim-ctrl input[type=text]:focus { outline: none; border-color: var(--thws-orange); }
+  .sim-ctrl .btn { padding: 0.5rem 0.9rem; font-family: var(--mono); font-size: 0.85rem; }
+  .sim-ctrl label { font-size: 0.85rem; color: var(--muted); display: flex; align-items: center; gap: 0.35rem; }
+  .term { background: #0B1220; color: #D1FAE5; font-family: var(--mono); font-size: 0.82rem; border-radius: 8px; padding: 0.8rem 1rem; height: 220px; overflow-y: auto; white-space: pre-wrap; margin-top: 0.5rem; }
+  .term .cmd { color: #FDE68A; }
+  .term .err { color: #FCA5A5; }
+  .term .note { color: #93C5FD; }
+
+  /* Commit-Nachrichten */
+  .msg-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; padding: 0.5rem 0; border-bottom: 1px dashed var(--border); }
+  .msg-row code { flex: 1 1 300px; font-size: 0.92rem; }
+  .msg-row button { font: inherit; font-size: 0.82rem; font-weight: 600; padding: 0.3rem 0.7rem; border-radius: 6px; border: 2px solid var(--border); background: #fff; cursor: pointer; }
+  .msg-row button:hover { border-color: var(--thws-orange); }
+  .msg-row .why { flex-basis: 100%; font-size: 0.85rem; display: none; padding-left: 0.2rem; }
+  .msg-row.done .why { display: block; }
+  .msg-row.ok .why { color: var(--success-text); }
+  .msg-row.no .why { color: var(--error-text); }
+
+  /* Ordnerbaum */
+  .tree { font-family: var(--mono); font-size: 0.9rem; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1.1rem; white-space: pre; overflow-x: auto; line-height: 1.55; }
+  .tree .x { color: #94A3B8; }
+  .tree .c { color: var(--muted); font-family: system-ui, sans-serif; font-size: 0.82rem; }
+
+  /* Markdown-Editor */
+  .md { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  @media (max-width: 860px) { .md { grid-template-columns: 1fr; } }
+  .md textarea { width: 100%; min-height: 460px; font-family: var(--mono); font-size: 0.86rem; padding: 0.9rem; border: 2px solid var(--border); border-radius: 8px; resize: vertical; line-height: 1.5; }
+  .md textarea:focus { outline: none; border-color: var(--thws-orange); }
+  .md .preview { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 1.2rem 1rem; min-height: 460px; overflow: auto; }
+  .md .preview h1 { font-size: 1.6rem; border-bottom: 1px solid var(--border); padding-bottom: 0.3rem; color: var(--text); }
+  .md .preview h2 { font-size: 1.25rem; border-bottom: 1px solid var(--border); margin: 1.2rem 0 0.5rem; color: var(--text); padding-bottom: 0.2rem; }
+  .md .preview h3 { font-size: 1.05rem; color: var(--text); }
+  .md .preview .img { display: inline-block; background: #EEF2F7; border: 1px dashed #94A3B8; border-radius: 6px; padding: 1.2rem 1.5rem; color: var(--muted); font-size: 0.85rem; }
+  .md-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; color: var(--muted); margin-bottom: 0.3rem; }
+
+  /* Live-Coding */
+  .step { background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--thws-navy); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem 1.4rem; margin: 1rem 0; }
+  .step.who-b { border-left-color: var(--thws-orange); }
+  .step h3 { margin: 0.2rem 0 0.4rem; }
+  .step .who { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .step p { margin: 0.4rem 0; }
+  .step .say { background: var(--blue-bg); border: 1px solid var(--blue-border); border-radius: 8px; padding: 0.6rem 0.9rem; font-size: 0.92rem; margin: 0.6rem 0 0.2rem; }
+  .step .say::before { content: "Erklären: "; font-weight: 700; color: var(--thws-navy); }
+
+  /* Checkliste */
+  .checklist { list-style: none; padding: 0; margin: 1rem 0; }
+  .checklist li { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 1rem; margin-bottom: 0.5rem; display: flex; gap: 0.8rem; align-items: flex-start; }
+  .checklist input { width: 1.2rem; height: 1.2rem; margin-top: 0.2rem; accent-color: var(--thws-orange); flex-shrink: 0; }
+  .checklist li.done { background: var(--success-bg); border-color: #A7F3D0; }
+  .progress { height: 10px; background: #E2E8F0; border-radius: 5px; overflow: hidden; margin: 0.5rem 0 0.2rem; }
+  .progress div { height: 100%; width: 0; background: var(--thws-orange); transition: width 0.3s; }
+  .note-box { background: var(--amber-bg); border: 1px solid var(--amber-border); border-left: 5px solid var(--amber); border-radius: var(--radius); padding: 0.9rem 1.2rem; margin: 1rem 0; }
+  .note-box p { margin: 0.3rem 0; }
+</style>
+</head>
+<body class="os-win">
+
+<div class="brandband">
+  <div class="brandband-inner">
+    <img src="img/fab-thws-logo.png" alt="fab.thws – Fakultät Architektur und Bauingenieurwesen, Technische Hochschule Würzburg-Schweinfurt">
+    <div class="module"><b>Modul M5 · Programmieren</b>VL08 · Vom Konzept zum Repository · WS 26/27</div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">M5 Programmieren <span>· VL08 Repository</span></div>
+    <nav>
+      <a href="#einstieg">Einstieg</a>
+      <a href="#git">Git</a>
+      <a href="#projekt">Projekt</a>
+      <a href="#markdown">README</a>
+      <a href="#live" class="part">Live</a>
+      <a href="#auftrag" class="part">Auftrag</a>
+      <a href="#check">Check</a>
+    </nav>
+    <div class="tools">
+      <button type="button" id="os-win" class="on" title="Befehle für Windows anzeigen">Windows</button>
+      <button type="button" id="os-mac" title="Befehle für macOS anzeigen">macOS</button>
+      <button type="button" id="present" title="Große Schrift; Pfeiltasten springen zwischen Abschnitten">Vortrag</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <p class="kicker">Modul M5 · Vorlesung 08 · Mo 30.11.2026</p>
+  <h1>Vom Konzept zum Repository</h1>
+  <p>Ihr Konzept für das TM-Lerntool steht. Heute bekommt das Projekt einen Ort, an dem beide Teammitglieder am selben Code arbeiten und jeder Stand gespeichert bleibt: ein Git-Repository auf GitHub, mit virtueller Umgebung, <code>requirements.txt</code>, <code>.gitignore</code> und README.</p>
+  <p>Am Ende der Vorlesung hat jedes Team sein Repository angelegt. Bis Mittwoch, 02.12., ist <code>profhofmann</code> als Collaborator eingeladen.</p>
+  <div class="meta">
+    <div><b>Dauer</b>90 Minuten, davon 25 Minuten live am Rechner</div>
+    <div><b>Mitbringen</b>Laptop mit Python, VS Code und Git, GitHub-Account</div>
+    <div><b>Dozent</b>Prof. Christian Hofmann · FAB</div>
+  </div>
+</section>
+
+<div class="note-box">
+  <p><b>Vor der Vorlesung prüfen:</b> Terminal in VS Code öffnen und <code>git --version</code> eingeben. Erscheint eine Versionsnummer, ist Git installiert. Unter Windows sonst Git von <code>git-scm.com</code> installieren. Unter macOS bietet das System beim ersten Aufruf die Installation der Command Line Tools an.</p>
+</div>
+
+<h2><span class="num">0</span>Lernziele</h2>
+<div class="goals">
+  <div class="goal">
+    <h4>Git verstehen</h4>
+    <ul>
+      <li>Git und GitHub unterscheiden</li>
+      <li>Arbeitsverzeichnis, Staging Area, lokales Repository und Remote benennen</li>
+      <li><code>add</code>, <code>commit</code>, <code>push</code>, <code>pull</code> und <code>clone</code> dem richtigen Schritt zuordnen</li>
+    </ul>
+  </div>
+  <div class="goal">
+    <h4>Projekt einrichten</h4>
+    <ul>
+      <li>Projektordner nach Aufgabenblatt anlegen</li>
+      <li>virtuelle Umgebung und <code>requirements.txt</code> so erstellen, dass das Programm auf einem anderen Rechner startet</li>
+      <li>mit <code>.gitignore</code> festlegen, was nicht ins Repository gehört</li>
+    </ul>
+  </div>
+  <div class="goal">
+    <h4>Dokumentieren</h4>
+    <ul>
+      <li>eine README.md in Markdown schreiben</li>
+      <li>Commit-Nachrichten formulieren, die in drei Wochen noch verständlich sind</li>
+      <li>zu zweit am selben Repository arbeiten, ohne Stände zu überschreiben</li>
+    </ul>
+  </div>
+</div>
+
+<h3>Ablauf heute</h3>
+<table class="agenda">
+  <tr><th>Block</th><th>Zeit</th><th>Inhalt</th></tr>
+  <tr><td>A</td><td>0:00–0:10</td><td>Einstieg: Dateichaos ohne Versionsverwaltung</td></tr>
+  <tr><td>B</td><td>0:10–0:30</td><td>Git: vier Bereiche, Commit, Push und Pull im Simulator</td></tr>
+  <tr><td>C</td><td>0:30–0:40</td><td>Projektordner, venv, requirements.txt, .gitignore</td></tr>
+  <tr><td>D</td><td>0:40–0:50</td><td>Markdown und README</td></tr>
+  <tr><td>E</td><td>0:50–1:15</td><td>Live: Repository für ein TM-Lerntool anlegen, committen, pushen, zu zweit arbeiten</td></tr>
+  <tr><td>F</td><td>1:15–1:25</td><td>Teams legen ihr Repository an</td></tr>
+  <tr><td>G</td><td>1:25–1:30</td><td>Selbstkontrolle, Ausblick Betreuung 01</td></tr>
+</table>
+
+<!-- ============================================== A -->
+<div class="part-head" id="einstieg">
+  <p class="kicker">Block A</p>
+  <h2>Einstieg: Welche Datei gilt?</h2>
+  <p>So sieht ein Projektordner nach drei Wochen Teamarbeit ohne Versionsverwaltung aus.</p>
+</div>
+
+<div class="two">
+  <div class="folder">
+    <div class="head">themen/</div>
+    <div>auflager.py</div>
+    <div>auflager_neu.py</div>
+    <div>auflager_neu_final.py</div>
+    <div>auflager_final_lena.py</div>
+    <div>auflager_final_wirklich.py</div>
+    <div>auflager_alt_NICHT_LOESCHEN.py</div>
+    <div>auflager (1).py</div>
+  </div>
+  <div>
+    <p>Fragen an Sie:</p>
+    <ul>
+      <li>Welche Datei ist der aktuelle Stand?</li>
+      <li>Was hat sich zwischen <code>auflager_neu.py</code> und <code>auflager_neu_final.py</code> geändert, und warum?</li>
+      <li>Wer hat <code>auflager (1).py</code> per Messenger geschickt, und hat sie die Änderung von Lena überschrieben?</li>
+      <li>Das Programm lief letzte Woche. Wie kommen Sie an genau diesen Stand zurück?</li>
+    </ul>
+    <p>Git beantwortet alle vier Fragen. Es gibt nur noch eine Datei <code>auflager.py</code>. Jeder gespeicherte Stand hat Datum, Autor und eine Nachricht, warum er entstanden ist. Ältere Stände bleiben abrufbar.</p>
+    <p>Bei den Übungen haben Sie Dateien als <code>uebung-2.6.py</code> kopiert. Das war dieselbe Idee von Hand.</p>
+  </div>
+</div>
+
+<!-- ============================================== B -->
+<div class="part-head" id="git">
+  <p class="kicker">Block B</p>
+  <h2>Git: wie Stände gespeichert werden</h2>
+  <p>Git ist ein Programm auf Ihrem Rechner. GitHub ist eine Plattform im Internet, auf der Repositories liegen. Git funktioniert ohne GitHub; GitHub ohne Git nur eingeschränkt.</p>
+</div>
+
+<h2><span class="num">1</span>Vier Bereiche, fünf Befehle</h2>
+<p class="lead">Ein Commit ist ein gespeicherter Stand des Projekts, vergleichbar mit einem Foto mit Bildunterschrift. Vor dem Foto wählen Sie aus, was darauf soll. Das ist die Staging Area.</p>
+
+<div class="areas">
+  <div class="area"><h4>Arbeitsverzeichnis</h4><p>der Projektordner, so wie Sie ihn in VS Code sehen. Hier bearbeiten Sie Dateien.</p></div>
+  <div class="area"><h4>Staging Area</h4><p>die Auswahl für den nächsten Commit. Nur was hier liegt, wird gespeichert.</p></div>
+  <div class="area"><h4>Lokales Repository</h4><p>alle Commits, versteckt im Ordner <code>.git</code> auf Ihrem Rechner.</p></div>
+  <div class="area remote"><h4>Remote (GitHub)</h4><p>die Kopie des Repositorys im Netz, Name meist <code>origin</code>. Von hier holt sich das Team die Stände.</p></div>
+</div>
+<div class="arrows">
+  <span>git add →</span><span>git commit →</span><span>git push →</span><span class="back">← git pull</span>
+</div>
+<p style="font-size:0.9rem;color:var(--muted);margin-top:0.6rem"><code>git clone</code> holt beim ersten Mal das ganze Repository mit allen Commits von GitHub auf den Rechner. <code>git pull</code> holt danach nur die neuen Commits.</p>
+
+<h3>Jeder Commit enthält</h3>
+<table>
+  <tr><th>Teil</th><th>Beispiel</th><th>Wozu</th></tr>
+  <tr><td>Hash</td><td><code>3f9a2c1</code></td><td>eindeutige Kennung, aus dem Inhalt berechnet; angezeigt werden meist die ersten 7 Zeichen</td></tr>
+  <tr><td>Autor und Zeitpunkt</td><td><code>Lena Maier, 30.11.2026 10:42</code></td><td>wer hat wann gespeichert; GitHub zeigt das pro Commit an</td></tr>
+  <tr><td>Nachricht</td><td><code>Eingabeprüfung für negative Längen ergänzt</code></td><td>warum dieser Stand entstanden ist</td></tr>
+  <tr><td>Vorgänger</td><td><code>b71e004</code></td><td>Commits bilden eine Kette; so lässt sich jeder frühere Stand wiederherstellen</td></tr>
+</table>
+
+<h2><span class="num">2</span>Simulator: erst ausprobieren, dann am echten Rechner</h2>
+<p class="lead">Ausgangslage: Das Repository wurde auf GitHub angelegt und geklont. Bearbeiten Sie Dateien, stellen Sie sie mit <code>git add</code> bereit, committen und pushen Sie. Mit „Partnerin pusht“ arbeitet Ihre Teampartnerin parallel. Die Ausgaben im Terminal sind den echten Meldungen von Git nachgebildet, gekürzt auf das Wesentliche.</p>
+
+<div class="sim" id="sim">
+  <div class="sim-cols">
+    <div class="sim-col"><h4>Arbeitsverzeichnis</h4><div id="sim-work"></div></div>
+    <div class="sim-col"><h4>Staging Area</h4><div id="sim-stage"></div></div>
+    <div class="sim-col"><h4>Lokales Repository</h4><div id="sim-local"></div></div>
+    <div class="sim-col remote"><h4>GitHub (origin)</h4><div id="sim-remote"></div></div>
+  </div>
+  <div class="sim-ctrl">
+    <button type="button" class="btn secondary" data-act="status">git status</button>
+    <button type="button" class="btn secondary" data-act="add">git add .</button>
+    <input type="text" id="sim-msg" placeholder="Commit-Nachricht, z. B. Projektstruktur angelegt" maxlength="72">
+    <button type="button" class="btn primary" data-act="commit">git commit -m</button>
+    <button type="button" class="btn primary" data-act="push">git push</button>
+    <button type="button" class="btn primary" data-act="pull">git pull</button>
+  </div>
+  <div class="sim-ctrl">
+    <button type="button" class="btn outline" data-act="partner">Partnerin pusht einen Commit</button>
+    <button type="button" class="btn outline" data-act="log">git log --oneline</button>
+    <label><input type="checkbox" id="sim-ignore" checked> <code>.venv/</code> steht in <code>.gitignore</code></label>
+    <button type="button" class="btn secondary" data-act="reset" style="margin-left:auto">Zurücksetzen</button>
+  </div>
+  <div class="term" id="sim-term" aria-live="polite"></div>
+</div>
+
+<details>
+  <summary>Aufgaben für den Simulator</summary>
+  <div class="details-body">
+    <ol>
+      <li><code>app.py</code> und <code>themen/beispiel.py</code> sind neu. Bringen Sie beide in einen Commit und pushen Sie ihn.</li>
+      <li>Bearbeiten Sie <code>README.md</code> und führen Sie <code>git commit</code> aus, ohne vorher <code>git add</code>. Was meldet Git?</li>
+      <li>Klicken Sie „Partnerin pusht“, committen Sie selbst etwas und pushen Sie. Lesen Sie die Fehlermeldung. Wie lösen Sie das?</li>
+      <li>Nehmen Sie den Haken bei <code>.gitignore</code> heraus und führen Sie <code>git add .</code> aus. Was landet in der Staging Area?</li>
+    </ol>
+  </div>
+</details>
+
+<h2><span class="num">3</span>Spickzettel</h2>
+<table>
+  <tr><th>Befehl</th><th>Was er tut</th><th>Wann</th></tr>
+  <tr><td><code>git clone &lt;url&gt;</code></td><td>kopiert ein Repository von GitHub mit allen Commits in einen neuen Ordner</td><td>einmal je Rechner</td></tr>
+  <tr><td><code>git status</code></td><td>zeigt, welche Dateien neu, geändert oder bereitgestellt sind</td><td>immer, wenn Sie unsicher sind</td></tr>
+  <tr><td><code>git add &lt;datei&gt;</code><br><code>git add .</code></td><td>stellt eine Datei bzw. alle Änderungen im Ordner für den nächsten Commit bereit</td><td>vor jedem Commit</td></tr>
+  <tr><td><code>git commit -m "Nachricht"</code></td><td>speichert den bereitgestellten Stand im lokalen Repository</td><td>nach jedem fertigen Arbeitsschritt</td></tr>
+  <tr><td><code>git push</code></td><td>überträgt neue lokale Commits zu GitHub</td><td>am Ende einer Arbeitssitzung, mindestens</td></tr>
+  <tr><td><code>git pull</code></td><td>holt neue Commits von GitHub und führt sie mit Ihrem Stand zusammen</td><td>zu Beginn jeder Arbeitssitzung</td></tr>
+  <tr><td><code>git log --oneline</code></td><td>listet die Commits, neueste zuerst</td><td>um einen Stand zu finden</td></tr>
+  <tr><td><code>git diff</code></td><td>zeigt Zeile für Zeile, was sich seit dem letzten Commit geändert hat</td><td>vor dem <code>git add</code></td></tr>
+</table>
+<p class="lead" style="margin-top:0.8rem">Arbeitsregel für Teams: <b>Pull</b> zu Beginn, <b>Commit</b> nach jedem Arbeitsschritt, <b>Push</b> am Ende.</p>
+
+<h2><span class="num">4</span>Commit-Nachrichten</h2>
+<p class="lead">Die Nachricht beantwortet: Was ist nach diesem Commit anders? Ein Satz, höchstens etwa 50 Zeichen. Laut Aufgabenblatt committen Sie mindestens alle zwei Wochen mit aussagekräftigen Nachrichten. Ordnen Sie ein:</p>
+<div id="msgs">
+  <div class="msg-row" data-ok="0"><code>update</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Sagt nicht, was sich geändert hat. Jeder Commit ist ein Update.</span></div>
+  <div class="msg-row" data-ok="1"><code>Eingabeprüfung für negative Längen ergänzt</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Nennt die Änderung so konkret, dass man den Commit später in der Liste findet.</span></div>
+  <div class="msg-row" data-ok="0"><code>asdf</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Keine Information. In der Bewertung fällt so eine Historie auf.</span></div>
+  <div class="msg-row" data-ok="1"><code>Auflager: Momentensumme um A korrigiert</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Thema vorne, dann die Änderung. Bei einem falschen Ergebnis sieht man sofort, wo nachzusehen ist.</span></div>
+  <div class="msg-row" data-ok="0"><code>final</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Dasselbe Problem wie <code>auflager_final.py</code>: Nach „final“ kommt immer noch ein Commit.</span></div>
+  <div class="msg-row" data-ok="1"><code>README: Startbefehl für macOS ergänzt</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Kurz, konkret, Datei genannt.</span></div>
+  <div class="msg-row" data-ok="0"><code>Änderungen von heute</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Das Datum speichert Git ohnehin. Lieber mehrere kleine Commits mit je einer Aussage.</span></div>
+</div>
+
+<h2><span class="num">5</span>Begriffe</h2>
+<p class="lead">Erst die Frage beantworten, dann die Karte wenden.</p>
+<div class="grid">
+  <div class="flip"><div class="flip-inner">
+    <div class="flip-front"><h4>Repository</h4><span class="hint">↻ KLICKEN</span></div>
+    <div class="flip-back"><p>Projektordner mit seiner vollständigen Änderungshistorie. Die Historie liegt im versteckten Unterordner <code>.git</code>. Wer den Ordner <code>.git</code> löscht, hat wieder einen gewöhnlichen Ordner.</p></div>
+  </div></div>
+  <div class="flip"><div class="flip-inner">
+    <div class="flip-front"><h4>Git oder GitHub?</h4><span class="hint">↻ KLICKEN</span></div>
+    <div class="flip-back"><p>Git ist das Programm zur Versionsverwaltung, es läuft lokal. GitHub ist ein Dienst, der Repositories im Netz speichert und Zusammenarbeit ermöglicht (Collaborators, Ansicht der Commits). Vergleichbare Dienste sind GitLab und Codeberg.</p></div>
+  </div></div>
+  <div class="flip"><div class="flip-inner">
+    <div class="flip-front"><h4>Commit</h4><span class="hint">↻ KLICKEN</span></div>
+    <div class="flip-back"><p>Gespeicherter Stand des Projekts mit Hash, Autor, Zeitpunkt und Nachricht. Ein Commit liegt zunächst nur auf Ihrem Rechner. Erst <code>git push</code> überträgt ihn zu GitHub.</p></div>
+  </div></div>
+  <div class="flip"><div class="flip-inner">
+    <div class="flip-front"><h4>Staging Area</h4><span class="hint">↻ KLICKEN</span></div>
+    <div class="flip-back"><p>Zwischenbereich, in dem Sie mit <code>git add</code> sammeln, was in den nächsten Commit kommt. So lassen sich zwei unabhängige Änderungen in zwei getrennte Commits aufteilen.</p></div>
+  </div></div>
+  <div class="flip"><div class="flip-inner">
+    <div class="flip-front"><h4>Remote und origin</h4><span class="hint">↻ KLICKEN</span></div>
+    <div class="flip-back"><p>Remote ist eine entfernte Kopie des Repositorys, meist auf GitHub. <code>origin</code> ist der Name, den Git beim <code>git clone</code> für diese Kopie vergibt. <code>git remote -v</code> zeigt die Adresse.</p></div>
+  </div></div>
+  <div class="flip"><div class="flip-inner">
+    <div class="flip-front"><h4>Branch main</h4><span class="hint">↻ KLICKEN</span></div>
+    <div class="flip-back"><p>Ein Branch ist eine Entwicklungslinie. <code>main</code> ist die Hauptlinie. Für das Projekt reicht es, wenn beide auf <code>main</code> arbeiten. Branches für parallele Versuche kommen im zweiten Semester.</p></div>
+  </div></div>
+  <div class="flip"><div class="flip-inner">
+    <div class="flip-front"><h4>Collaborator</h4><span class="hint">↻ KLICKEN</span></div>
+    <div class="flip-back"><p>Person mit Schreibrecht in einem fremden Repository. Die Einladung muss angenommen werden, bevor sie gilt. Für das Projekt laden Sie Ihre Teampartnerin oder Ihren Teampartner und <code>profhofmann</code> ein.</p></div>
+  </div></div>
+  <div class="flip"><div class="flip-inner">
+    <div class="flip-front"><h4>Merge-Konflikt</h4><span class="hint">↻ KLICKEN</span></div>
+    <div class="flip-back"><p>Beide haben dieselbe Zeile derselben Datei unterschiedlich geändert. Git entscheidet das nicht selbst, sondern markiert die Stelle. Sie wählen die richtige Fassung, speichern und committen. Kleine, häufige Commits machen Konflikte selten.</p></div>
+  </div></div>
+</div>
+
+<!-- ============================================== C -->
+<div class="part-head" id="projekt">
+  <p class="kicker">Block C</p>
+  <h2>Projektordner, venv, requirements.txt, .gitignore</h2>
+  <p>Die Anforderung aus dem Aufgabenblatt: Das Programm muss nach Anleitung der README auf einem anderen Rechner starten. Ich prüfe das bei der Bewertung.</p>
+</div>
+
+<h2><span class="num">6</span>Projektstruktur</h2>
+<div class="two">
+<div class="tree">tm-lerntool-team07/
+├── .gitignore          <span class="c">was Git nicht speichert</span>
+├── README.md           <span class="c">Anleitung, Markdown</span>
+├── requirements.txt    <span class="c">Liste der Bibliotheken</span>
+├── app.py              <span class="c">Start der Anwendung</span>
+├── test_themen.py      <span class="c">Testfälle ohne Oberfläche</span>
+├── themen/             <span class="c">ein Modul je Thema</span>
+│   └── beispiel.py
+├── docs/               <span class="c">Dokumentation</span>
+│   └── README.md
+<span class="x">└── .venv/              nur lokal, nicht im Repository</span></div>
+<div>
+  <p>Die Mindeststruktur steht in Abschnitt 4 des Aufgabenblatts. Die Namen der Themenmodule und die Funktionsnamen darin legt das Aufgabenblatt fest; <code>beispiel.py</code> ist hier nur ein Platzhalter.</p>
+  <p>Git speichert Dateien, keine leeren Ordner. Ein leerer Ordner <code>docs/</code> erscheint deshalb nicht auf GitHub. Legen Sie eine kurze Datei hinein, etwa <code>docs/README.md</code> mit einem Satz zum Inhalt.</p>
+</div>
+</div>
+
+<h2><span class="num">7</span>Virtuelle Umgebung und requirements.txt</h2>
+<p class="lead">Eine virtuelle Umgebung ist ein eigener Python-Ordner für ein Projekt. Was Sie dort mit <code>pip install</code> installieren, gilt nur für dieses Projekt. Die <code>requirements.txt</code> ist die Stückliste: Wer das Repository klont, baut sich daraus dieselbe Umgebung.</p>
+
+<p class="os-label" data-os="win">Windows (Terminal in VS Code, PowerShell)</p>
+<pre class="cp" data-os="win"><code>python -m venv .venv
+.venv\Scripts\activate
+pip install flask
+pip freeze | Out-File -Encoding utf8 requirements.txt</code></pre>
+<p class="os-label" data-os="mac">macOS (Terminal in VS Code)</p>
+<pre class="cp" data-os="mac"><code>python3 -m venv .venv
+source .venv/bin/activate
+pip install flask
+pip freeze > requirements.txt</code></pre>
+<p>Nach dem Aktivieren steht <code>(.venv)</code> vor der Eingabezeile. In VS Code wählen Sie über <code>Strg+Umschalt+P</code> bzw. <code>Cmd+Umschalt+P</code> und „Python: Select Interpreter“ die Umgebung <code>.venv</code> aus.</p>
+<p>Auf einem anderen Rechner genügt nach dem Klonen und Aktivieren:</p>
+<pre class="cp"><code>pip install -r requirements.txt</code></pre>
+
+<details>
+  <summary>Warum unter Windows nicht einfach <code>pip freeze &gt; requirements.txt</code>?</summary>
+  <div class="details-body">
+    <p>Windows PowerShell 5.1, die Standard-Shell in VS Code unter Windows, schreibt mit <code>&gt;</code> eine Datei in UTF-16. <code>pip</code> liest das zwar, GitHub zeigt die Datei aber als Binärdatei an. Mit <code>Out-File -Encoding utf8</code> entsteht eine normale Textdatei. Alternativ schreiben Sie die <code>requirements.txt</code> von Hand, eine Bibliothek je Zeile.</p>
+    <p>Meldet PowerShell beim Aktivieren, dass das Ausführen von Skripts deaktiviert ist, hilft einmalig: <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>.</p>
+  </div>
+</details>
+
+<h2><span class="num">8</span>.gitignore</h2>
+<p class="lead">In der Datei <code>.gitignore</code> steht, was Git nicht beachten soll. Laut Aufgabenblatt gehören der venv-Ordner und <code>__pycache__</code> nicht ins Repository.</p>
+<div class="two">
+<pre class="cp"><code># virtuelle Umgebung
+.venv/
+venv/
+
+# von Python erzeugt
+__pycache__/
+*.pyc
+
+# Zugangsdaten
+.env
+
+# macOS
+.DS_Store</code></pre>
+<div>
+  <p>Gründe:</p>
+  <ul>
+    <li>Die <code>.venv</code> enthält schnell über tausend Dateien und passt nur zum Betriebssystem, auf dem sie erstellt wurde. Aus der <code>requirements.txt</code> lässt sie sich in einer Minute neu bauen.</li>
+    <li><code>__pycache__</code> erzeugt Python bei jedem Start neu.</li>
+    <li>Passwörter und Zugangsschlüssel gehören nie in ein Repository, auch nicht in ein privates.</li>
+  </ul>
+  <p>Wenn Sie das Repository auf GitHub mit der Vorlage „Python“ für <code>.gitignore</code> anlegen, sind diese Einträge schon enthalten.</p>
+</div>
+</div>
+
+<!-- ============================================== D -->
+<div class="part-head" id="markdown">
+  <p class="kicker">Block D</p>
+  <h2>Markdown und README</h2>
+  <p>Markdown ist reiner Text mit wenigen Formatzeichen. GitHub zeigt eine README.md auf der Startseite des Repositorys formatiert an. In VS Code öffnet <code>Strg+Umschalt+V</code> bzw. <code>Cmd+Umschalt+V</code> die Vorschau.</p>
+</div>
+
+<h2><span class="num">9</span>Die wichtigsten Zeichen</h2>
+<table>
+  <tr><th>Sie schreiben</th><th>Ergebnis</th></tr>
+  <tr><td><code># Titel</code>, <code>## Abschnitt</code>, <code>### Unterabschnitt</code></td><td>Überschriften erster bis dritter Ebene</td></tr>
+  <tr><td><code>- Punkt</code></td><td>Aufzählung</td></tr>
+  <tr><td><code>1. Schritt</code></td><td>nummerierte Liste</td></tr>
+  <tr><td><code>**fett**</code>, <code>*kursiv*</code></td><td><b>fett</b>, <i>kursiv</i></td></tr>
+  <tr><td><code>`pip install`</code></td><td>Code im Text: <code>pip install</code></td></tr>
+  <tr><td>drei Backticks <code>```</code> davor und danach</td><td>Codeblock über mehrere Zeilen</td></tr>
+  <tr><td><code>[THWS](https://www.thws.de)</code></td><td>Link</td></tr>
+  <tr><td><code>![Startseite](docs/startseite.png)</code></td><td>Bild aus dem Repository</td></tr>
+</table>
+<p>Markdown begegnet Ihnen wieder in VL10: Anweisungen an KI-Agenten werden in Markdown-Dateien geschrieben (SKILL.md). Was ein Mensch gut lesen kann, kann auch ein Modell gut lesen.</p>
+
+<h2><span class="num">10</span>README für das Projekt: Vorlage zum Ausprobieren</h2>
+<p class="lead">Die Vorlage enthält die Pflichtinhalte aus Abschnitt 4 des Aufgabenblatts. Links bearbeiten, rechts erscheint die Vorschau. Mit „Kopieren“ übernehmen Sie den Text in Ihre README.md.</p>
+<div class="md">
+  <div>
+    <div class="md-label">README.md</div>
+    <textarea id="md-in" spellcheck="false"># TM-Lerntool Team 07
+
+Rechen- und Lerntool für drei Themen der Technischen Mechanik.
+Für Studierende im ersten und zweiten Semester.
+
+## Themen
+
+- Auflagerreaktionen am Einfeldträger (**Hauptthema**)
+- Schwerpunkt zusammengesetzter Flächen
+- Knicken nach Euler
+
+## Team
+
+- Vorname Nachname
+- Vorname Nachname
+
+## Installation und Start
+
+1. Repository klonen: `git clone https://github.com/konto/tm-lerntool-team07.git`
+2. Virtuelle Umgebung anlegen: `python -m venv .venv`
+3. Aktivieren: `.venv\Scripts\activate` (Windows) bzw. `source .venv/bin/activate` (macOS)
+4. Bibliotheken installieren: `pip install -r requirements.txt`
+5. Starten: `python app.py`, dann im Browser `http://127.0.0.1:5000` öffnen
+
+## Verwendete Bibliotheken
+
+- Flask
+
+## Bedienung
+
+![Startseite des Tools](docs/startseite.png)
+
+## Weiteres Thema ergänzen
+
+1. Neues Modul im Ordner `themen` anlegen, aufgebaut wie die vorhandenen Module
+2. Thema an der zentralen Stelle in `app.py` eintragen
+3. Testfälle in `test_themen.py` ergänzen
+</textarea>
+    <div style="margin-top:0.5rem"><button type="button" class="btn secondary" id="md-copy">Kopieren</button></div>
+  </div>
+  <div>
+    <div class="md-label">Vorschau</div>
+    <div class="preview" id="md-out"></div>
+  </div>
+</div>
+
+<!-- ============================================== E -->
+<div class="part-head" id="live">
+  <p class="kicker">Block E · Live</p>
+  <h2>Live: Repository für ein TM-Lerntool</h2>
+  <p>Ich lege vorne ein Repository an, wie Sie es für Ihr Team brauchen. Ein zweiter Ordner auf meinem Rechner spielt die Teampartnerin. Sie können mitmachen oder zuschauen und in Block F im Team nacharbeiten. Oben rechts zwischen Windows und macOS umschalten.</p>
+</div>
+
+<div class="step">
+  <p class="who">Schritt 1 · einmal je Rechner</p>
+  <h3>Git sagen, wer Sie sind</h3>
+  <pre class="cp"><code>git config --global user.name "Vorname Nachname"
+git config --global user.email "adresse@aus-ihrem-github-account.de"
+git config --global init.defaultBranch main
+git config --global pull.rebase false</code></pre>
+  <p class="say">Name und E-Mail stehen in jedem Commit. GitHub ordnet Commits über die E-Mail Ihrem Account zu; nehmen Sie deshalb die Adresse, die in GitHub hinterlegt ist. Die letzte Zeile legt fest, dass <code>git pull</code> die Stände zusammenführt. Ohne sie bricht <code>git pull</code> ab, sobald beide parallel committet haben.</p>
+</div>
+
+<div class="step">
+  <p class="who">Schritt 2 · Person A, im Browser</p>
+  <h3>Repository auf GitHub anlegen</h3>
+  <ol>
+    <li>Auf github.com oben rechts auf „+“ und „New repository“.</li>
+    <li>Name: <code>tm-lerntool-team07</code>, mit Ihrer Teamnummer. Kleinbuchstaben und Bindestriche, keine Leerzeichen.</li>
+    <li>Sichtbarkeit „Private“ ist erlaubt. Für Erweiterung A (Veröffentlichung über Vercel im kostenlosen Tarif) muss es später öffentlich sein.</li>
+    <li>README hinzufügen einschalten, bei <code>.gitignore</code> die Vorlage „Python“ wählen.</li>
+    <li>„Create repository“.</li>
+  </ol>
+  <p class="say">GitHub erzeugt damit schon den ersten Commit mit README.md und .gitignore. Die Bezeichnungen in der Oberfläche ändern sich gelegentlich; gemeint sind immer diese Einstellungen.</p>
+</div>
+
+<div class="step">
+  <p class="who">Schritt 3 · Person A, im Browser</p>
+  <h3>Collaborators einladen</h3>
+  <p>Im Repository: „Settings“, links „Collaborators“, dann „Add people“. Einladen: die Teampartnerin oder den Teampartner und <code>profhofmann</code>.</p>
+  <p class="say">Die Einladung kommt per E-Mail und unter github.com/notifications. Sie gilt erst, wenn sie angenommen ist. Ich nehme Einladungen bis Mittwoch an.</p>
+</div>
+
+<div class="step">
+  <p class="who">Schritt 4 · beide Personen</p>
+  <h3>Repository klonen und in VS Code öffnen</h3>
+  <p>Auf GitHub über die grüne Schaltfläche „Code“ die HTTPS-Adresse kopieren. Dann im Terminal:</p>
+  <pre class="cp" data-os="win"><code>cd $HOME\Documents
+git clone https://github.com/konto/tm-lerntool-team07.git
+cd tm-lerntool-team07
+code .</code></pre>
+  <pre class="cp" data-os="mac"><code>cd ~/Documents
+git clone https://github.com/konto/tm-lerntool-team07.git
+cd tm-lerntool-team07
+code .</code></pre>
+  <p class="say">Das Repository nicht in einen Dropbox-, OneDrive- oder iCloud-Ordner legen. Die Synchronisierung schreibt in den Ordner <code>.git</code> und kann ihn beschädigen. GitHub übernimmt hier die Sicherung. Funktioniert <code>code .</code> nicht, öffnen Sie den Ordner in VS Code über „Datei“, „Ordner öffnen“.</p>
+</div>
+
+<div class="step">
+  <p class="who">Schritt 5 · Person A, in VS Code</p>
+  <h3>Projektstruktur und venv anlegen</h3>
+  <p>Ordner <code>themen</code> und <code>docs</code> anlegen, darin <code>themen/beispiel.py</code> und <code>docs/README.md</code>. Im Hauptordner <code>app.py</code> und <code>test_themen.py</code>. Dann die virtuelle Umgebung wie in Abschnitt 7.</p>
+  <p>Inhalt von <code>app.py</code> für den Anfang:</p>
+  <pre class="cp"><code>from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def startseite():
+    return "TM-Lerntool Team 07"
+
+if __name__ == "__main__":
+    app.run(debug=True)</code></pre>
+  <p class="say">Was Flask macht und was die Zeile mit <code>@</code> bedeutet, kommt in den nächsten Einheiten. Heute dient die Datei als Platzhalter, damit <code>requirements.txt</code> einen Eintrag hat und das Projekt startet: <code>python app.py</code>, dann <code>http://127.0.0.1:5000</code> im Browser.</p>
+</div>
+
+<div class="step">
+  <p class="who">Schritt 6 · Person A, im Terminal</p>
+  <h3>Erster eigener Commit</h3>
+  <pre class="cp"><code>git status
+git add .
+git status
+git commit -m "Projektstruktur, venv und requirements.txt angelegt"
+git log --oneline</code></pre>
+  <p class="say">Beim ersten <code>git status</code> erscheinen die neuen Dateien als „Untracked“. Die <code>.venv</code> fehlt in der Liste, weil sie in der <code>.gitignore</code> steht. Nach <code>git add .</code> stehen die Dateien unter „Changes to be committed“. <code>git log</code> zeigt jetzt zwei Commits: den von GitHub und unseren.</p>
+</div>
+
+<div class="step">
+  <p class="who">Schritt 7 · Person A</p>
+  <h3>Pushen</h3>
+  <pre class="cp"><code>git push</code></pre>
+  <p class="say">Beim ersten Push fragt Git nach der Anmeldung. In der Regel öffnet sich ein Browserfenster zur Anmeldung bei GitHub. Das normale GitHub-Passwort funktioniert im Terminal nicht; fragt das Terminal nach einem Passwort, ist ein Personal Access Token gemeint (siehe „Häufige Fehler“). Danach die Seite auf GitHub neu laden: Die Dateien und der Commit sind da, die <code>.venv</code> nicht.</p>
+</div>
+
+<div class="step who-b">
+  <p class="who">Schritt 8 · Person B (zweiter Ordner)</p>
+  <h3>Stand holen, eigene Änderung pushen</h3>
+  <pre class="cp"><code>git pull</code></pre>
+  <p>Person B ergänzt in <code>README.md</code> die Namen im Abschnitt „Team“, dann:</p>
+  <pre class="cp"><code>git add README.md
+git commit -m "README: Teammitglieder eingetragen"
+git push</code></pre>
+  <p class="say">Person B braucht eine eigene venv. Die <code>.venv</code> kam nicht mit, die <code>requirements.txt</code> schon: venv anlegen, aktivieren, <code>pip install -r requirements.txt</code>. Genau so prüfe ich bei der Bewertung, ob Ihr Programm startet.</p>
+</div>
+
+<div class="step">
+  <p class="who">Schritt 9 · Person A, ohne vorher zu pullen</p>
+  <h3>Abgelehnter Push</h3>
+  <p>Person A ändert <code>themen/beispiel.py</code>, committet und pusht:</p>
+  <pre class="cp"><code>git add .
+git commit -m "Beispielfunktion für Rechteckfläche ergänzt"
+git push</code></pre>
+  <pre><code><span class="k"> ! [rejected]        main -> main (fetch first)</span>
+error: failed to push some refs to 'https://github.com/konto/tm-lerntool-team07.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. ...</code></pre>
+  <pre class="cp"><code>git pull
+git push</code></pre>
+  <p class="say">Git verhindert, dass der Commit von Person B überschrieben wird. <code>git pull</code> holt ihn und führt beide Stände in einem Merge-Commit zusammen. Unter macOS und Linux kann sich dafür ein Editor im Terminal öffnen, der eine Nachricht vorschlägt: im Editor nano mit <code>Strg+X</code> schließen, im Editor vim mit <code>:wq</code> und Enter. Danach geht der Push durch.</p>
+</div>
+
+<div class="step">
+  <p class="who">Schritt 10 · in VS Code</p>
+  <h3>Dasselbe mit Mausklicks</h3>
+  <p>Die Ansicht „Quellcodeverwaltung“ (Source Control, links in der Seitenleiste, <code>Strg+Umschalt+G</code>) zeigt dieselben Bereiche. Das „+“ neben einer Datei entspricht <code>git add</code>, das Feld oben mit „Commit“ entspricht <code>git commit -m</code>, „Änderungen synchronisieren“ führt <code>git pull</code> und <code>git push</code> nacheinander aus.</p>
+  <p class="say">Sie dürfen mit den Schaltflächen arbeiten. In der Präsentation sollten Sie erklären können, was dabei passiert.</p>
+</div>
+
+<details>
+  <summary>Variante: vorhandenen Projektordner nachträglich zu GitHub bringen</summary>
+  <div class="details-body">
+    <p>Falls Sie schon Code in einem Ordner haben. Auf GitHub ein leeres Repository anlegen, ohne README und ohne .gitignore. Dann im Projektordner, nachdem Sie dort eine <code>.gitignore</code> angelegt haben:</p>
+    <pre class="cp"><code>git init
+git add .
+git commit -m "Vorhandenen Stand übernommen"
+git branch -M main
+git remote add origin https://github.com/konto/tm-lerntool-team07.git
+git push -u origin main</code></pre>
+    <p><code>git init</code> legt den Ordner <code>.git</code> an. <code>git remote add</code> trägt GitHub als <code>origin</code> ein. <code>-u</code> merkt sich die Verbindung, danach genügt <code>git push</code>.</p>
+  </div>
+</details>
+
+<!-- ============================================== F -->
+<div class="part-head" id="auftrag">
+  <p class="kicker">Block F · Auftrag bis Mi 02.12.2026</p>
+  <h2>Ihr Repository</h2>
+  <p>Arbeiten Sie im Team die Liste ab. Der Fortschritt wird nur in Ihrem Browser gespeichert. Zur Betreuung 01 bringen Sie außerdem das Konzept mit Zielen und User Flow und je Thema einen von Hand gerechneten Testfall mit.</p>
+</div>
+<div class="progress"><div id="cl-bar"></div></div>
+<p id="cl-count" style="font-size:0.85rem;color:var(--muted);margin:0"></p>
+<ul class="checklist" id="checklist">
+  <li><input type="checkbox" id="c1"><label for="c1">Beide Teammitglieder haben einen GitHub-Account und Git ist auf beiden Rechnern eingerichtet (Schritt 1).</label></li>
+  <li><input type="checkbox" id="c2"><label for="c2">Person A hat das Repository mit README und .gitignore-Vorlage „Python“ angelegt.</label></li>
+  <li><input type="checkbox" id="c3"><label for="c3">Teampartnerin oder Teampartner und <code>profhofmann</code> sind als Collaborator eingeladen.</label></li>
+  <li><input type="checkbox" id="c4"><label for="c4">Beide haben das Repository geklont, nicht in einen Cloud-Ordner.</label></li>
+  <li><input type="checkbox" id="c5"><label for="c5">Projektstruktur angelegt: <code>app.py</code>, <code>themen/</code>, <code>test_themen.py</code>, <code>requirements.txt</code>, <code>README.md</code>, <code>docs/</code>.</label></li>
+  <li><input type="checkbox" id="c6"><label for="c6">venv angelegt, <code>requirements.txt</code> erzeugt, <code>.venv</code> und <code>__pycache__</code> erscheinen nicht in <code>git status</code>.</label></li>
+  <li><input type="checkbox" id="c7"><label for="c7">Person A hat committet und gepusht; der Stand ist auf GitHub zu sehen.</label></li>
+  <li><input type="checkbox" id="c8"><label for="c8">Person B hat gepullt, selbst committet und gepusht. Auf GitHub stehen Commits von beiden Accounts.</label></li>
+</ul>
+
+<details>
+  <summary>Häufige Fehler und was hilft</summary>
+  <div class="details-body">
+    <table>
+      <tr><th>Meldung oder Problem</th><th>Ursache und Lösung</th></tr>
+      <tr><td><code>git</code> wird nicht erkannt / command not found</td><td>Git ist nicht installiert oder VS Code wurde vor der Installation gestartet. Installieren, VS Code neu starten.</td></tr>
+      <tr><td><code>Author identity unknown</code></td><td>Schritt 1 fehlt: <code>git config --global user.name</code> und <code>user.email</code> setzen.</td></tr>
+      <tr><td><code>fatal: not a git repository</code></td><td>Das Terminal steht im falschen Ordner. Mit <code>cd</code> in den Projektordner wechseln; in VS Code den Projektordner öffnen, nicht einen Ordner darüber.</td></tr>
+      <tr><td><code>nothing added to commit</code> / <code>no changes added to commit</code></td><td><code>git add</code> vergessen.</td></tr>
+      <tr><td>Push fragt nach Benutzername und Passwort, das Passwort wird abgelehnt</td><td>GitHub nimmt im Terminal keine Kontopasswörter an. Entweder in VS Code mit GitHub anmelden und über die Quellcodeverwaltung pushen, oder auf GitHub unter Settings, Developer settings ein Personal Access Token erzeugen und statt des Passworts eingeben.</td></tr>
+      <tr><td><code>! [rejected] ... (fetch first)</code></td><td>Auf GitHub liegen Commits, die Sie nicht haben. Erst <code>git pull</code>, dann <code>git push</code>. Nicht <code>git push --force</code>: Das überschreibt die Arbeit der anderen Person.</td></tr>
+      <tr><td><code>fatal: Need to specify how to reconcile divergent branches</code></td><td><code>git config --global pull.rebase false</code> aus Schritt 1 fehlt. Setzen, dann <code>git pull</code> wiederholen.</td></tr>
+      <tr><td>Die <code>.venv</code> ist schon im Repository</td><td><code>.venv/</code> in die <code>.gitignore</code> eintragen, dann <code>git rm -r --cached .venv</code> und committen. Der Ordner bleibt auf Ihrem Rechner, verschwindet aber aus dem Repository.</td></tr>
+      <tr><td>Merge-Konflikt: Zeilen mit <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> in einer Datei</td><td>Zwischen den Markierungen stehen beide Fassungen. Die richtige stehen lassen, Markierungen löschen, speichern, <code>git add</code> und <code>git commit</code>. VS Code bietet dafür Schaltflächen über der Stelle an.</td></tr>
+    </table>
+  </div>
+</details>
+
+<!-- ============================================== G -->
+<div class="part-head" id="check">
+  <p class="kicker">Block G</p>
+  <h2>Selbstkontrolle</h2>
+  <p>Eine Antwort ist richtig. Nach dem Klick erscheint die Erklärung.</p>
+</div>
+
+<div class="qc" data-correct="a" data-fb="Git läuft lokal und verwaltet die Stände. GitHub speichert Repositories im Netz und regelt, wer darauf zugreifen darf.">
+  <p class="q"><small>Git und GitHub</small>Welche Aussage stimmt?</p>
+  <div class="opts">
+    <button type="button" class="opt" data-k="a"><span class="pre">A</span>Git ist ein Programm auf dem Rechner, GitHub eine Plattform für Repositories im Netz.</button>
+    <button type="button" class="opt" data-k="b"><span class="pre">B</span>GitHub ist die neuere Version von Git.</button>
+    <button type="button" class="opt" data-k="c"><span class="pre">C</span>Git funktioniert nur mit einem GitHub-Account.</button>
+    <button type="button" class="opt" data-k="d"><span class="pre">D</span>Beides bezeichnet dasselbe.</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="qc" data-correct="c" data-fb="Ohne git add liegt nichts in der Staging Area. Git meldet „no changes added to commit“ und speichert nichts.">
+  <p class="q"><small>Staging Area</small>Sie ändern <code>app.py</code> und führen direkt <code>git commit -m "Startseite ergänzt"</code> aus. Was passiert?</p>
+  <div class="opts">
+    <button type="button" class="opt" data-k="a"><span class="pre">A</span>Die Änderung wird committet und zu GitHub übertragen.</button>
+    <button type="button" class="opt" data-k="b"><span class="pre">B</span>Die Änderung wird committet, aber nicht übertragen.</button>
+    <button type="button" class="opt" data-k="c"><span class="pre">C</span>Es entsteht kein Commit, weil nichts bereitgestellt ist.</button>
+    <button type="button" class="opt" data-k="d"><span class="pre">D</span>Git löscht die Änderung.</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="qc" data-correct="b" data-fb="Ein Commit liegt zunächst nur im lokalen Repository. Erst git push überträgt ihn. Wer nur committet, hat auf GitHub keinen neuen Stand, auch nicht bei der Abgabe.">
+  <p class="q"><small>Commit und Push</small>Sie haben committet. Wo liegt der neue Stand?</p>
+  <div class="opts">
+    <button type="button" class="opt" data-k="a"><span class="pre">A</span>auf GitHub und auf dem Rechner der Teampartnerin</button>
+    <button type="button" class="opt" data-k="b"><span class="pre">B</span>nur im lokalen Repository auf Ihrem Rechner</button>
+    <button type="button" class="opt" data-k="c"><span class="pre">C</span>nur in der Staging Area</button>
+    <button type="button" class="opt" data-k="d"><span class="pre">D</span>auf GitHub, aber noch nicht lokal</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="qc" data-correct="d" data-fb="Auf GitHub liegt ein Commit, den Sie nicht haben. git pull holt und integriert ihn, danach geht der Push durch. --force würde den Commit der anderen Person überschreiben.">
+  <p class="q"><small>Zusammenarbeit</small><code>git push</code> meldet <code>! [rejected] main -> main (fetch first)</code>. Was tun Sie?</p>
+  <div class="opts">
+    <button type="button" class="opt" data-k="a"><span class="pre">A</span><code>git push --force</code></button>
+    <button type="button" class="opt" data-k="b"><span class="pre">B</span>das Repository löschen und neu klonen</button>
+    <button type="button" class="opt" data-k="c"><span class="pre">C</span>erneut <code>git commit</code>, dann <code>git push</code></button>
+    <button type="button" class="opt" data-k="d"><span class="pre">D</span><code>git pull</code>, dann <code>git push</code></button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="qc" data-correct="a" data-fb="Die venv ist groß, passt nur zum eigenen System und lässt sich aus der requirements.txt neu bauen. Ins Repository gehört die Stückliste, nicht die Umgebung.">
+  <p class="q"><small>.gitignore</small>Warum gehört der Ordner <code>.venv</code> nicht ins Repository?</p>
+  <div class="opts">
+    <button type="button" class="opt" data-k="a"><span class="pre">A</span>Er ist systemabhängig und lässt sich aus der <code>requirements.txt</code> neu erzeugen.</button>
+    <button type="button" class="opt" data-k="b"><span class="pre">B</span>GitHub erlaubt keine Ordner, die mit einem Punkt beginnen.</button>
+    <button type="button" class="opt" data-k="c"><span class="pre">C</span>Er enthält Ihren Code, den sonst andere kopieren könnten.</button>
+    <button type="button" class="opt" data-k="d"><span class="pre">D</span>Python findet die Module sonst nicht mehr.</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="qc" data-correct="c" data-fb="Git verwaltet Dateien. Ein Ordner ohne Datei taucht in keinem Commit auf. Eine kurze Datei im Ordner löst das.">
+  <p class="q"><small>Git speichert Dateien</small>Der Ordner <code>docs/</code> ist lokal vorhanden, fehlt aber auf GitHub. Warum?</p>
+  <div class="opts">
+    <button type="button" class="opt" data-k="a"><span class="pre">A</span>GitHub zeigt Ordner erst nach einem Tag an.</button>
+    <button type="button" class="opt" data-k="b"><span class="pre">B</span><code>docs</code> steht in jeder <code>.gitignore</code>.</button>
+    <button type="button" class="opt" data-k="c"><span class="pre">C</span>Der Ordner ist leer; Git speichert keine leeren Ordner.</button>
+    <button type="button" class="opt" data-k="d"><span class="pre">D</span>Ordner müssen einzeln gepusht werden.</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="qc" data-correct="b" data-fb="Zwei Rautezeichen und ein Leerzeichen erzeugen eine Überschrift zweiter Ebene.">
+  <p class="q"><small>Markdown</small>Welche Zeile erzeugt in der README eine Überschrift zweiter Ebene?</p>
+  <div class="opts">
+    <button type="button" class="opt" data-k="a"><span class="pre">A</span><code>**Installation**</code></button>
+    <button type="button" class="opt" data-k="b"><span class="pre">B</span><code>## Installation</code></button>
+    <button type="button" class="opt" data-k="c"><span class="pre">C</span><code>- Installation</code></button>
+    <button type="button" class="opt" data-k="d"><span class="pre">D</span><code>&lt;Installation&gt;</code></button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<p id="qc-score" style="font-weight:600;color:var(--thws-navy)"></p>
+
+<details>
+  <summary>Prompt für die Mentimeter-KI</summary>
+  <div class="details-body">
+<pre class="cp"><code>Erstelle ein Quiz mit 6 Fragen für Studierende im 1. Semester Bauingenieurwesen.
+Themen: Unterschied Git und GitHub, Arbeitsverzeichnis, Staging Area, lokales
+Repository und Remote, die Befehle git add, git commit, git push, git pull und
+git clone, abgelehnter Push (rejected, fetch first), .gitignore für .venv und
+__pycache__, requirements.txt, Überschriften und Listen in Markdown.
+Je Frage 4 Antwortmöglichkeiten, genau eine richtig. Sprache Deutsch, sachlich,
+keine Fangfragen.</code></pre>
+  </div>
+</details>
+
+<h3>Ausblick</h3>
+<p>Mi 02.12.: Betreuung 01 in Zeitfenstern. Mitbringen: Konzept mit Zielen und User Flow, Repository mit Einladung an <code>profhofmann</code>, je Thema ein Testfall von Hand gerechnet. Mo 07.12.: VL09 Oberflächen entwerfen.</p>
+
+</main>
+
+<footer>
+  <p><b>M5 Programmieren · VL08 Vom Konzept zum Repository</b> · Prof. M.Eng. Dipl.-Ing. (FH) Christian Hofmann · THWS, Fakultät Architektur und Bauingenieurwesen.</p>
+  <p>Nur für den Lehrgebrauch an der THWS. Verbindlich für die Projektarbeit ist das Aufgabenblatt.</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var store = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  // ---------- Betriebssystem und Vortragsmodus ----------
+  var body = document.body;
+  function setOS(os) {
+    body.classList.toggle("os-win", os === "win");
+    body.classList.toggle("os-mac", os === "mac");
+    document.getElementById("os-win").classList.toggle("on", os === "win");
+    document.getElementById("os-mac").classList.toggle("on", os === "mac");
+    store.set("vl08-os", os);
+  }
+  var savedOS = store.get("vl08-os");
+  if (!savedOS) savedOS = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "mac" : "win";
+  setOS(savedOS);
+  document.getElementById("os-win").addEventListener("click", function () { setOS("win"); });
+  document.getElementById("os-mac").addEventListener("click", function () { setOS("mac"); });
+  var presentBtn = document.getElementById("present");
+  presentBtn.addEventListener("click", function () {
+    presentBtn.classList.toggle("on", body.classList.toggle("present"));
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!body.classList.contains("present")) return;
+    var t = e.target.tagName;
+    if (t === "INPUT" || t === "TEXTAREA") return;
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    var heads = Array.prototype.slice.call(document.querySelectorAll("main .part-head, main > h2"));
+    var y = document.querySelector(".topbar").offsetHeight + 10;
+    var idx = -1;
+    for (var i = 0; i < heads.length; i++) { if (heads[i].getBoundingClientRect().top <= y + 5) idx = i; }
+    var next = e.key === "ArrowRight" ? idx + 1 : idx - 1;
+    if (next < 0) next = 0;
+    if (next >= heads.length) next = heads.length - 1;
+    window.scrollTo({ top: heads[next].getBoundingClientRect().top + window.pageYOffset - y, behavior: "smooth" });
+  });
+
+  // ---------- Kopieren ----------
+  function copyText(text, btn) {
+    var done = function () { var o = btn.textContent; btn.textContent = "Kopiert"; setTimeout(function () { btn.textContent = o; }, 1200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {} document.body.removeChild(ta);
+    }
+  }
+  document.querySelectorAll("pre.cp").forEach(function (pre) {
+    var wrap = document.createElement("div");
+    wrap.className = "pre-wrap";
+    if (pre.dataset.os) wrap.dataset.os = pre.dataset.os;
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "copy"; b.textContent = "Kopieren";
+    b.addEventListener("click", function () { copyText(pre.innerText, b); });
+    wrap.appendChild(b);
+  });
+
+  // ---------- Flip-Cards ----------
+  document.querySelectorAll(".flip").forEach(function (card) {
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("role", "button");
+    var toggle = function () { card.classList.toggle("flipped"); };
+    card.addEventListener("click", toggle);
+    card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  });
+
+  // ---------- Commit-Nachrichten ----------
+  document.querySelectorAll(".msg-row").forEach(function (row) {
+    row.querySelectorAll("button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var ok = b.dataset.v === row.dataset.ok;
+        row.classList.remove("ok", "no");
+        row.classList.add("done", ok ? "ok" : "no");
+        row.querySelector(".why").textContent = (ok ? "Richtig. " : "Nicht ganz. ") + row.querySelector(".why").textContent.replace(/^(Richtig\. |Nicht ganz\. )/, "");
+      });
+    });
+  });
+
+  // ---------- Quiz ----------
+  var qcs = document.querySelectorAll(".qc");
+  var answered = 0, right = 0;
+  qcs.forEach(function (qc) {
+    var fb = qc.querySelector(".fb");
+    var opts = qc.querySelectorAll(".opt");
+    opts.forEach(function (o) {
+      o.addEventListener("click", function () {
+        var ok = o.dataset.k === qc.dataset.correct;
+        opts.forEach(function (x) {
+          x.disabled = true;
+          if (x.dataset.k === qc.dataset.correct) x.classList.add("correct");
+          else if (x !== o) x.classList.add("dim");
+        });
+        if (!ok) o.classList.add("wrong");
+        fb.className = "fb " + (ok ? "ok" : "no");
+        fb.textContent = (ok ? "Richtig. " : "Nicht richtig. ") + qc.dataset.fb;
+        answered++; if (ok) right++;
+        document.getElementById("qc-score").textContent = right + " von " + answered + " beantworteten Fragen richtig (insgesamt " + qcs.length + ").";
+      });
+    });
+  });
+
+  // ---------- Checkliste ----------
+  var boxes = document.querySelectorAll("#checklist input");
+  function updateCL() {
+    var n = 0;
+    boxes.forEach(function (b) { b.parentNode.classList.toggle("done", b.checked); if (b.checked) n++; });
+    document.getElementById("cl-bar").style.width = (100 * n / boxes.length) + "%";
+    document.getElementById("cl-count").textContent = n + " von " + boxes.length + " erledigt";
+  }
+  boxes.forEach(function (b) {
+    b.checked = store.get("vl08-" + b.id) === "1";
+    b.addEventListener("change", function () { store.set("vl08-" + b.id, b.checked ? "1" : "0"); updateCL(); });
+  });
+  updateCL();
+
+  // ---------- Markdown-Vorschau ----------
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function inline(s) {
+    var codes = [];
+    s = s.replace(/`([^`]+)`/g, function (m, c) { codes.push(c); return "\u0000" + (codes.length - 1) + "\u0000"; });
+    s = esc(s);
+    s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<span class="img">Bild: $1<br><small>$2</small></span>');
+    s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (m, t, u) {
+      return /^https?:\/\//.test(u) ? '<a href="' + u + '" target="_blank" rel="noopener">' + t + "</a>" : '<a>' + t + "</a>";
+    });
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+    s = s.replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>");
+    s = s.replace(/\u0000(\d+)\u0000/g, function (m, i) { return "<code>" + esc(codes[+i]) + "</code>"; });
+    return s;
+  }
+  function md(src) {
+    var lines = src.replace(/\r/g, "").split("\n");
+    var out = [], list = null, para = [], inCode = false, code = [];
+    function flushPara() { if (para.length) { out.push("<p>" + inline(para.join(" ")) + "</p>"); para = []; } }
+    function flushList() { if (list) { out.push("</" + list + ">"); list = null; } }
+    lines.forEach(function (line) {
+      if (/^```/.test(line)) {
+        if (inCode) { out.push("<pre><code>" + esc(code.join("\n")) + "</code></pre>"); code = []; inCode = false; }
+        else { flushPara(); flushList(); inCode = true; }
+        return;
+      }
+      if (inCode) { code.push(line); return; }
+      var m;
+      if ((m = line.match(/^(#{1,3})\s+(.*)$/))) { flushPara(); flushList(); var n = m[1].length; out.push("<h" + n + ">" + inline(m[2]) + "</h" + n + ">"); return; }
+      if ((m = line.match(/^\s*[-*]\s+(.*)$/))) { flushPara(); if (list !== "ul") { flushList(); out.push("<ul>"); list = "ul"; } out.push("<li>" + inline(m[1]) + "</li>"); return; }
+      if ((m = line.match(/^\s*\d+\.\s+(.*)$/))) { flushPara(); if (list !== "ol") { flushList(); out.push("<ol>"); list = "ol"; } out.push("<li>" + inline(m[1]) + "</li>"); return; }
+      if (/^\s*$/.test(line)) { flushPara(); flushList(); return; }
+      flushList(); para.push(line.trim());
+    });
+    if (inCode) out.push("<pre><code>" + esc(code.join("\n")) + "</code></pre>");
+    flushPara(); flushList();
+    return out.join("\n");
+  }
+  var mdIn = document.getElementById("md-in"), mdOut = document.getElementById("md-out");
+  var render = function () { mdOut.innerHTML = md(mdIn.value); };
+  mdIn.addEventListener("input", render);
+  render();
+  document.getElementById("md-copy").addEventListener("click", function () { copyText(mdIn.value, this); });
+
+  // ---------- Git-Simulator ----------
+  var URL = "https://github.com/konto/tm-lerntool-team07.git";
+  var termEl = document.getElementById("sim-term");
+  var ignoreBox = document.getElementById("sim-ignore");
+  var msgIn = document.getElementById("sim-msg");
+  var S;
+  var partnerPlan = [
+    { file: "themen/schwerpunkt.py", msg: "Modul Schwerpunkt angelegt" },
+    { file: "docs/konzept.md", msg: "Konzept mit Zielen und User Flow ergänzt" },
+    { file: "test_themen.py", msg: "Testfall Schwerpunkt aus der Vorlesung ergänzt" }
+  ];
+  function hash() { var h = ""; for (var i = 0; i < 7; i++) h += "0123456789abcdef"[Math.floor(Math.random() * 16)]; return h; }
+  function init() {
+    var c0 = { h: hash(), msg: "Initial commit", who: "Sie (auf GitHub)", files: {} };
+    S = {
+      files: [
+        { n: "README.md", work: 1, staged: null, head: 1 },
+        { n: ".gitignore", work: 1, staged: null, head: 1 },
+        { n: "app.py", work: 1, staged: null, head: null },
+        { n: "themen/beispiel.py", work: 1, staged: null, head: null },
+        { n: ".venv/  (1.284 Dateien)", work: 1, staged: null, head: null, venv: true }
+      ],
+      local: [c0], remote: [c0], known: [c0.h], partnerStep: 0
+    };
+    termEl.innerHTML = "";
+    out('<span class="note"># Repository geklont. Ausgangslage: ein Commit von GitHub mit README.md und .gitignore.</span>');
+    draw();
+  }
+  function out(html) { termEl.innerHTML += html + "\n"; termEl.scrollTop = termEl.scrollHeight; }
+  function cmd(c) { out('<span class="cmd">$ ' + esc(c) + "</span>"); }
+  function ignored(f) { return f.venv && ignoreBox.checked; }
+  function state(f) {
+    if (ignored(f)) return "ign";
+    if (f.head === null && f.staged === null) return "new";
+    if (f.staged !== null && f.work === f.staged) return "stg";
+    if (f.work !== (f.staged !== null ? f.staged : f.head)) return f.head === null && f.staged === null ? "new" : "mod";
+    return "clean";
+  }
+  function has(list, h) { for (var i = 0; i < list.length; i++) if (list[i].h === h) return true; return false; }
+  function ahead() { return S.local.filter(function (c) { return S.known.indexOf(c.h) < 0; }).length; }
+  function draw() {
+    var w = document.getElementById("sim-work"); w.innerHTML = "";
+    S.files.forEach(function (f, i) {
+      var st = state(f);
+      var label = { clean: "unverändert", mod: "geändert", new: "neu", ign: "ignoriert", stg: "bereitgestellt" }[st];
+      if (f.staged !== null && f.work !== f.staged) label = "geändert nach add";
+      var d = document.createElement("div"); d.className = "file";
+      d.innerHTML = '<span class="nm" title="' + esc(f.n) + '">' + esc(f.n) + '</span><span class="tag ' + (label === "geändert nach add" ? "mod" : st) + '">' + label + "</span>";
+      if (!f.venv) {
+        var b = document.createElement("button"); b.type = "button"; b.textContent = "ändern";
+        b.addEventListener("click", function () { f.work++; out('<span class="note"># ' + esc(f.n) + " in VS Code bearbeitet und gespeichert</span>"); draw(); });
+        d.appendChild(b);
+      }
+      w.appendChild(d);
+    });
+    var s = document.getElementById("sim-stage"); s.innerHTML = "";
+    var staged = S.files.filter(function (f) { return f.staged !== null; });
+    if (!staged.length) s.innerHTML = '<p class="empty">leer</p>';
+    staged.forEach(function (f) { var d = document.createElement("div"); d.className = "file"; d.innerHTML = '<span class="nm">' + esc(f.n) + '</span><span class="tag stg">' + (f.head === null ? "neu" : "geändert") + "</span>"; s.appendChild(d); });
+    drawCommits(document.getElementById("sim-local"), S.local, true);
+    drawCommits(document.getElementById("sim-remote"), S.remote, false);
+  }
+  function drawCommits(el, list, isLocal) {
+    el.innerHTML = "";
+    var lastKnown = null;
+    if (isLocal) { for (var k = S.local.length - 1; k >= 0; k--) if (S.known.indexOf(S.local[k].h) >= 0) { lastKnown = S.local[k].h; break; } }
+    for (var i = list.length - 1; i >= 0; i--) {
+      var c = list[i];
+      var d = document.createElement("div"); d.className = "commit" + (c.merge ? " merge" : "");
+      var refs = "";
+      if (i === list.length - 1) refs += '<span class="ref">main</span>';
+      if (isLocal && c.h === lastKnown) refs += '<span class="ref" style="background:var(--thws-orange)">origin/main</span>';
+      d.innerHTML = '<span class="h">' + c.h + "</span> " + esc(c.msg) + refs + '<span class="a">' + esc(c.who) + "</span>";
+      el.appendChild(d);
+    }
+  }
+  var weak = /^(update|updates|test|asdf|fix|final|änderung(en)?|aenderung(en)?|stuff|wip|\.|x+|neu|commit|zwischenstand|sdf|jkl)$/i;
+  var acts = {
+    status: function () {
+      cmd("git status");
+      var lines = ["On branch main"];
+      var a = ahead();
+      if (a) lines.push("Your branch is ahead of 'origin/main' by " + a + " commit" + (a > 1 ? "s" : "") + ".\n  (use \"git push\" to publish your local commits)");
+      else lines.push("Your branch is up to date with 'origin/main'.");
+      var stg = S.files.filter(function (f) { return f.staged !== null; });
+      var mod = S.files.filter(function (f) { return !ignored(f) && f.head !== null || f.staged !== null; }).filter(function (f) { return f.work !== (f.staged !== null ? f.staged : f.head); });
+      var unt = S.files.filter(function (f) { return !ignored(f) && f.head === null && f.staged === null; });
+      if (stg.length) { lines.push("\nChanges to be committed:"); stg.forEach(function (f) { lines.push("\t" + (f.head === null ? "new file:   " : "modified:   ") + f.n.replace(/\s.*$/, "")); }); }
+      if (mod.length) { lines.push("\nChanges not staged for commit:"); mod.forEach(function (f) { lines.push("\tmodified:   " + f.n); }); }
+      if (unt.length) { lines.push("\nUntracked files:\n  (use \"git add &lt;file&gt;...\" to include in what will be committed)"); unt.forEach(function (f) { lines.push("\t" + f.n.replace(/\s.*$/, "")); }); }
+      if (!stg.length && !mod.length && !unt.length) lines.push("\nnothing to commit, working tree clean");
+      out(lines.join("\n").replace(/</g, "&lt;").replace(/&lt;file&gt;/g, "&lt;file&gt;"));
+    },
+    add: function () {
+      cmd("git add .");
+      var n = 0;
+      S.files.forEach(function (f) {
+        if (ignored(f)) return;
+        var base = f.staged !== null ? f.staged : f.head;
+        if (f.work !== base || (f.head === null && f.staged === null)) { f.staged = f.work; n++; }
+      });
+      if (!ignoreBox.checked) out('<span class="err"># Ohne Eintrag in .gitignore wurden auch die 1.284 Dateien der .venv bereitgestellt.\n# Mit dem nächsten Commit landen sie im Repository.</span>');
+      if (!n) out('<span class="note"># keine Ausgabe: es gab nichts bereitzustellen</span>');
+      draw();
+    },
+    commit: function () {
+      var m = msgIn.value.trim();
+      cmd('git commit -m "' + m + '"');
+      var stg = S.files.filter(function (f) { return f.staged !== null; });
+      if (!m) { out('<span class="err">Aborting commit due to empty commit message.</span>'); return; }
+      if (!stg.length) {
+        var dirty = S.files.some(function (f) { return !ignored(f) && (f.head === null || f.work !== f.head); });
+        if (dirty) {
+          var ml = ["On branch main"];
+          var md2 = S.files.filter(function (f) { return !ignored(f) && f.head !== null && f.work !== f.head; });
+          var un2 = S.files.filter(function (f) { return !ignored(f) && f.head === null; });
+          if (md2.length) { ml.push("\nChanges not staged for commit:"); md2.forEach(function (f) { ml.push("\tmodified:   " + f.n); }); }
+          if (un2.length) { ml.push("\nUntracked files:"); un2.forEach(function (f) { ml.push("\t" + f.n.replace(/\s.*$/, "")); }); }
+          ml.push("\nno changes added to commit (use \"git add\" and/or \"git commit -a\")");
+          out(esc(ml.join("\n")));
+        } else { out("On branch main\nnothing to commit, working tree clean"); }
+        if (dirty) out('<span class="note"># Vor dem Commit fehlt git add.</span>');
+        return;
+      }
+      var venvIn = stg.some(function (f) { return f.venv; });
+      var cnt = stg.reduce(function (s, f) { return s + (f.venv ? 1284 : 1); }, 0);
+      var c = { h: hash(), msg: m, who: "Sie" };
+      stg.forEach(function (f) { f.head = f.staged; f.staged = null; });
+      S.local.push(c);
+      out("[main " + c.h + "] " + esc(m) + "\n " + cnt + " file" + (cnt > 1 ? "s" : "") + " changed");
+      if (venvIn) out('<span class="err"># Die .venv ist jetzt im Repository. Abhilfe: Eintrag in .gitignore, dann git rm -r --cached .venv</span>');
+      if (weak.test(m)) out('<span class="note"># Commit gespeichert. Die Nachricht sagt später aber nicht, was sich geändert hat.</span>');
+      msgIn.value = "";
+      draw();
+    },
+    push: function () {
+      cmd("git push");
+      var missing = S.remote.filter(function (c) { return !has(S.local, c.h); });
+      if (missing.length) {
+        out("To " + URL + '\n<span class="err"> ! [rejected]        main -> main (fetch first)</span>\nerror: failed to push some refs to \'' + URL + "'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.");
+        return;
+      }
+      if (S.local.length === S.remote.length) { out("Everything up-to-date"); return; }
+      var from = S.remote[S.remote.length - 1].h, to = S.local[S.local.length - 1].h;
+      S.remote = S.local.slice();
+      S.known = S.local.map(function (c) { return c.h; });
+      out("To " + URL + "\n   " + from + ".." + to + "  main -> main");
+      draw();
+    },
+    pull: function () {
+      cmd("git pull");
+      var missing = S.remote.filter(function (c) { return !has(S.local, c.h); });
+      if (!missing.length) { S.known = S.remote.map(function (c) { return c.h; }); out("Already up to date."); draw(); return; }
+      var conflict = [];
+      missing.forEach(function (c) { S.files.forEach(function (f) { if (f.n === c.file && (f.work !== f.head || f.staged !== null)) conflict.push(f.n); }); });
+      if (conflict.length) {
+        out('<span class="err">error: Your local changes to the following files would be overwritten by merge:\n\t' + conflict.join("\n\t") + "\nPlease commit your changes or stash them before you merge.\nAborting</span>");
+        return;
+      }
+      var localOnly = ahead();
+      var oldHead = S.local[S.local.length - 1].h;
+      out("From " + URL.replace(/\.git$/, "") + "\n   " + S.known.slice(-1)[0] + ".." + S.remote[S.remote.length - 1].h + "  main       -> origin/main");
+      missing.forEach(function (c) {
+        S.local.push(c);
+        var f = null; S.files.forEach(function (x) { if (x.n === c.file) f = x; });
+        if (f) { f.work++; f.head = f.work; } else { S.files.splice(S.files.length - 1, 0, { n: c.file, work: 1, staged: null, head: 1 }); }
+      });
+      if (localOnly) {
+        var mc = { h: hash(), msg: "Merge branch 'main' of " + URL.replace(/\.git$/, ""), who: "Sie", merge: true };
+        S.local.push(mc);
+        out("Merge made by the 'ort' strategy.\n " + missing.map(function (c) { return c.file; }).join("\n "));
+        out('<span class="note"># Beide Stände sind zusammengeführt. Jetzt geht git push durch.</span>');
+      } else {
+        out("Updating " + oldHead + ".." + S.local[S.local.length - 1].h + "\nFast-forward\n " + missing.map(function (c) { return c.file; }).join("\n "));
+      }
+      S.known = S.remote.map(function (c) { return c.h; });
+      draw();
+    },
+    partner: function () {
+      var p = partnerPlan[S.partnerStep % partnerPlan.length];
+      var c = { h: hash(), msg: p.msg, who: "Partnerin", file: p.file };
+      if (S.partnerStep >= partnerPlan.length) c.msg = p.msg + " (" + (Math.floor(S.partnerStep / partnerPlan.length) + 1) + ")";
+      S.partnerStep++;
+      S.remote.push(c);
+      out('<span class="note"># Ihre Teampartnerin hat auf ihrem Rechner committet und gepusht: ' + c.h + " " + esc(c.msg) + "</span>");
+      draw();
+    },
+    log: function () {
+      cmd("git log --oneline");
+      var lastKnown = null;
+      for (var k = S.local.length - 1; k >= 0; k--) if (S.known.indexOf(S.local[k].h) >= 0) { lastKnown = S.local[k].h; break; }
+      var lines = [];
+      for (var i = S.local.length - 1; i >= 0; i--) {
+        var c = S.local[i], r = [];
+        if (i === S.local.length - 1) r.push("HEAD -> main");
+        if (c.h === lastKnown) r.push("origin/main");
+        lines.push('<span style="color:#FDBA74">' + c.h + "</span>" + (r.length ? " (" + r.join(", ") + ")" : "") + " " + esc(c.msg));
+      }
+      out(lines.join("\n"));
+    },
+    reset: function () { init(); }
+  };
+  document.querySelectorAll("#sim [data-act]").forEach(function (b) { b.addEventListener("click", function () { acts[b.dataset.act](); }); });
+  msgIn.addEventListener("keydown", function (e) { if (e.key === "Enter") acts.commit(); });
+  ignoreBox.addEventListener("change", function () { draw(); out('<span class="note"># .gitignore ' + (ignoreBox.checked ? "enthält" : "enthält nicht mehr") + " die Zeile .venv/</span>"); });
+  init();
+})();
+</script>
+</body>
+</html>
