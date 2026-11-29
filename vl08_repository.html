@@ -811,7 +811,8 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
   <tr><th>Befehl</th><th>Was er tut</th><th>Wann</th></tr>
   <tr><td><code>git clone &lt;url&gt;</code></td><td>kopiert ein Repository von GitHub mit allen Commits in einen neuen Ordner</td><td>einmal je Rechner</td></tr>
   <tr><td><code>git status</code></td><td>zeigt, welche Dateien neu, geändert oder bereitgestellt sind</td><td>immer, wenn Sie unsicher sind</td></tr>
-  <tr><td><code>git add &lt;datei&gt;</code><br><code>git add .</code></td><td>stellt eine Datei bzw. alle Änderungen im Ordner für den nächsten Commit bereit</td><td>vor jedem Commit</td></tr>
+  <tr><td><code>git add app.py</code></td><td>nimmt nur die Datei <code>app.py</code> in die Staging Area auf, also in den nächsten Commit</td><td>wenn nur bestimmte Dateien in den Commit sollen</td></tr>
+  <tr><td><code>git add .</code></td><td>Der Punkt steht für „dieser Ordner“. Git nimmt alle neuen, geänderten und gelöschten Dateien im Ordner, in dem das Terminal gerade steht, und in allen Unterordnern auf. Was in der <code>.gitignore</code> steht, bleibt draußen.</td><td>vor jedem Commit; das Terminal muss im Projektordner stehen; vorher mit <code>git status</code> prüfen, was alles dazukommt</td></tr>
   <tr><td><code>git commit -m "Nachricht"</code></td><td>speichert den bereitgestellten Stand im lokalen Repository</td><td>nach jedem fertigen Arbeitsschritt</td></tr>
   <tr><td><code>git push</code></td><td>überträgt neue lokale Commits zu GitHub</td><td>am Ende einer Arbeitssitzung, mindestens</td></tr>
   <tr><td><code>git pull</code></td><td>holt neue Commits von GitHub und führt sie mit Ihrem Stand zusammen</td><td>zu Beginn jeder Arbeitssitzung</td></tr>
