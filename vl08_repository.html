@@ -747,6 +747,18 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
 <div class="arrows">
   <span>git add →</span><span>git commit →</span><span>git push →</span><span class="back">← git pull</span>
 </div>
+<h3>Was davon ist ein Ordner auf dem Rechner?</h3>
+<p>Nur zwei der vier Bereiche sehen Sie als Ordner: das Arbeitsverzeichnis und darin den versteckten Ordner <code>.git</code>. Die Staging Area ist kein eigener Ordner, sondern eine Datei in <code>.git</code>: eine Liste, welche Dateien in welcher Fassung in den nächsten Commit kommen. Den Inhalt der Dateien legt Git schon beim <code>git add</code> in <code>.git/objects</code> ab. Das Remote liegt nicht auf Ihrem Rechner, sondern auf GitHub.</p>
+<div class="tree">tm-lerntool-team07/        <span class="c">Arbeitsverzeichnis: alles, was Sie in VS Code sehen</span>
+├── app.py
+├── README.md
+├── themen/
+└── .git/                  <span class="c">versteckt; lokales Repository</span>
+    ├── index              <span class="c">Staging Area</span>
+    ├── objects/           <span class="c">Inhalte aller Stände, komprimiert</span>
+    ├── refs/              <span class="c">wo main und origin/main gerade stehen</span>
+    └── config             <span class="c">Einstellungen, u. a. die Adresse von origin</span></div>
+<p style="font-size:0.9rem;color:var(--muted)">VS Code blendet <code>.git</code> im Explorer aus, der Windows-Explorer ebenso. Im Finder unter macOS zeigt <code>Cmd+Umschalt+.</code> versteckte Ordner an. Im Ordner <code>.git</code> ändern Sie nichts von Hand.</p>
 <p style="font-size:0.9rem;color:var(--muted);margin-top:0.6rem"><code>git clone</code> holt beim ersten Mal das ganze Repository mit allen Commits von GitHub auf den Rechner. <code>git pull</code> holt danach nur die neuen Commits.</p>
 
 <h3>Jeder Commit enthält</h3>
@@ -987,6 +999,26 @@ __pycache__/
   <div class="sorter-fb" id="so-fb"></div>
 </div>
 
+<h2><span class="num">13</span>Mit KI arbeiten: Git von Anfang an</h2>
+<p class="lead">Wenn Sie das Tool mit KI programmieren, weisen Sie die KI ausdrücklich an, mit Git zu arbeiten. Ohne diese Anweisung schreibt ein Agent stundenlang Code, und am Ende gibt es einen einzigen großen Stand ohne Historie. Geht ein Schritt schief, fehlt der Stand davor.</p>
+<p>Agenten im Editor, etwa Copilot im Agentenmodus in VS Code oder Claude Code, führen Git-Befehle selbst aus. Ein Chat im Browser kann das nicht; dort committen Sie nach jedem übernommenen Schritt selbst.</p>
+<p>Anweisung zum Kopieren, am Anfang der Arbeit mit dem Agenten:</p>
+<pre class="cp"><code>Dieser Ordner ist ein geklontes Git-Repository mit GitHub als origin.
+Arbeite in diesem Repository und lege kein neues mit git init an.
+Halte die .gitignore aktuell: .venv/, __pycache__/, .env gehören nicht hinein.
+Trage jede neue Bibliothek in die requirements.txt ein.
+Committe nach jedem abgeschlossenen Arbeitsschritt mit einer kurzen deutschen
+Commit-Nachricht, die sagt, was sich geändert hat.
+Führe git push, git reset und git push --force nur nach meiner Rückfrage aus.</code></pre>
+<p>Damit Sie die Anweisung nicht bei jedem Gespräch neu eingeben, legen Sie sie als Datei ins Repository. Viele Agenten lesen eine Datei <code>AGENTS.md</code> im Hauptordner bei jedem Start, Claude Code liest <code>CLAUDE.md</code>. Welche Datei Ihr Werkzeug liest, steht in dessen Dokumentation. Mehr dazu in VL10.</p>
+<details>
+  <summary>Typischer Fehler: Repository im Repository</summary>
+  <div class="details-body">
+    <p>Sie haben das Repository geklont, und der Agent legt darin ein neues Projekt mit eigenem <code>git init</code> an. Dann steckt ein zweiter Ordner <code>.git</code> in einem Unterordner. Git behandelt diesen Unterordner als fremdes Repository und speichert seinen Inhalt nicht mit. Auf GitHub erscheint der Ordner grau und lässt sich nicht öffnen; der Code darin fehlt bei der Abgabe.</p>
+    <p>Prüfen: Im Terminal im Projektordner zeigt <code>git status</code> bei so einem Unterordner nur den Ordnernamen. Abhilfe: Den inneren Ordner <code>.git</code> im Unterordner löschen, dann <code>git add .</code> und committen. Die Anweisung oben enthält deshalb den Satz zu <code>git init</code>.</p>
+  </div>
+</details>
+
 <!-- ============================================== D -->
 <div class="part-head" id="markdown">
   <p class="kicker">README</p>
@@ -994,7 +1026,7 @@ __pycache__/
   <p>Markdown ist reiner Text mit wenigen Formatzeichen. GitHub zeigt eine README.md auf der Startseite des Repositorys formatiert an. In VS Code öffnet <code>Strg+Umschalt+V</code> bzw. <code>Cmd+Umschalt+V</code> die Vorschau.</p>
 </div>
 
-<h2><span class="num">13</span>Die wichtigsten Zeichen</h2>
+<h2><span class="num">14</span>Die wichtigsten Zeichen</h2>
 <table>
   <tr><th>Sie schreiben</th><th>Ergebnis</th></tr>
   <tr><td><code># Titel</code>, <code>## Abschnitt</code>, <code>### Unterabschnitt</code></td><td>Überschriften erster bis dritter Ebene</td></tr>
@@ -1008,7 +1040,7 @@ __pycache__/
 </table>
 <p>Markdown begegnet Ihnen wieder in VL10: Anweisungen an KI-Agenten werden in Markdown-Dateien geschrieben (SKILL.md). Was ein Mensch gut lesen kann, kann auch ein Modell gut lesen.</p>
 
-<h2><span class="num">14</span>README für das Projekt: Vorlage zum Ausprobieren</h2>
+<h2><span class="num">15</span>README für das Projekt: Vorlage zum Ausprobieren</h2>
 <p class="lead">Die Vorlage enthält die Pflichtinhalte aus Abschnitt 4 des Aufgabenblatts. Links bearbeiten, rechts erscheint die Vorschau. Mit „Kopieren“ übernehmen Sie den Text in Ihre README.md.</p>
 <div class="md">
   <div>
@@ -1246,7 +1278,7 @@ git push -u origin main</code></pre>
   <p>Drei Übungen zum Durchklicken. Die Punkte laufen in die Anzeige unten rechts ein.</p>
 </div>
 
-<h2><span class="num">15</span>Reihenfolge</h2>
+<h2><span class="num">16</span>Reihenfolge</h2>
 <p class="lead">Klicken Sie die Schritte in der richtigen Reihenfolge an. Ein Klick auf einen gewählten Schritt nimmt ihn wieder heraus. Richtig beim ersten Prüfen: 5 Punkte.</p>
 <div class="order" data-id="o1" data-title="Neues Teamprojekt einrichten (Person A)">
   <span data-i="0">Repository auf GitHub anlegen</span>
@@ -1267,7 +1299,7 @@ git push -u origin main</code></pre>
   <span data-i="5">git push</span>
 </div>
 
-<h2><span class="num">16</span>Terminal-Rätsel</h2>
+<h2><span class="num">17</span>Terminal-Rätsel</h2>
 <p class="lead">Echte Meldungen, wie sie im Projekt auftauchen. Was ist passiert, was tun Sie? Je 2 Punkte.</p>
 
 <div class="qc riddle" data-correct="c" data-fb="Git sucht im aktuellen Ordner und in allen Ordnern darüber nach .git und findet nichts. Das Terminal steht außerhalb des Projekts. Mit cd in den Projektordner wechseln oder in VS Code den richtigen Ordner öffnen.">
@@ -1357,7 +1389,7 @@ ModuleNotFoundError: No module named 'flask'</code></pre>
   <div class="fb"></div>
 </div>
 
-<h2><span class="num">17</span>Merge-Konflikt lösen</h2>
+<h2><span class="num">18</span>Merge-Konflikt lösen</h2>
 <p class="lead">Beide haben dieselbe Stelle geändert. Git zeigt zwischen den Markierungen beide Fassungen: oben Ihre (<code>HEAD</code>), unten die von GitHub. Wählen Sie, was am Ende in der Datei stehen soll. Je 3 Punkte.</p>
 
 <div class="conflict" data-id="k1" data-ok="both">
