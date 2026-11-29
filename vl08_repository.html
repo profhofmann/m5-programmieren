@@ -838,7 +838,11 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
 
 
 <h2><span class="num">6</span>Commit-Nachrichten</h2>
-<p class="lead">Die Nachricht beantwortet: Was ist nach diesem Commit anders? Ein Satz, höchstens etwa 50 Zeichen. Laut Aufgabenblatt committen Sie mindestens alle zwei Wochen mit aussagekräftigen Nachrichten. Ordnen Sie ein:</p>
+<p>Bei jedem Commit schreiben Sie hinter <code>-m</code> eine kurze Nachricht in Anführungszeichen:</p>
+<pre><code>git commit -m "Eingabeprüfung für negative Längen ergänzt"</code></pre>
+<p>Diese Nachricht steht später in der Liste aller Commits auf GitHub. Ihre Teampartnerin sieht dort, was Sie gemacht haben. Sie selbst finden darüber einen alten Stand wieder. Auch ich lese die Liste bei der Bewertung.</p>
+<p>Eine gute Nachricht sagt in wenigen Wörtern, was Sie geändert haben. Wörter wie „update“ oder „final“ sagen das nicht.</p>
+<p class="lead"><b>Gut oder schwach?</b> Klicken Sie bei jeder Nachricht.</p>
 <div id="msgs">
   <div class="msg-row" data-ok="0"><code>update</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Sagt nicht, was sich geändert hat. Jeder Commit ist ein Update.</span></div>
   <div class="msg-row" data-ok="1"><code>Eingabeprüfung für negative Längen ergänzt</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Nennt die Änderung so konkret, dass man den Commit später in der Liste findet.</span></div>
