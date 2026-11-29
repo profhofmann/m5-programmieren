@@ -568,6 +568,19 @@
   .chaos-fb { min-height: 1rem; }
   .chaos-fb p { margin: 0.3rem 0; }
   .chaos-git { margin-top: 1rem; }
+
+  /* Entwicklungsstufen */
+  .stage-row { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem 1rem; margin-bottom: 0.5rem; }
+  .stage-row p { margin: 0 0 0.4rem; }
+  .stage-btns { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .stage-btns button { font: inherit; font-size: 0.85rem; font-weight: 600; padding: 0.3rem 0.75rem; border-radius: 6px; border: 2px solid var(--border); background: #fff; color: var(--thws-navy); cursor: pointer; }
+  .stage-btns button:hover:not(:disabled) { border-color: var(--thws-orange); }
+  .stage-btns button:disabled { cursor: default; }
+  .stage-btns button.ok { border-color: var(--success); background: var(--success-bg); }
+  .stage-btns button.bad { border-color: var(--error); background: var(--error-bg); }
+  .stage-fb { font-size: 0.88rem; margin-top: 0.35rem; }
+  .stage-fb.ok { color: var(--success-text); }
+  .stage-fb.no { color: var(--error-text); }
 </style>
 </head>
 <body class="os-win">
@@ -614,7 +627,14 @@
 </section>
 
 <div class="note-box">
-  <p><b>Prüfen:</b> Terminal in VS Code öffnen und <code>git --version</code> eingeben. Erscheint eine Versionsnummer, ist Git installiert. Unter Windows sonst Git von <code>git-scm.com</code> installieren. Unter macOS bietet das System beim ersten Aufruf die Installation der Command Line Tools an.</p>
+  <p><b>Vorbereitung: Git installieren.</b> Git ist ein eigenes Programm. VS Code bringt es nicht mit, sondern nutzt ein installiertes Git. Prüfen Sie im Terminal von VS Code mit <code>git --version</code>. Erscheint eine Versionsnummer wie <code>git version 2.47.1</code>, ist alles bereit.</p>
+  <div data-os="win">
+    <p>Windows: Git ist nicht vorinstalliert. Installationsprogramm von <code>git-scm.com</code> laden und ausführen. Die Voreinstellungen passen bis auf eine: Bei „Choosing the default editor used by Git“ „Visual Studio Code“ wählen. Danach VS Code neu starten, sonst findet das Terminal Git nicht.</p>
+  </div>
+  <div data-os="mac">
+    <p>macOS: Beim ersten <code>git --version</code> bietet das System an, die „Command Line Tools“ zu installieren. Bestätigen; der Download dauert je nach Netz einige Minuten. Danach das Terminal neu öffnen.</p>
+  </div>
+  <p>Außerdem braucht jedes Teammitglied einen eigenen Account auf <code>github.com</code>. Git und GitHub sind getrennt: Git läuft auf Ihrem Rechner, GitHub ist ein Dienst im Netz.</p>
 </div>
 
 <h2><span class="num">0</span>Lernziele</h2>
@@ -711,7 +731,11 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
   <p>Git ist ein Programm auf Ihrem Rechner. GitHub ist eine Plattform im Internet, auf der Repositories liegen. Git funktioniert ohne GitHub; GitHub ohne Git nur eingeschränkt.</p>
 </div>
 
-<h2><span class="num">1</span>Vier Bereiche, fünf Befehle</h2>
+<h2><span class="num">1</span>Was ist Git?</h2>
+<p>Git ist ein verteiltes Versionskontrollsystem (englisch: Distributed Version Control System), das Änderungen an Programmcode und anderen Dateien protokolliert und nachvollziehbar macht. Git ist keine Abkürzung, sondern ein eigenständiger Name. Linus Torvalds hat Git 2005 für die Entwicklung des Linux-Kernels geschrieben.</p>
+<p>Verteilt heißt: Jede Person im Team hat nach dem Klonen das komplette Repository mit allen früheren Ständen auf dem eigenen Rechner. Committen, die Historie ansehen und alte Stände holen funktioniert auch ohne Internet. Erst zum Austausch mit dem Team braucht es GitHub.</p>
+
+<h2><span class="num">2</span>Vier Bereiche, fünf Befehle</h2>
 <p class="lead">Ein Commit ist ein gespeicherter Stand des Projekts, vergleichbar mit einem Foto mit Bildunterschrift. Vor dem Foto wählen Sie aus, was darauf soll. Das ist die Staging Area.</p>
 
 <div class="areas">
@@ -734,7 +758,7 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
   <tr><td>Vorgänger</td><td><code>b71e004</code></td><td>Commits bilden eine Kette; so lässt sich jeder frühere Stand wiederherstellen</td></tr>
 </table>
 
-<h2><span class="num">2</span>Simulator: erst ausprobieren, dann am echten Rechner</h2>
+<h2><span class="num">3</span>Simulator: erst ausprobieren, dann am echten Rechner</h2>
 <p class="lead">Im Team, etwa 15 Minuten. Ausgangslage: Das Repository wurde auf GitHub angelegt und geklont. Bearbeiten Sie Dateien, stellen Sie sie mit <code>git add</code> bereit, committen und pushen Sie. Mit „Partnerin pusht“ arbeitet Ihre Teampartnerin parallel. Die Ausgaben im Terminal sind den echten Meldungen von Git nachgebildet, gekürzt auf das Wesentliche.</p>
 
 <div class="sim" id="sim">
@@ -769,7 +793,7 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
   <li data-m="m4">Nehmen Sie den Haken bei <code>.gitignore</code> heraus und führen Sie <code>git add .</code> aus.</li>
 </ul>
 
-<h2><span class="num">3</span>Spickzettel</h2>
+<h2><span class="num">4</span>Spickzettel</h2>
 <table>
   <tr><th>Befehl</th><th>Was er tut</th><th>Wann</th></tr>
   <tr><td><code>git clone &lt;url&gt;</code></td><td>kopiert ein Repository von GitHub mit allen Commits in einen neuen Ordner</td><td>einmal je Rechner</td></tr>
@@ -783,7 +807,7 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
 </table>
 <p class="lead" style="margin-top:0.8rem">Arbeitsregel für Teams: <b>Pull</b> zu Beginn, <b>Commit</b> nach jedem Arbeitsschritt, <b>Push</b> am Ende.</p>
 
-<h2><span class="num">4</span>Befehl gesucht</h2>
+<h2><span class="num">5</span>Befehl gesucht</h2>
 <p class="lead">Tippen Sie den Befehl ein, wie Sie ihn im Terminal schreiben würden, und bestätigen Sie mit Enter. Richtig beim ersten Versuch: 3 Punkte, beim zweiten: 2, danach: 1. Nach einem Fehlversuch gibt es einen Tipp.</p>
 <div class="typer" id="typer">
   <div class="ty" data-a="git status" data-tip="Zwei Wörter. Das zweite heißt auf Deutsch „Zustand“."><p>Sie kommen aus der Pause und wissen nicht mehr, welche Dateien Sie geändert haben.</p></div>
@@ -799,7 +823,7 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
 </div>
 
 
-<h2><span class="num">5</span>Commit-Nachrichten</h2>
+<h2><span class="num">6</span>Commit-Nachrichten</h2>
 <p class="lead">Die Nachricht beantwortet: Was ist nach diesem Commit anders? Ein Satz, höchstens etwa 50 Zeichen. Laut Aufgabenblatt committen Sie mindestens alle zwei Wochen mit aussagekräftigen Nachrichten. Ordnen Sie ein:</p>
 <div id="msgs">
   <div class="msg-row" data-ok="0"><code>update</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Sagt nicht, was sich geändert hat. Jeder Commit ist ein Update.</span></div>
@@ -811,7 +835,7 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
   <div class="msg-row" data-ok="0"><code>Änderungen von heute</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Das Datum speichert Git ohnehin. Lieber mehrere kleine Commits mit je einer Aussage.</span></div>
 </div>
 
-<h2><span class="num">6</span>Begriffe</h2>
+<h2><span class="num">7</span>Begriffe</h2>
 <p class="lead">Erst die Frage beantworten, dann die Karte wenden.</p>
 <div class="grid">
   <div class="flip"><div class="flip-inner">
@@ -848,6 +872,30 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
   </div></div>
 </div>
 
+<h2><span class="num">8</span>Entwicklungsstufen</h2>
+<p class="lead">Software geht nicht direkt vom Laptop zu allen Nutzern. Dazwischen liegen Stufen, auf denen sie geprüft wird. Von Apps kennen Sie das als Beta-Version, die einige Nutzer vor dem Update im App Store erhalten.</p>
+<table>
+  <tr><th>Stufe</th><th>Wo läuft die Software?</th><th>Wer nutzt sie?</th><th>Im TM-Lerntool</th></tr>
+  <tr><td><b>Development</b><br>kurz dev, Entwicklung</td><td>auf dem eigenen Rechner, Adresse <code>localhost</code> bzw. <code>127.0.0.1</code></td><td>die Entwickler</td><td><code>python app.py</code>, dann <code>http://127.0.0.1:5000</code></td></tr>
+  <tr><td><b>Staging</b><br>auch Test</td><td>auf einem Server, möglichst genauso eingerichtet wie die öffentliche Fassung</td><td>Team und ausgewählte Tester</td><td>Usability-Test mit drei Personen; bei Vercel eine Vorschau-Adresse, die nur das Team kennt</td></tr>
+  <tr><td><b>Demo</b></td><td>ein stabiler Stand mit vorbereiteten Beispieldaten</td><td>Kunden, Auftraggeber, Prüfer</td><td>der Stand für die Präsentation am 18./20.01.</td></tr>
+  <tr><td><b>Production</b><br>kurz prod, auch live oder public</td><td>auf dem öffentlichen Server</td><td>alle Nutzer</td><td>Erweiterung A: Tool über die Adresse in der README für alle erreichbar</td></tr>
+</table>
+<div class="note-box">
+  <p><b>Gleiches Wort, andere Bedeutung:</b> Die Stufe „Staging“ hat nichts mit der Staging Area von Git zu tun. Die Staging Area ist die Auswahl für den nächsten Commit auf Ihrem Rechner. Die Staging-Stufe ist ein Server zum Testen vor der Veröffentlichung.</p>
+</div>
+<p>In größeren Projekten gehört zu jeder Stufe oft ein eigener Branch, etwa <code>develop</code> für den Entwicklungsstand und <code>main</code> für die veröffentlichte Fassung. Für die Projektarbeit genügt <code>main</code>. Vercel unterscheidet in der Grundeinstellung ebenfalls: Ein Push auf <code>main</code> aktualisiert die öffentliche Fassung, ein Push auf einen anderen Branch erzeugt eine Vorschau.</p>
+
+<h3>Welche Stufe ist das?</h3>
+<div id="stages">
+  <div class="stage-row" data-ok="0"><p>Sie probieren eine neue Formel für das Einspannmoment auf Ihrem Laptop aus.</p></div>
+  <div class="stage-row" data-ok="1"><p>Drei Kommilitonen testen das Tool vor der Veröffentlichung über einen Link, den nur sie kennen.</p></div>
+  <div class="stage-row" data-ok="2"><p>Sie zeigen das Tool in der Präsentation mit vorbereiteten Beispielaufgaben, die sicher funktionieren.</p></div>
+  <div class="stage-row" data-ok="3"><p>Ihr Tool ist über die Adresse in der README für alle Studierenden erreichbar.</p></div>
+  <div class="stage-row" data-ok="3"><p>Ein Rechenfehler fällt erst auf, nachdem 200 Studierende mit dem Tool geübt haben.</p></div>
+  <div class="stage-row" data-ok="0"><p>Das Programm stürzt ab, aber nur Sie haben es bemerkt, weil es bisher nur bei Ihnen läuft.</p></div>
+</div>
+
 <!-- ============================================== C -->
 <div class="part-head" id="projekt">
   <p class="kicker">Projekt einrichten</p>
@@ -855,7 +903,7 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
   <p>Die Anforderung aus dem Aufgabenblatt: Das Programm muss nach Anleitung der README auf einem anderen Rechner starten. Ich prüfe das bei der Bewertung.</p>
 </div>
 
-<h2><span class="num">7</span>Projektstruktur</h2>
+<h2><span class="num">9</span>Projektstruktur</h2>
 <div class="two">
 <div class="tree">tm-lerntool-team07/
 ├── .gitignore          <span class="c">was Git nicht speichert</span>
@@ -874,7 +922,7 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
 </div>
 </div>
 
-<h2><span class="num">8</span>Virtuelle Umgebung und requirements.txt</h2>
+<h2><span class="num">10</span>Virtuelle Umgebung und requirements.txt</h2>
 <p class="lead">Eine virtuelle Umgebung ist ein eigener Python-Ordner für ein Projekt. Was Sie dort mit <code>pip install</code> installieren, gilt nur für dieses Projekt. Die <code>requirements.txt</code> ist die Stückliste: Wer das Repository klont, baut sich daraus dieselbe Umgebung.</p>
 
 <p class="os-label" data-os="win">Windows (Terminal in VS Code, PowerShell)</p>
@@ -899,7 +947,7 @@ pip freeze > requirements.txt</code></pre>
   </div>
 </details>
 
-<h2><span class="num">9</span>.gitignore</h2>
+<h2><span class="num">11</span>.gitignore</h2>
 <p class="lead">In der Datei <code>.gitignore</code> steht, was Git nicht beachten soll. Laut Aufgabenblatt gehören der venv-Ordner und <code>__pycache__</code> nicht ins Repository.</p>
 <div class="two">
 <pre class="cp"><code># virtuelle Umgebung
@@ -927,7 +975,7 @@ __pycache__/
 </div>
 
 
-<h2><span class="num">10</span>Ins Repository oder nicht?</h2>
+<h2><span class="num">12</span>Ins Repository oder nicht?</h2>
 <p class="lead">Eine Datei nach der anderen. Entscheiden Sie per Klick oder mit den Pfeiltasten links und rechts. Je richtige Entscheidung ein Punkt.</p>
 <div class="sorter" id="sorter" tabindex="0">
   <div class="sorter-top"><span id="so-pos"></span><span id="so-streak"></span></div>
@@ -946,7 +994,7 @@ __pycache__/
   <p>Markdown ist reiner Text mit wenigen Formatzeichen. GitHub zeigt eine README.md auf der Startseite des Repositorys formatiert an. In VS Code öffnet <code>Strg+Umschalt+V</code> bzw. <code>Cmd+Umschalt+V</code> die Vorschau.</p>
 </div>
 
-<h2><span class="num">11</span>Die wichtigsten Zeichen</h2>
+<h2><span class="num">13</span>Die wichtigsten Zeichen</h2>
 <table>
   <tr><th>Sie schreiben</th><th>Ergebnis</th></tr>
   <tr><td><code># Titel</code>, <code>## Abschnitt</code>, <code>### Unterabschnitt</code></td><td>Überschriften erster bis dritter Ebene</td></tr>
@@ -960,7 +1008,7 @@ __pycache__/
 </table>
 <p>Markdown begegnet Ihnen wieder in VL10: Anweisungen an KI-Agenten werden in Markdown-Dateien geschrieben (SKILL.md). Was ein Mensch gut lesen kann, kann auch ein Modell gut lesen.</p>
 
-<h2><span class="num">12</span>README für das Projekt: Vorlage zum Ausprobieren</h2>
+<h2><span class="num">14</span>README für das Projekt: Vorlage zum Ausprobieren</h2>
 <p class="lead">Die Vorlage enthält die Pflichtinhalte aus Abschnitt 4 des Aufgabenblatts. Links bearbeiten, rechts erscheint die Vorschau. Mit „Kopieren“ übernehmen Sie den Text in Ihre README.md.</p>
 <div class="md">
   <div>
@@ -1129,7 +1177,7 @@ hint: Updates were rejected because the remote contains work that you do not
 hint: have locally. ...</code></pre>
   <pre class="cp"><code>git pull
 git push</code></pre>
-  <p class="say">Git verhindert, dass der Commit von Person B überschrieben wird. <code>git pull</code> holt ihn und führt beide Stände in einem Merge-Commit zusammen. Unter macOS und Linux kann sich dafür ein Editor im Terminal öffnen, der eine Nachricht vorschlägt: im Editor nano mit <code>Strg+X</code> schließen, im Editor vim mit <code>:wq</code> und Enter. Danach geht der Push durch.</p>
+  <p class="say">Git verhindert, dass der Commit von Person B überschrieben wird. <code>git pull</code> holt ihn und führt beide Stände in einem Merge-Commit zusammen. Dabei schlägt Git eine Nachricht für den Merge-Commit vor und öffnet sie in einem Editor. Unter Windows mit VS Code als Git-Editor erscheint ein neuer Tab: Tab schließen, dann läuft Git weiter. Unter macOS öffnet sich meist der Editor vim im Terminal: <code>:wq</code> tippen und Enter. Danach geht der Push durch.</p>
 </div>
 
 <div class="step">
@@ -1198,7 +1246,7 @@ git push -u origin main</code></pre>
   <p>Drei Übungen zum Durchklicken. Die Punkte laufen in die Anzeige unten rechts ein.</p>
 </div>
 
-<h2><span class="num">13</span>Reihenfolge</h2>
+<h2><span class="num">15</span>Reihenfolge</h2>
 <p class="lead">Klicken Sie die Schritte in der richtigen Reihenfolge an. Ein Klick auf einen gewählten Schritt nimmt ihn wieder heraus. Richtig beim ersten Prüfen: 5 Punkte.</p>
 <div class="order" data-id="o1" data-title="Neues Teamprojekt einrichten (Person A)">
   <span data-i="0">Repository auf GitHub anlegen</span>
@@ -1219,7 +1267,7 @@ git push -u origin main</code></pre>
   <span data-i="5">git push</span>
 </div>
 
-<h2><span class="num">14</span>Terminal-Rätsel</h2>
+<h2><span class="num">16</span>Terminal-Rätsel</h2>
 <p class="lead">Echte Meldungen, wie sie im Projekt auftauchen. Was ist passiert, was tun Sie? Je 2 Punkte.</p>
 
 <div class="qc riddle" data-correct="c" data-fb="Git sucht im aktuellen Ordner und in allen Ordnern darüber nach .git und findet nichts. Das Terminal steht außerhalb des Projekts. Mit cd in den Projektordner wechseln oder in VS Code den richtigen Ordner öffnen.">
@@ -1309,7 +1357,7 @@ ModuleNotFoundError: No module named 'flask'</code></pre>
   <div class="fb"></div>
 </div>
 
-<h2><span class="num">15</span>Merge-Konflikt lösen</h2>
+<h2><span class="num">17</span>Merge-Konflikt lösen</h2>
 <p class="lead">Beide haben dieselbe Stelle geändert. Git zeigt zwischen den Markierungen beide Fassungen: oben Ihre (<code>HEAD</code>), unten die von GitHub. Wählen Sie, was am Ende in der Datei stehen soll. Je 3 Punkte.</p>
 
 <div class="conflict" data-id="k1" data-ok="both">
@@ -1549,6 +1597,37 @@ keine Fangfragen.</code></pre>
         fb.innerHTML = "<p>" + txt[+bt.dataset.f] + "</p><p><b>Eine sichere Antwort gibt es nicht.</b> Dateiname und Datum sagen nicht, welcher Stand der richtige ist.</p>";
         document.getElementById("chaos-git").hidden = false;
       });
+    });
+  })();
+
+  // ---------- Entwicklungsstufen ----------
+  (function () {
+    var names = ["Development", "Staging", "Demo", "Production"];
+    var why = [
+      "Development: Die Software läuft nur auf dem eigenen Rechner.",
+      "Staging: geprüft von ausgewählten Personen, bevor alle sie bekommen.",
+      "Demo: ein stabiler Stand zum Vorführen.",
+      "Production: Die Software ist für alle Nutzer erreichbar."
+    ];
+    document.querySelectorAll("#stages .stage-row").forEach(function (row, ri) {
+      Score.reg(1);
+      var bx = document.createElement("div"); bx.className = "stage-btns";
+      var fb = document.createElement("div"); fb.className = "stage-fb";
+      names.forEach(function (n, k) {
+        var bt = document.createElement("button"); bt.type = "button"; bt.textContent = n;
+        bt.addEventListener("click", function () {
+          if (row.classList.contains("done")) return;
+          var ok = k === +row.dataset.ok;
+          row.classList.add("done");
+          bx.querySelectorAll("button").forEach(function (x, j) { x.disabled = true; if (j === +row.dataset.ok) x.classList.add("ok"); });
+          if (!ok) bt.classList.add("bad");
+          fb.className = "stage-fb " + (ok ? "ok" : "no");
+          fb.textContent = (ok ? "Richtig. " : "Nicht ganz. ") + why[+row.dataset.ok] + (ri === 4 ? " Genau dafür gibt es die Stufen davor." : "");
+          Score.award("st" + ri, ok ? 1 : 0);
+        });
+        bx.appendChild(bt);
+      });
+      row.appendChild(bx); row.appendChild(fb);
     });
   })();
 
