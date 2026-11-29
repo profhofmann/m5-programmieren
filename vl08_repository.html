@@ -525,6 +525,28 @@
   .missions li.done { background: var(--success-bg); border-color: #A7F3D0; }
   .missions li.done::before { content: "✓ "; color: var(--success); }
   .stage-tag { display: inline-block; background: var(--thws-orange); color: #fff; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; border-radius: 4px; padding: 0.1rem 0.5rem; margin: 1.5rem 0 0; }
+
+  /* ---------- Bearbeitungsmodus ---------- */
+  .edit-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: #FFF4EC; border-top: 3px solid var(--thws-orange);
+    padding: 0.6rem 16px; display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; font-size: 0.9rem; box-shadow: 0 -4px 16px rgba(0,0,0,0.12);
+  }
+  .edit-bar b { color: var(--thws-navy); }
+  .edit-bar .btn { padding: 0.4rem 0.9rem; font-size: 0.85rem; }
+  .edit-bar .msg { color: var(--muted); }
+  body.editing { padding-bottom: 80px; }
+  body.editing .scorebox { display: none; }
+  body.editing [data-ed] { outline: 1px dashed transparent; border-radius: 3px; }
+  body.editing [data-ed]:hover { outline-color: #FDBA74; background: rgba(255,106,0,0.04); }
+  body.editing [data-ed]:focus { outline: 2px solid var(--thws-orange); background: #fff; }
+  body.editing [data-ed].changed { outline: 2px solid var(--amber); background: var(--amber-bg); }
+  body.editing .flip { perspective: none; min-height: 0; cursor: default; }
+  body.editing .flip-inner { transform: none !important; display: grid; gap: 0.4rem; min-height: 0; }
+  body.editing .flip-front, body.editing .flip-back { position: static; transform: none; backface-visibility: visible; -webkit-backface-visibility: visible; }
+  body.editing .msg-row .why { display: block; }
+  .edit-attr { margin-top: 0.5rem; background: #FFFBEB; border: 1px dashed var(--amber); border-radius: 6px; padding: 0.45rem 0.7rem; font-size: 0.88rem; }
+  .edit-attr::before { content: attr(data-label); display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #B45309; margin-bottom: 0.15rem; }
+  body.editing .opt-t { flex: 1; }
 </style>
 </head>
 <body class="os-win">
@@ -1437,6 +1459,7 @@ keine Fangfragen.</code></pre>
     };
   })();
 
+  var EDIT = /bearbeiten/.test(location.search + location.hash);
   // ---------- Betriebssystem und Vortragsmodus ----------
   var body = document.body;
   function setOS(os) {
@@ -1969,6 +1992,117 @@ keine Fangfragen.</code></pre>
   msgIn.addEventListener("keydown", function (e) { if (e.key === "Enter") acts.commit(); });
   ignoreBox.addEventListener("change", function () { draw(); out('<span class="note"># .gitignore ' + (ignoreBox.checked ? "enthält" : "enthält nicht mehr") + " die Zeile .venv/</span>"); });
   init();
+
+  // ---------- Bearbeitungsmodus (Aufruf mit ?bearbeiten) ----------
+  if (EDIT) (function () {
+    body.classList.add("editing");
+    document.querySelectorAll("main details").forEach(function (d) { d.open = true; });
+    var KEY = "vl08-edit-" + location.pathname;
+    var saved = {};
+    try { saved = JSON.parse(store.get(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+
+    // Texte aus Attributen sichtbar und bearbeitbar machen
+    function attrBox(el, attr, label, after) {
+      var d = document.createElement("div");
+      d.className = "edit-attr"; d.dataset.label = label; d.textContent = el.getAttribute(attr);
+      d.dataset.attrOf = attr; d._target = el;
+      (after || el).appendChild(d);
+    }
+    document.querySelectorAll(".qc[data-fb]").forEach(function (q) { attrBox(q, "data-fb", "Erklärung nach dem Antworten"); });
+    document.querySelectorAll("#typer .ty").forEach(function (t) { attrBox(t, "data-tip", "Tipp nach Fehlversuch"); });
+    document.querySelectorAll(".conflict .cf-fb").forEach(function (f) {
+      attrBox(f, "data-mine", "Rückmeldung „Meine Fassung“");
+      attrBox(f, "data-theirs", "Rückmeldung „Fassung von GitHub“");
+      attrBox(f, "data-both", "Rückmeldung „Beide übernehmen“");
+    });
+
+    var skip = "#sim-work, #sim-stage, #sim-local, #sim-remote, #sim-term, .order-box, .sorter, .res, .cf-res, #md-out, .scorebox, .edit-bar, .copy, .opts .pre, #final-score, .progress, #cl-count";
+    var sel = "h1, h2, h3, h4, p, li, td, th, summary, label, .why, pre, .edit-attr, .stage-tag, .folder > div, .area h4, .arrows span, .goal h4, .msg-row code, .opt-t";
+    document.querySelectorAll("main .opt").forEach(function (bt) {
+      var d = document.createElement("div");
+      d.className = bt.className; d.dataset.k = bt.dataset.k;
+      var t = document.createElement("span"); t.className = "opt-t";
+      Array.prototype.slice.call(bt.childNodes).forEach(function (n) {
+        if (n.nodeType === 1 && n.classList.contains("pre")) d.appendChild(n); else t.appendChild(n);
+      });
+      d.appendChild(t);
+      bt.replaceWith(d);
+    });
+    var els = [];
+    var blockKids = "p, ul, ol, table, pre, div, h2, h3, h4, li, details";
+    document.querySelectorAll("main " + sel).forEach(function (el) {
+      if (!el.classList.contains("edit-attr") && el.closest(skip)) return;
+      if (el.parentElement.closest("[data-ed]")) return;
+      if (el.querySelector(blockKids)) return;
+      var i = els.length;
+      el.dataset.ed = i;
+      el.setAttribute("contenteditable", "true");
+      el.querySelectorAll(".pre, input").forEach(function (x) { x.setAttribute("contenteditable", "false"); });
+      el._orig = el.innerText.trim();
+      els.push(el);
+    });
+    els.forEach(function (el, i) { if (saved[i] !== undefined) el.innerHTML = saved[i].html; });
+
+    // Klicks auf Übungen im Bearbeitungsmodus nicht auslösen
+    document.querySelector("main").addEventListener("click", function (e) {
+      if (e.target.closest("a, label, button, summary")) e.preventDefault();
+      e.stopPropagation();
+    }, true);
+    document.querySelector("main").addEventListener("keydown", function (e) {
+      if (e.target.closest("[data-ed]")) e.stopPropagation();
+    }, true);
+
+    function where(el) {
+      var h = null, all = document.querySelectorAll("main h2, main h3, main .part-head h2");
+      all.forEach(function (x) { if (x.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) h = x; });
+      return h ? h.innerText.replace(/^\d+\s*/, "").trim() : "Kopf der Seite";
+    }
+    function changes() {
+      var list = [];
+      els.forEach(function (el) {
+        var now = el.innerText.trim();
+        var ch = now !== el._orig;
+        el.classList.toggle("changed", ch);
+        if (ch) list.push({ el: el, alt: el._orig, neu: now });
+      });
+      var ta = document.getElementById("md-in");
+      if (ta && ta.value !== ta.defaultValue) list.push({ el: ta, alt: "(README-Vorlage, bisheriger Text)", neu: ta.value, md: true });
+      return list;
+    }
+    var bar = document.createElement("div");
+    bar.className = "edit-bar";
+    bar.innerHTML = '<b>Bearbeitungsmodus</b><span class="msg">Text anklicken und ändern. Gelb markiert = geändert.</span><span id="ed-n" class="msg"></span>' +
+      '<button type="button" class="btn primary" id="ed-copy">Änderungen kopieren</button>' +
+      '<button type="button" class="btn secondary" id="ed-reset">Alle verwerfen</button>' +
+      '<button type="button" class="btn outline" id="ed-exit">Beenden</button>';
+    document.body.appendChild(bar);
+    function save() {
+      var s = {};
+      els.forEach(function (el, i) { if (el.innerText.trim() !== el._orig) s[i] = { html: el.innerHTML }; });
+      store.set(KEY, JSON.stringify(s));
+      var n = changes().length;
+      document.getElementById("ed-n").textContent = n ? n + " Änderung" + (n > 1 ? "en" : "") : "";
+    }
+    document.addEventListener("input", function (e) { if (e.target.closest("[data-ed]") || e.target.id === "md-in") save(); });
+    save();
+    document.getElementById("ed-copy").addEventListener("click", function () {
+      var list = changes();
+      if (!list.length) { this.textContent = "Keine Änderungen"; var b = this; setTimeout(function () { b.textContent = "Änderungen kopieren"; }, 1400); return; }
+      var txt = "Änderungen an der Seite " + document.title + " (" + list.length + ")\n";
+      list.forEach(function (c, k) {
+        txt += "\n--- " + (k + 1) + ". Abschnitt: " + (c.md ? "README-Vorlage" : where(c.el)) + (c.el.dataset && c.el.dataset.label ? " / " + c.el.dataset.label : "") + "\n";
+        txt += "ALT: " + c.alt + "\nNEU: " + c.neu + "\n";
+      });
+      copyText(txt, this);
+    });
+    document.getElementById("ed-reset").addEventListener("click", function () {
+      if (!window.confirm("Alle Änderungen in diesem Browser verwerfen?")) return;
+      store.set(KEY, "{}"); location.reload();
+    });
+    document.getElementById("ed-exit").addEventListener("click", function () {
+      location.href = location.pathname + location.hash.replace(/#?bearbeiten/, "");
+    });
+  })();
 })();
 </script>
 </body>
