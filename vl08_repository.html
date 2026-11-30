@@ -623,7 +623,7 @@
   <p>Ihr Konzept für das TM-Lerntool steht? Heute bekommt das Projekt einen Ort, an dem beide Teammitglieder am selben Code arbeiten und jeder Stand gespeichert bleibt: ein Git-Repository auf GitHub, mit virtueller Umgebung, <code>requirements.txt</code>, <code>.gitignore</code> und README.</p>
   <p>Am Ende der Vorlesung hat jedes Team sein Repository angelegt. Bis Mittwoch, 02.12., ist <code>profhofmann</code> als Collaborator einzuladen.</p>
   <div class="meta">
-    <div><b>Dauer</b>90 Minuten, davon 25 Minuten live am Rechner</div>
+    <div><b>Dauer</b>90 Minuten, davon etwa 60 Minuten Arbeit im Team</div>
     <div><b>Mitbringen</b>Laptop mit Python, VS Code und Git, GitHub-Account</div>
     <div><b>Dozent</b>Prof. Christian Hofmann · FAB</div>
   </div>
@@ -732,27 +732,28 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
 <div class="part-head" id="git">
   <p class="kicker">Grundlagen</p>
   <h2>Git: wie Stände gespeichert werden</h2>
-  <p>Git ist ein Programm auf Ihrem Rechner. GitHub ist eine Plattform im Internet, auf der Repositories liegen. Git funktioniert ohne GitHub; GitHub ohne Git nur eingeschränkt.</p>
+  <p>Git und GitHub sind zwei verschiedene Dinge. Git ist ein Programm auf Ihrem Rechner, das jeden gespeicherten Stand Ihres Projekts aufhebt. GitHub ist eine Website, auf der Sie diese Stände ablegen, damit Ihr Team sie holen kann.</p>
 </div>
 
 <h2><span class="num">1</span>Was ist Git?</h2>
 <p>Git ist ein verteiltes Versionskontrollsystem (englisch: Distributed Version Control System), das Änderungen an Programmcode und anderen Dateien protokolliert und nachvollziehbar macht. Git ist keine Abkürzung, sondern ein eigenständiger Name. Linus Torvalds hat Git 2005 für die Entwicklung des Linux-Kernels geschrieben.</p>
-<p>Verteilt heißt: Jede Person im Team hat nach dem Klonen das komplette Repository mit allen früheren Ständen auf dem eigenen Rechner. Committen, die Historie ansehen und alte Stände holen funktioniert auch ohne Internet. Erst zum Austausch mit dem Team braucht es GitHub.</p>
+<p>Verteilt heißt: Jede Person im Team hat eine vollständige Kopie des Projekts mit allen früheren Ständen auf dem eigenen Laptop. Speichern und alte Stände ansehen geht deshalb auch ohne Internet. GitHub brauchen Sie erst, wenn Sie Ihre Stände mit dem Team austauschen.</p>
 
 <h2><span class="num">2</span>Vier Bereiche, fünf Befehle</h2>
-<p class="lead">Ein Commit ist ein gespeicherter Stand des Projekts, vergleichbar mit einem Foto mit Bildunterschrift. Vor dem Foto wählen Sie aus, was darauf soll. Das ist die Staging Area.</p>
+<p class="lead">Git speichert Ihr Projekt nicht automatisch, sondern nur, wenn Sie es sagen. Jedes Speichern heißt Commit. Ein Commit ist wie ein Foto des ganzen Projekts mit einer Bildunterschrift. Vor dem Foto legen Sie fest, welche Dateien darauf sollen. Diese Auswahl heißt Staging Area.</p>
+<p>Auf dem Weg von Ihrem Bildschirm zu GitHub kommt eine Datei durch vier Bereiche:</p>
 
 <div class="areas">
-  <div class="area"><h4>Arbeitsverzeichnis</h4><p>der Projektordner, so wie Sie ihn in VS Code sehen. Hier bearbeiten Sie Dateien.</p></div>
-  <div class="area"><h4>Staging Area</h4><p>die Auswahl für den nächsten Commit. Nur was hier liegt, wird gespeichert.</p></div>
-  <div class="area"><h4>Lokales Repository</h4><p>alle Commits, versteckt im Ordner <code>.git</code> auf Ihrem Rechner.</p></div>
-  <div class="area remote"><h4>Remote (GitHub)</h4><p>die Kopie des Repositorys im Netz, Name meist <code>origin</code>. Von hier holt sich das Team die Stände.</p></div>
+  <div class="area"><h4>Arbeitsverzeichnis</h4><p>Ihr Projektordner, so wie Sie ihn in VS Code sehen. Hier schreiben und ändern Sie Dateien.</p></div>
+  <div class="area"><h4>Staging Area</h4><p>die Auswahl für das nächste Foto. Mit <code>git add</code> legen Sie eine Datei hinein.</p></div>
+  <div class="area"><h4>Lokales Repository</h4><p>alle Fotos, also alle Commits. Sie liegen auf Ihrem Laptop im versteckten Ordner <code>.git</code>.</p></div>
+  <div class="area remote"><h4>Remote (GitHub)</h4><p>die Kopie auf GitHub. Git nennt sie <code>origin</code>. Dorthin schicken Sie Ihre Commits, von dort holt Ihr Team sie.</p></div>
 </div>
 <div class="arrows">
   <span>git add →</span><span>git commit →</span><span>git push →</span><span class="back">← git pull</span>
 </div>
 <h3>Was davon ist ein Ordner auf dem Rechner?</h3>
-<p>Nur zwei der vier Bereiche sehen Sie als Ordner: das Arbeitsverzeichnis und darin den versteckten Ordner <code>.git</code>. Die Staging Area ist kein eigener Ordner, sondern eine Datei in <code>.git</code>: eine Liste, welche Dateien in welcher Fassung in den nächsten Commit kommen. Den Inhalt der Dateien legt Git schon beim <code>git add</code> in <code>.git/objects</code> ab. Das Remote liegt nicht auf Ihrem Rechner, sondern auf GitHub.</p>
+<p>Sichtbar ist nur der Projektordner. Darin liegt der versteckte Ordner <code>.git</code>; dort stehen das lokale Repository und die Staging Area. Die Staging Area ist also kein eigener Ordner, sondern eine Liste in <code>.git</code>. Das Remote liegt auf GitHub, nicht auf Ihrem Rechner.</p>
 <div class="tree">tm-lerntool-team07/        <span class="c">Arbeitsverzeichnis: alles, was Sie in VS Code sehen</span>
 ├── app.py
 ├── README.md
@@ -763,19 +764,20 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
     ├── refs/              <span class="c">wo main und origin/main gerade stehen</span>
     └── config             <span class="c">Einstellungen, u. a. die Adresse von origin</span></div>
 <p style="font-size:0.9rem;color:var(--muted)">VS Code blendet <code>.git</code> im Explorer aus, der Windows-Explorer ebenso. Im Finder unter macOS zeigt <code>Cmd+Umschalt+.</code> versteckte Ordner an. Im Ordner <code>.git</code> ändern Sie nichts von Hand.</p>
-<p style="font-size:0.9rem;color:var(--muted);margin-top:0.6rem"><code>git clone</code> holt beim ersten Mal das ganze Repository mit allen Commits von GitHub auf den Rechner. <code>git pull</code> holt danach nur die neuen Commits.</p>
+<p style="font-size:0.9rem;color:var(--muted);margin-top:0.6rem">Zum ersten Mal holen Sie ein Projekt mit <code>git clone</code> von GitHub: Git kopiert den Ordner mit allen Commits auf Ihren Rechner. Danach holt <code>git pull</code> nur noch, was seitdem dazugekommen ist.</p>
 
 <h3>Jeder Commit enthält</h3>
 <table>
   <tr><th>Teil</th><th>Beispiel</th><th>Wozu</th></tr>
-  <tr><td>Hash</td><td><code>3f9a2c1</code></td><td>eindeutige Kennung, aus dem Inhalt berechnet; angezeigt werden meist die ersten 7 Zeichen</td></tr>
-  <tr><td>Autor und Zeitpunkt</td><td><code>Lena Maier, 30.11.2026 10:42</code></td><td>wer hat wann gespeichert; GitHub zeigt das pro Commit an</td></tr>
-  <tr><td>Nachricht</td><td><code>Eingabeprüfung für negative Längen ergänzt</code></td><td>warum dieser Stand entstanden ist</td></tr>
-  <tr><td>Vorgänger</td><td><code>b71e004</code></td><td>Commits bilden eine Kette; so lässt sich jeder frühere Stand wiederherstellen</td></tr>
+  <tr><td>Hash</td><td><code>3f9a2c1</code></td><td>eine Art Seriennummer. Git berechnet sie aus dem Inhalt; angezeigt werden meist die ersten 7 Zeichen.</td></tr>
+  <tr><td>Autor und Zeitpunkt</td><td><code>Lena Maier, 30.11.2026 10:42</code></td><td>wer wann gespeichert hat</td></tr>
+  <tr><td>Nachricht</td><td><code>Eingabeprüfung für negative Längen ergänzt</code></td><td>was sich geändert hat</td></tr>
+  <tr><td>Vorgänger</td><td><code>b71e004</code></td><td>der Commit davor. So entsteht eine Kette, und jeder frühere Stand bleibt erreichbar.</td></tr>
 </table>
 
 <h2><span class="num">3</span>Simulator</h2>
-<p class="lead">Hier können Sie testen, wie Git funktioniert. Im Team, etwa 15 Minuten. Ausgangslage: Das Repository wurde auf GitHub angelegt und geklont. Bearbeiten Sie Dateien, stellen Sie sie mit <code>git add</code> bereit, committen und pushen Sie. Mit „Partnerin pusht“ arbeitet Ihre Teampartnerin parallel. Die Ausgaben im Terminal sind den echten Meldungen von Git nachgebildet, gekürzt auf das Wesentliche. Die Missionen stehen unter dem Simulator.</p>
+<p class="lead">Hier probieren Sie Git aus, ohne etwas kaputt zu machen. Arbeiten Sie im Team, etwa 15 Minuten.</p>
+<p>Die Ausgangslage: Ihr Team hat das Repository auf GitHub angelegt und auf den Laptop geholt. Links sehen Sie Ihre Dateien; mit „ändern“ bearbeiten Sie eine Datei. Mit den Knöpfen unter den Spalten führen Sie Git-Befehle aus und sehen, wohin die Dateien wandern. „Partnerin pusht einen Commit“ spielt Ihre Teampartnerin, die gleichzeitig arbeitet. Im schwarzen Feld steht, was Git antworten würde. Was Sie ausprobieren sollen, steht in den vier Missionen unter dem Simulator.</p>
 
 <div class="sim" id="sim">
   <div class="sim-cols">
@@ -861,11 +863,11 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
 <div class="grid">
   <div class="flip"><div class="flip-inner">
     <div class="flip-front"><h4>Repository</h4><span class="hint">↻ KLICKEN</span></div>
-    <div class="flip-back"><p>Projektordner mit seiner vollständigen Änderungshistorie. Die Historie liegt im versteckten Unterordner <code>.git</code>. Wer den Ordner <code>.git</code> löscht, hat wieder einen gewöhnlichen Ordner.</p></div>
+    <div class="flip-back"><p>Ihr Projektordner mit allen gespeicherten Ständen. Die Stände liegen im versteckten Unterordner <code>.git</code>. Löscht man <code>.git</code>, ist es wieder ein normaler Ordner ohne Geschichte.</p></div>
   </div></div>
   <div class="flip"><div class="flip-inner">
     <div class="flip-front"><h4>Git oder GitHub?</h4><span class="hint">↻ KLICKEN</span></div>
-    <div class="flip-back"><p>Git ist das Programm zur Versionsverwaltung, es läuft lokal. GitHub ist ein Dienst, der Repositories im Netz speichert und Zusammenarbeit ermöglicht (Collaborators, Ansicht der Commits). Vergleichbare Dienste sind GitLab und Codeberg.</p></div>
+    <div class="flip-back"><p>Git ist das Programm auf Ihrem Laptop, das die Stände speichert. GitHub ist die Website, auf der das Team die Stände austauscht und sich die Commits ansehen kann. Ähnliche Websites sind GitLab und Codeberg.</p></div>
   </div></div>
   <div class="flip"><div class="flip-inner">
     <div class="flip-front"><h4>Commit</h4><span class="hint">↻ KLICKEN</span></div>
@@ -873,11 +875,11 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
   </div></div>
   <div class="flip"><div class="flip-inner">
     <div class="flip-front"><h4>Staging Area</h4><span class="hint">↻ KLICKEN</span></div>
-    <div class="flip-back"><p>Zwischenbereich, in dem Sie mit <code>git add</code> sammeln, was in den nächsten Commit kommt. So lassen sich zwei unabhängige Änderungen in zwei getrennte Commits aufteilen.</p></div>
+    <div class="flip-back"><p>Die Auswahl für den nächsten Commit. Sie haben drei Dateien geändert, aber nur zwei gehören zusammen? Dann legen Sie mit <code>git add</code> nur diese zwei hinein und committen sie. Die dritte kommt in einen eigenen Commit.</p></div>
   </div></div>
   <div class="flip"><div class="flip-inner">
     <div class="flip-front"><h4>Remote und origin</h4><span class="hint">↻ KLICKEN</span></div>
-    <div class="flip-back"><p>Remote ist eine entfernte Kopie des Repositorys, meist auf GitHub. <code>origin</code> ist der Name, den Git beim <code>git clone</code> für diese Kopie vergibt. <code>git remote -v</code> zeigt die Adresse.</p></div>
+    <div class="flip-back"><p>Remote heißt „entfernt“: die Kopie Ihres Repositorys auf GitHub. Git gibt ihr beim Klonen den Kurznamen <code>origin</code>. Steht im Terminal <code>origin/main</code>, ist der Stand auf GitHub gemeint.</p></div>
   </div></div>
   <div class="flip"><div class="flip-inner">
     <div class="flip-front"><h4>Branch main</h4><span class="hint">↻ KLICKEN</span></div>
@@ -905,7 +907,7 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
 <div class="note-box">
   <p><b>Gleiches Wort, andere Bedeutung:</b> Die Stufe „Staging“ hat nichts mit der Staging Area von Git zu tun. Die Staging Area ist die Auswahl für den nächsten Commit auf Ihrem Rechner. Die Staging-Stufe ist ein Server zum Testen vor der Veröffentlichung.</p>
 </div>
-<p>In größeren Projekten gehört zu jeder Stufe oft ein eigener Branch, etwa <code>develop</code> für den Entwicklungsstand und <code>main</code> für die veröffentlichte Fassung. Für die Projektarbeit genügt <code>main</code>. Vercel unterscheidet in der Grundeinstellung ebenfalls: Ein Push auf <code>main</code> aktualisiert die öffentliche Fassung, ein Push auf einen anderen Branch erzeugt eine Vorschau.</p>
+<p>Für Ihr Projekt reicht eine einzige Entwicklungslinie, der Branch <code>main</code>. In größeren Firmen gibt es oft eine eigene Linie je Stufe, etwa <code>develop</code> für den Entwicklungsstand. Wenn Sie Ihr Tool über Vercel veröffentlichen, aktualisiert jeder Push auf <code>main</code> dort die öffentliche Fassung.</p>
 
 <h3>Welche Stufe ist das?</h3>
 <div id="stages">
@@ -921,7 +923,7 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
 <div class="part-head" id="projekt">
   <p class="kicker">Projekt einrichten</p>
   <h2>Projektordner, venv, requirements.txt, .gitignore</h2>
-  <p>Die Anforderung aus dem Aufgabenblatt: Das Programm muss nach Anleitung der README auf einem anderen Rechner starten. Ich prüfe das bei der Bewertung.</p>
+  <p>Laut Aufgabenblatt muss Ihr Programm auf einem fremden Rechner starten, nur mit der Anleitung aus Ihrer README. Ich probiere das bei der Bewertung aus. Dafür braucht es eine klare Ordnerstruktur, eine Liste der Bibliotheken und eine Regel, was nicht ins Repository gehört.</p>
 </div>
 
 <h2><span class="num">9</span>Projektstruktur</h2>
@@ -938,13 +940,17 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
 │   └── README.md
 <span class="x">└── .venv/              nur lokal, nicht im Repository</span></div>
 <div>
-  <p>Die Mindeststruktur steht in Abschnitt 4 des Aufgabenblatts. Die Namen der Themenmodule und die Funktionsnamen darin legt das Aufgabenblatt fest; <code>beispiel.py</code> ist hier nur ein Platzhalter.</p>
+  <p>So sieht der Projektordner mindestens aus (Abschnitt 4 des Aufgabenblatts). Wie die Dateien im Ordner <code>themen</code> heißen, gibt das Aufgabenblatt vor; <code>beispiel.py</code> ist hier nur ein Platzhalter.</p>
   <p>Git speichert Dateien, keine leeren Ordner. Ein leerer Ordner <code>docs/</code> erscheint deshalb nicht auf GitHub. Legen Sie eine kurze Datei hinein, etwa <code>docs/README.md</code> mit einem Satz zum Inhalt.</p>
 </div>
 </div>
 
 <h2><span class="num">10</span>Virtuelle Umgebung und requirements.txt</h2>
-<p class="lead">Eine virtuelle Umgebung ist ein eigener Python-Ordner für ein Projekt. Was Sie dort mit <code>pip install</code> installieren, gilt nur für dieses Projekt. Die <code>requirements.txt</code> ist die Stückliste: Wer das Repository klont, baut sich daraus dieselbe Umgebung.</p>
+<p>Ihr Projekt braucht Zusatzprogramme, zum Beispiel Flask für die Webseite. Solche Zusatzprogramme heißen Bibliotheken. Sie installieren sie mit <code>pip install</code>.</p>
+<p>Installieren Sie Flask für den ganzen Rechner, teilen sich alle Projekte dieselbe Fassung. Braucht ein altes Projekt Flask 2 und das neue Flask 3, läuft eines von beiden nicht mehr.</p>
+<p>Deshalb bekommt jedes Projekt einen eigenen Ordner <code>.venv</code>, die virtuelle Umgebung. Darin liegen Python und die Bibliotheken nur für dieses eine Projekt.</p>
+<p>Die Datei <code>requirements.txt</code> ist die Einkaufsliste: Sie zählt auf, welche Bibliotheken das Projekt braucht. Ihre Teampartnerin klont das Repository, legt ihre eigene <code>.venv</code> an und installiert mit einem Befehl alles, was auf der Liste steht.</p>
+<p>So legen Sie die Umgebung an, aktivieren sie, installieren Flask und schreiben die Liste:</p>
 
 <p class="os-label" data-os="win">Windows (Terminal in VS Code, PowerShell)</p>
 <pre class="cp" data-os="win"><code>python -m venv .venv
@@ -956,8 +962,8 @@ pip freeze | Out-File -Encoding utf8 requirements.txt</code></pre>
 source .venv/bin/activate
 pip install flask
 pip freeze > requirements.txt</code></pre>
-<p>Nach dem Aktivieren steht <code>(.venv)</code> vor der Eingabezeile. In VS Code wählen Sie über <code>Strg+Umschalt+P</code> bzw. <code>Cmd+Umschalt+P</code> und „Python: Select Interpreter“ die Umgebung <code>.venv</code> aus.</p>
-<p>Auf einem anderen Rechner genügt nach dem Klonen und Aktivieren:</p>
+<p>Ob die Umgebung aktiv ist, sehen Sie an <code>(.venv)</code> vor der Eingabezeile im Terminal. Fehlt es, landet <code>pip install</code> nicht im Projekt, sondern im allgemeinen Python Ihres Laptops. Damit auch VS Code die Umgebung benutzt: <code>Strg+Umschalt+P</code> bzw. <code>Cmd+Umschalt+P</code> drücken, „Python: Select Interpreter“ eingeben und <code>.venv</code> auswählen.</p>
+<p>Wer das Repository klont, legt eine eigene <code>.venv</code> an, aktiviert sie und installiert alles von der Liste:</p>
 <pre class="cp"><code>pip install -r requirements.txt</code></pre>
 
 <details>
@@ -969,7 +975,7 @@ pip freeze > requirements.txt</code></pre>
 </details>
 
 <h2><span class="num">11</span>.gitignore</h2>
-<p class="lead">In der Datei <code>.gitignore</code> steht, was Git nicht beachten soll. Laut Aufgabenblatt gehören der venv-Ordner und <code>__pycache__</code> nicht ins Repository.</p>
+<p class="lead">Nicht alles im Projektordner soll zu GitHub. In die Datei <code>.gitignore</code> schreiben Sie, welche Dateien und Ordner Git übergehen soll. Git tut dann so, als gäbe es sie nicht: <code>git status</code> zeigt sie nicht an, <code>git add .</code> nimmt sie nicht mit. Laut Aufgabenblatt gehören der venv-Ordner und <code>__pycache__</code> nicht ins Repository.</p>
 <div class="two">
 <pre class="cp"><code># virtuelle Umgebung
 .venv/
@@ -1013,8 +1019,8 @@ __pycache__/
 <div class="note-box">
   <p><b>Darauf kommt es an:</b> Sie müssen nicht jeden Git-Befehl auswendig können. Sie müssen wissen, dass es Repository, Commit und Push gibt, und der KI sagen, dass sie damit arbeiten soll. Von selbst tut sie es oft nicht.</p>
 </div>
-<p class="lead">Wenn Sie das Tool mit KI programmieren, weisen Sie die KI ausdrücklich an, mit Git zu arbeiten. Ohne diese Anweisung schreibt ein Agent stundenlang Code, und am Ende gibt es einen einzigen großen Stand ohne Historie. Geht ein Schritt schief, fehlt der Stand davor.</p>
-<p>Agenten im Editor, etwa Copilot im Agentenmodus in VS Code oder Claude Code, führen Git-Befehle selbst aus. Ein Chat im Browser kann das nicht; dort committen Sie nach jedem übernommenen Schritt selbst.</p>
+<p class="lead">Ohne Anweisung arbeitet eine KI oft lange am Stück, und am Ende gibt es einen einzigen Stand. Geht der letzte Schritt schief, kommen Sie nicht zum funktionierenden Stand davor zurück. Sagen Sie der KI deshalb gleich am Anfang, dass sie mit Git arbeiten soll.</p>
+<p>Eine KI, die in VS Code mitarbeitet, etwa Copilot im Agentenmodus oder Claude Code, kann Git-Befehle selbst ausführen. Ein Chat im Browser kann das nicht. Dort kopieren Sie den Code in Ihre Dateien und committen danach selbst.</p>
 <p>Anweisung zum Kopieren, am Anfang der Arbeit mit dem Agenten:</p>
 <pre class="cp"><code>Dieser Ordner ist ein geklontes Git-Repository mit GitHub als origin.
 Arbeite in diesem Repository und lege kein neues mit git init an.
@@ -1023,7 +1029,7 @@ Trage jede neue Bibliothek in die requirements.txt ein.
 Committe nach jedem abgeschlossenen Arbeitsschritt mit einer kurzen deutschen
 Commit-Nachricht, die sagt, was sich geändert hat.
 Führe git push, git reset und git push --force nur nach meiner Rückfrage aus.</code></pre>
-<p>Damit Sie die Anweisung nicht bei jedem Gespräch neu eingeben, legen Sie sie als Datei ins Repository. Viele Agenten lesen eine Datei <code>AGENTS.md</code> im Hauptordner bei jedem Start, Claude Code liest <code>CLAUDE.md</code>. Welche Datei Ihr Werkzeug liest, steht in dessen Dokumentation. Mehr dazu in VL10.</p>
+<p>Damit Sie diese Anweisung nicht jedes Mal neu eingeben, speichern Sie sie als Datei im Projektordner. Viele KI-Werkzeuge lesen beim Start eine Datei <code>AGENTS.md</code>, Claude Code liest <code>CLAUDE.md</code>. Welche Datei Ihr Werkzeug liest, steht in dessen Hilfe. Mehr dazu in VL10.</p>
 <details>
   <summary>Typischer Fehler: Repository im Repository</summary>
   <div class="details-body">
@@ -1036,7 +1042,7 @@ Führe git push, git reset und git push --force nur nach meiner Rückfrage aus.<
 <div class="part-head" id="markdown">
   <p class="kicker">README</p>
   <h2>Markdown und README</h2>
-  <p>Markdown ist reiner Text mit wenigen Formatzeichen. GitHub zeigt eine README.md auf der Startseite des Repositorys formatiert an. In VS Code öffnet <code>Strg+Umschalt+V</code> bzw. <code>Cmd+Umschalt+V</code> die Vorschau.</p>
+  <p>Die README.md ist die Anleitung zu Ihrem Projekt. GitHub zeigt sie auf der Startseite des Repositorys an. Sie schreiben sie in Markdown: normaler Text mit ein paar Zeichen für Überschriften, Listen und Code. Aus <code># Installation</code> wird zum Beispiel eine Überschrift. In VS Code sehen Sie die fertige Ansicht mit <code>Strg+Umschalt+V</code> bzw. <code>Cmd+Umschalt+V</code>.</p>
 </div>
 
 <h2><span class="num">14</span>Die wichtigsten Zeichen</h2>
@@ -1051,7 +1057,7 @@ Führe git push, git reset und git push --force nur nach meiner Rückfrage aus.<
   <tr><td><code>[THWS](https://www.thws.de)</code></td><td>Link</td></tr>
   <tr><td><code>![Startseite](docs/startseite.png)</code></td><td>Bild aus dem Repository</td></tr>
 </table>
-<p>Markdown begegnet Ihnen wieder in VL10: Anweisungen an KI-Agenten werden in Markdown-Dateien geschrieben (SKILL.md). Was ein Mensch gut lesen kann, kann auch ein Modell gut lesen.</p>
+<p>Markdown brauchen Sie wieder in VL10: Auch Anweisungen an eine KI schreibt man in Markdown-Dateien.</p>
 
 <h2><span class="num">15</span>README für das Projekt: Vorlage zum Ausprobieren</h2>
 <p class="lead">Die Vorlage enthält die Pflichtinhalte aus Abschnitt 4 des Aufgabenblatts. Links bearbeiten, rechts erscheint die Vorschau. Mit „Kopieren“ übernehmen Sie den Text in Ihre README.md.</p>
@@ -1120,7 +1126,7 @@ Für Studierende im ersten und zweiten Semester.
 git config --global user.email "adresse@aus-ihrem-github-account.de"
 git config --global init.defaultBranch main
 git config --global pull.rebase false</code></pre>
-  <p class="say">Name und E-Mail stehen in jedem Commit. GitHub ordnet Commits über die E-Mail Ihrem Account zu; nehmen Sie deshalb die Adresse, die in GitHub hinterlegt ist. Die letzte Zeile legt fest, dass <code>git pull</code> die Stände zusammenführt. Ohne sie bricht <code>git pull</code> ab, sobald beide parallel committet haben.</p>
+  <p class="say">Git schreibt Ihren Namen und Ihre E-Mail in jeden Commit. Nehmen Sie die E-Mail, mit der Sie bei GitHub angemeldet sind; dann zeigt GitHub die Commits unter Ihrem Account an. <code>--global</code> heißt: gilt für alle Projekte auf diesem Rechner. Die unteren zwei Zeilen ersparen später Ärger: Die Hauptlinie heißt <code>main</code> wie auf GitHub, und <code>git pull</code> führt die Stände beider Teammitglieder zusammen, statt mit einer Fehlermeldung abzubrechen.</p>
 </div>
 
 <div class="step">
@@ -1175,7 +1181,7 @@ def startseite():
 
 if __name__ == "__main__":
     app.run(debug=True)</code></pre>
-  <p class="say">Was Flask macht und was die Zeile mit <code>@</code> bedeutet, kommt in den nächsten Einheiten. Heute dient die Datei als Platzhalter, damit <code>requirements.txt</code> einen Eintrag hat und das Projekt startet: <code>python app.py</code>, dann <code>http://127.0.0.1:5000</code> im Browser.</p>
+  <p class="say">Diese Datei startet später Ihr Tool. Was die einzelnen Zeilen bedeuten, besprechen wir in den nächsten Einheiten. Heute brauchen Sie sie nur, damit es etwas zu installieren und zu committen gibt. Probelauf: <code>python app.py</code> eingeben und im Browser <code>http://127.0.0.1:5000</code> öffnen.</p>
 </div>
 
 <div class="step">
@@ -1186,14 +1192,14 @@ git add .
 git status
 git commit -m "Projektstruktur, venv und requirements.txt angelegt"
 git log --oneline</code></pre>
-  <p class="say">Beim ersten <code>git status</code> erscheinen die neuen Dateien als „Untracked“. Die <code>.venv</code> fehlt in der Liste, weil sie in der <code>.gitignore</code> steht. Nach <code>git add .</code> stehen die Dateien unter „Changes to be committed“. <code>git log</code> zeigt jetzt zwei Commits: den von GitHub und unseren.</p>
+  <p class="say"><code>git status</code> zeigt zuerst die neuen Dateien unter „Untracked files“, das heißt: Git kennt sie noch nicht. Die <code>.venv</code> steht nicht dabei, weil sie in der <code>.gitignore</code> eingetragen ist. Nach <code>git add .</code> stehen die Dateien unter „Changes to be committed“: Sie sind für den Commit ausgewählt. <code>git log</code> zeigt danach zwei Commits: den, den GitHub beim Anlegen erzeugt hat, und Ihren.</p>
 </div>
 
 <div class="step">
   <p class="who">Schritt 7 · Person A</p>
   <h3>Pushen</h3>
   <pre class="cp"><code>git push</code></pre>
-  <p class="say">Beim ersten Push fragt Git nach der Anmeldung. In der Regel öffnet sich ein Browserfenster zur Anmeldung bei GitHub. Das normale GitHub-Passwort funktioniert im Terminal nicht; fragt das Terminal nach einem Passwort, ist ein Personal Access Token gemeint (siehe „Häufige Fehler“). Danach die Seite auf GitHub neu laden: Die Dateien und der Commit sind da, die <code>.venv</code> nicht.</p>
+  <p class="say">Beim ersten Push will Git wissen, wer Sie sind. Meist öffnet sich ein Browserfenster, in dem Sie sich bei GitHub anmelden. Fragt das Terminal stattdessen nach einem Passwort, funktioniert Ihr GitHub-Passwort dort nicht; Hilfe steht unter „Häufige Fehler“. Laden Sie danach die Seite auf GitHub neu: Ihre Dateien und Ihr Commit sind da, die <code>.venv</code> nicht.</p>
 </div>
 
 <span class="stage-tag">Etappe 3 · Person B · ca. 15 Minuten</span>
@@ -1228,13 +1234,13 @@ hint: Updates were rejected because the remote contains work that you do not
 hint: have locally. ...</code></pre>
   <pre class="cp"><code>git pull
 git push</code></pre>
-  <p class="say">Git verhindert, dass der Commit von Person B überschrieben wird. <code>git pull</code> holt ihn und führt beide Stände in einem Merge-Commit zusammen. Dabei schlägt Git eine Nachricht für den Merge-Commit vor und öffnet sie in einem Editor. Unter Windows mit VS Code als Git-Editor erscheint ein neuer Tab: Tab schließen, dann läuft Git weiter. Unter macOS öffnet sich meist der Editor vim im Terminal: <code>:wq</code> tippen und Enter. Danach geht der Push durch.</p>
+  <p class="say">Git lehnt den Push ab, weil auf GitHub ein Commit von Person B liegt, den Person A noch nicht hat. Ein Push würde ihn überschreiben. <code>git pull</code> holt den Commit und führt beide Stände zusammen. Dafür legt Git einen eigenen Commit an, den Merge-Commit, und öffnet einen Editor mit einer vorgeschlagenen Nachricht. Unter Windows mit VS Code als Editor erscheint ein Tab: einfach schließen. Unter macOS erscheint meist der Editor vim im Terminal: <code>:wq</code> eintippen und Enter. Danach klappt <code>git push</code>.</p>
 </div>
 
 <div class="step">
   <p class="who">Schritt 10 · in VS Code</p>
   <h3>Dasselbe mit Mausklicks</h3>
-  <p>Die Ansicht „Quellcodeverwaltung“ (Source Control, links in der Seitenleiste, <code>Strg+Umschalt+G</code>) zeigt dieselben Bereiche. Das „+“ neben einer Datei entspricht <code>git add</code>, das Feld oben mit „Commit“ entspricht <code>git commit -m</code>, „Änderungen synchronisieren“ führt <code>git pull</code> und <code>git push</code> nacheinander aus.</p>
+  <p>Statt Befehle zu tippen, können Sie in VS Code auch klicken. Links in der Seitenleiste finden Sie die Ansicht „Quellcodeverwaltung“ (<code>Strg+Umschalt+G</code>). Das „+“ neben einer Datei entspricht <code>git add</code>. Nachricht ins Feld oben schreiben und „Commit“ klicken entspricht <code>git commit</code>. „Änderungen synchronisieren“ führt erst <code>git pull</code> und dann <code>git push</code> aus.</p>
   <p class="say">Sie dürfen mit den Schaltflächen arbeiten. In der Präsentation sollten Sie erklären können, was dabei passiert.</p>
 </div>
 
@@ -1268,7 +1274,7 @@ git push -u origin main</code></pre>
   <li><input type="checkbox" id="c5"><label for="c5">Projektstruktur angelegt: <code>app.py</code>, <code>themen/</code>, <code>test_themen.py</code>, <code>requirements.txt</code>, <code>README.md</code>, <code>docs/</code>.</label></li>
   <li><input type="checkbox" id="c6"><label for="c6">venv angelegt, <code>requirements.txt</code> erzeugt, <code>.venv</code> und <code>__pycache__</code> erscheinen nicht in <code>git status</code>.</label></li>
   <li><input type="checkbox" id="c7"><label for="c7">Person A hat committet und gepusht; der Stand ist auf GitHub zu sehen.</label></li>
-  <li><input type="checkbox" id="c8"><label for="c8">Person B hat gepullt, selbst committet und gepusht. Auf GitHub stehen Commits von beiden Accounts.</label></li>
+  <li><input type="checkbox" id="c8"><label for="c8">Person B hat geklont, selbst committet und gepusht. Auf GitHub stehen Commits von beiden Accounts.</label></li>
 </ul>
 
 <details>
@@ -1294,7 +1300,7 @@ git push -u origin main</code></pre>
 <div class="part-head" id="training">
   <p class="kicker">Training</p>
   <h2>Selbst ausprobieren</h2>
-  <p>Drei Übungen zum Durchklicken. Die Punkte laufen in die Anzeige unten rechts ein.</p>
+  <p>Drei Übungen zum Durchklicken. Ihre Punkte sehen Sie unten rechts.</p>
 </div>
 
 <h2><span class="num">16</span>Reihenfolge</h2>
@@ -1409,7 +1415,7 @@ ModuleNotFoundError: No module named 'flask'</code></pre>
 </div>
 
 <h2><span class="num">18</span>Merge-Konflikt lösen</h2>
-<p class="lead">Beide haben dieselbe Stelle geändert. Git zeigt zwischen den Markierungen beide Fassungen: oben Ihre (<code>HEAD</code>), unten die von GitHub. Wählen Sie, was am Ende in der Datei stehen soll. Je 3 Punkte.</p>
+<p class="lead">Ein Merge-Konflikt entsteht, wenn beide Teammitglieder dieselbe Zeile unterschiedlich geändert haben. Git kann nicht wissen, welche Fassung stimmt, und schreibt beide in die Datei: zwischen <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> und <code>=======</code> Ihre Fassung, darunter die Fassung von GitHub. Wählen Sie, was am Ende in der Datei stehen soll. Je 3 Punkte.</p>
 
 <div class="conflict" data-id="k1" data-ok="both">
   <p class="cf-file">README.md</p>
