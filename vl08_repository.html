@@ -581,6 +581,9 @@
   .stage-fb { font-size: 0.88rem; margin-top: 0.35rem; }
   .stage-fb.ok { color: var(--success-text); }
   .stage-fb.no { color: var(--error-text); }
+  .so-table tr.r-ok td:nth-child(3) { color: var(--success-text); }
+  .so-table tr.r-no { background: var(--error-bg); }
+  .so-table tr.r-no td:nth-child(3) { color: var(--error-text); }
 </style>
 </head>
 <body class="os-win">
@@ -1004,6 +1007,7 @@ __pycache__/
   </div>
   <div class="sorter-fb" id="so-fb"></div>
 </div>
+<div id="so-list"></div>
 
 <h2><span class="num">13</span>Mit KI arbeiten: Git von Anfang an</h2>
 <div class="note-box">
@@ -1859,13 +1863,20 @@ keine Fangfragen.</code></pre>
       ["Team07_Zugangsdaten.txt", "GitHub-Passwort als Notiz", 0, "Gehört nirgendwohin, schon gar nicht ins Repository."]
     ];
     items.forEach(function () { Score.reg(1); });
-    var i = 0, streak = 0, best = 0, right = 0, locked = false;
+    var i = 0, streak = 0, best = 0, right = 0, locked = false, answers = [];
     var card = document.getElementById("so-card"), fb = document.getElementById("so-fb");
     function show() {
       if (i >= items.length) {
         card.innerHTML = right + " von " + items.length + " richtig<small>längste Serie: " + best + "</small>";
         document.getElementById("so-pos").textContent = "fertig";
         document.querySelectorAll("#sorter .sorter-btns button").forEach(function (b) { b.disabled = true; });
+        fb.className = "sorter-fb"; fb.textContent = "";
+        var lab = function (v) { return v ? "ins Repository" : "nicht ins Repository"; };
+        var rows = items.map(function (it, k) {
+          var ok = answers[k] === it[2];
+          return '<tr class="' + (ok ? "r-ok" : "r-no") + '"><td><code>' + esc(it[0]) + "</code></td><td>" + lab(answers[k]) + "</td><td>" + (ok ? "richtig" : "<b>" + lab(it[2]) + "</b>") + "</td><td>" + esc(it[3]) + "</td></tr>";
+        }).join("");
+        document.getElementById("so-list").innerHTML = '<table class="so-table"><tr><th>Datei</th><th>Ihre Wahl</th><th>Ergebnis</th><th>Begründung</th></tr>' + rows + "</table>";
         return;
       }
       card.innerHTML = items[i][0] + "<small>" + items[i][1] + "</small>";
@@ -1877,6 +1888,7 @@ keine Fangfragen.</code></pre>
       var it = items[i], ok = v === it[2];
       fb.className = "sorter-fb " + (ok ? "ok" : "no");
       fb.textContent = (ok ? "Richtig. " : "Falsch, " + (it[2] ? "gehört ins Repository. " : "gehört nicht ins Repository. ")) + it[3];
+      answers[i] = v;
       if (ok) { right++; streak++; if (streak > best) best = streak; } else streak = 0;
       Score.award("so" + i, ok ? 1 : 0);
       locked = true;
