@@ -1108,11 +1108,11 @@ Für Studierende im ersten und zweiten Semester.
 <div class="part-head" id="live">
   <p class="kicker">Projekt-Sprint</p>
   <h2>Ihr Repository, in drei Etappen</h2>
-  <p>Sie richten jetzt das echte Repository für Ihre Projektarbeit ein. Eine Person tippt, die andere liest die Schritte vor und prüft. Ab Etappe 2 wird getauscht. Nach jeder Etappe gibt es einen kurzen Halt im Plenum. Wer früher fertig ist, hilft dem Nachbarteam. Oben rechts zwischen Windows und macOS umschalten.</p>
+  <p>Sie richten jetzt das echte Repository für Ihre Projektarbeit ein: erst für das erste Teammitglied (Person A), dann für das zweite (Person B). Oben rechts zwischen Windows und macOS umschalten.</p>
 </div>
 
-<span class="stage-tag">Etappe 1 · ca. 15 Minuten</span>
-<p>Ziel: Repository angelegt, alle eingeladen, auf beiden Rechnern geklont.</p>
+<span class="stage-tag">Etappe 1 · Person A · ca. 15 Minuten</span>
+<p>Ziel: Repository angelegt, Teampartner und <code>profhofmann</code> eingeladen, bei Person A geklont.</p>
 <div class="step">
   <p class="who">Schritt 1 · einmal je Rechner</p>
   <h3>Git sagen, wer Sie sind</h3>
@@ -1144,7 +1144,7 @@ git config --global pull.rebase false</code></pre>
 </div>
 
 <div class="step">
-  <p class="who">Schritt 4 · beide Personen</p>
+  <p class="who">Schritt 4 · Person A</p>
   <h3>Repository klonen und in VS Code öffnen</h3>
   <p>Auf GitHub über die grüne Schaltfläche „Code“ die HTTPS-Adresse kopieren. Dann im Terminal:</p>
   <pre class="cp" data-os="win"><code>cd $HOME\Documents
@@ -1158,7 +1158,7 @@ code .</code></pre>
   <p class="say">Das Repository nicht in einen Dropbox-, OneDrive- oder iCloud-Ordner legen. Die Synchronisierung schreibt in den Ordner <code>.git</code> und kann ihn beschädigen. GitHub übernimmt hier die Sicherung. Funktioniert <code>code .</code> nicht, öffnen Sie den Ordner in VS Code über „Datei“, „Ordner öffnen“.</p>
 </div>
 
-<span class="stage-tag">Etappe 2 · ca. 15 Minuten · Rollen tauschen</span>
+<span class="stage-tag">Etappe 2 · Person A · ca. 15 Minuten</span>
 <p>Ziel: Projektstruktur, venv und requirements.txt sind auf GitHub, die .venv nicht.</p>
 <div class="step">
   <p class="who">Schritt 5 · Person A, in VS Code</p>
@@ -1196,17 +1196,23 @@ git log --oneline</code></pre>
   <p class="say">Beim ersten Push fragt Git nach der Anmeldung. In der Regel öffnet sich ein Browserfenster zur Anmeldung bei GitHub. Das normale GitHub-Passwort funktioniert im Terminal nicht; fragt das Terminal nach einem Passwort, ist ein Personal Access Token gemeint (siehe „Häufige Fehler“). Danach die Seite auf GitHub neu laden: Die Dateien und der Commit sind da, die <code>.venv</code> nicht.</p>
 </div>
 
-<span class="stage-tag">Etappe 3 · ca. 15 Minuten</span>
-<p>Ziel: Beide haben committet und gepusht. Einmal wurde ein Push abgelehnt und gelöst, mit Absicht.</p>
+<span class="stage-tag">Etappe 3 · Person B · ca. 15 Minuten</span>
+<p>Ziel: Person B arbeitet im selben Repository, beide haben committet und gepusht. Einmal wurde ein Push abgelehnt und gelöst, mit Absicht.</p>
 <div class="step who-b">
   <p class="who">Schritt 8 · Person B, am eigenen Rechner</p>
-  <h3>Stand holen, eigene Änderung pushen</h3>
-  <pre class="cp"><code>git pull</code></pre>
+  <h3>Einsteigen und eigene Änderung pushen</h3>
+  <p>Person B nimmt die Einladung auf GitHub an, richtet Git ein wie in Schritt 1 und klont das Repository wie in Schritt 4. Dann legt Person B eine eigene venv an und installiert die Bibliotheken:</p>
+  <pre class="cp" data-os="win"><code>python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt</code></pre>
+  <pre class="cp" data-os="mac"><code>python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt</code></pre>
   <p>Person B ersetzt den Inhalt der <code>README.md</code> durch die Vorlage aus dem Abschnitt README, trägt Themen und Namen ein, dann:</p>
   <pre class="cp"><code>git add README.md
 git commit -m "README: Teammitglieder eingetragen"
 git push</code></pre>
-  <p class="say">Person B braucht eine eigene venv. Die <code>.venv</code> kam nicht mit, die <code>requirements.txt</code> schon: venv anlegen, aktivieren, <code>pip install -r requirements.txt</code>. Genau so prüfe ich bei der Bewertung, ob Ihr Programm startet.</p>
+  <p class="say">Die <code>.venv</code> von Person A kam beim Klonen nicht mit, die <code>requirements.txt</code> schon. Genau so prüfe ich bei der Bewertung, ob Ihr Programm auf einem anderen Rechner startet.</p>
 </div>
 
 <div class="step">
