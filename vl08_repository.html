@@ -584,6 +584,109 @@
   .so-table tr.r-ok td:nth-child(3) { color: var(--success-text); }
   .so-table tr.r-no { background: var(--error-bg); }
   .so-table tr.r-no td:nth-child(3) { color: var(--error-text); }
+
+  /* ---------- PDF-Download und Druckfassung ---------- */
+  .topbar .tools a.pdf-btn {
+    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid var(--thws-orange);
+    border-radius: 6px; padding: 0.25rem 0.6rem; font-size: 0.8rem; font-weight: 600; text-decoration: none; white-space: nowrap;
+  }
+  .topbar .tools a.pdf-btn:hover { background: var(--thws-orange); }
+  .print-only { display: none; }
+
+  @media print {
+    @page { size: A4; margin: 18mm 15mm 17mm; }
+    :root { --mono: "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+    html { font-size: 9.5pt; scroll-behavior: auto; }
+    body { background: #fff; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    * { box-shadow: none !important; animation: none !important; transition: none !important; }
+    a { color: inherit; text-decoration: none; }
+
+    .topbar, .scorebox, .edit-bar, .pre-wrap .copy, .no-print, .sim, .sorter, #so-list, .order-box, .md,
+    .ty .line, .ty .res, .ty .show, .msg-row button, .stage-btns, .stage-fb, .cf-btns, .cf-fb, .cf-res,
+    .qc .fb, .chaos-fb, .flip-front .hint, .progress, #cl-count { display: none !important; }
+    .print-only { display: block !important; }
+    span.print-only { display: inline-block !important; }
+    body.os-win [data-os], body.os-mac [data-os] { display: revert !important; }
+
+    .brandband { border-bottom: 2px solid var(--thws-orange); }
+    .brandband-inner { max-width: none; padding: 0 0 0.5rem; }
+    .brandband img { height: 58px; }
+    .brandband .module { display: block; }
+    main { max-width: none; padding: 0.8rem 0 0; }
+    footer { max-width: none; padding: 0.8rem 0 0; margin-top: 1.5rem; }
+
+    .hero { background: none; color: var(--text); border: 1px solid var(--border); border-left: 6px solid var(--thws-orange); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+    .hero .kicker { color: var(--thws-orange); }
+    .hero h1 { color: var(--thws-navy); font-size: 2rem; }
+    .hero p { color: var(--text); max-width: none; }
+    .hero .meta { color: var(--muted); }
+    .hero .meta b { color: var(--thws-navy); }
+    .druck-hinweis { background: #F0F7FF; border: 1px solid var(--blue-border); border-left: 5px solid var(--thws-navy); border-radius: 8px; padding: 0.55rem 0.9rem; margin: 0 0 1rem; font-size: 0.9rem; }
+    .druck-hinweis p { margin: 0.15rem 0; }
+
+    h2 { font-size: 1.4rem; margin: 1.6rem 0 0.6rem; break-after: avoid; page-break-after: avoid; }
+    h2 .num { width: 1.7rem; height: 1.7rem; font-size: 0.9rem; }
+    h3, h4 { break-after: avoid; page-break-after: avoid; }
+    .part-head { break-before: page; page-break-before: always; margin: 0 0 0.8rem; padding: 0.8rem 1.1rem; }
+    .lead { color: var(--text); }
+
+    pre { background: #F1F5F9; color: var(--text); border: 1px solid var(--border); border-left: 3px solid var(--thws-navy);
+          white-space: pre-wrap; overflow: visible; font-size: 0.85rem; padding: 0.6rem 0.9rem; break-inside: avoid; }
+    pre .k, .cf-src .cm { color: #B91C1C; }
+    pre .c { color: #64748B; }
+    .tree { white-space: pre; overflow: visible; font-size: 0.82rem; break-inside: avoid; }
+    .two { grid-template-columns: 1fr !important; gap: 0.6rem; }
+    .goals { grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+    .areas, .arrows { grid-template-columns: repeat(4, 1fr) !important; }
+    .phases { grid-template-columns: repeat(5, 1fr) !important; }
+
+    tr, .step, .qc, .goal, .area, .note-box, .conflict, .ty, .stage-row, .msg-row, .flip, .order-print,
+    .checklist li, .missions li, .ph, .chaos button, .loesung { break-inside: avoid; page-break-inside: avoid; }
+    details { break-inside: auto; border: 1px solid var(--border); }
+    summary { padding-left: 1rem; background: #FFF4EC; }
+    summary::before { content: none; }
+    .details-body { padding-left: 1rem; }
+
+    .grid { grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 0.6rem 0; }
+    .flip { min-height: 0; perspective: none; cursor: default; }
+    .flip-inner { transform: none !important; min-height: 0; height: auto; display: block; }
+    .flip-front, .flip-back { position: static; transform: none; backface-visibility: visible; -webkit-backface-visibility: visible; }
+    .flip-front { background: var(--thws-navy); padding: 0.35rem 0.8rem; border-radius: 8px 8px 0 0; border-top: 3px solid var(--thws-orange); text-align: left; align-items: flex-start; }
+    .flip-front h4 { font-size: 1rem; }
+    .flip-back { border: 1px solid var(--border); border-top: none; border-radius: 0 0 8px 8px; padding: 0.5rem 0.8rem; }
+
+    #chaos-git[hidden] { display: block !important; }
+    .chaos button { padding: 0.2rem 0.7rem; }
+
+    .qc { padding: 0.8rem 1rem; }
+    .qc .opts { gap: 0.3rem; }
+    .qc .opt { padding: 0.3rem 0.7rem; font-size: 0.95rem; }
+    .qc .opt .pre { width: 24px; height: 24px; }
+    .qc .opt.wrong, .qc .opt.correct { border-color: var(--border) !important; background: #F8FAFC !important; }
+    .qc .opt.wrong .pre, .qc .opt.correct .pre { background: #E2E8F0; color: var(--thws-navy); }
+    .qc .opt.dim { opacity: 1; }
+    .qc .opt.ist-richtig { border-color: var(--success) !important; background: var(--success-bg) !important; }
+    .qc .opt.ist-richtig .pre { background: var(--success); color: #fff; }
+    .loesung { background: var(--success-bg); border-left: 4px solid var(--success); color: var(--success-text); padding: 0.35rem 0.7rem; border-radius: 6px; margin: 0.45rem 0 0; font-size: 0.92rem; }
+    .loesung p { margin: 0.2rem 0; }
+    .loesung pre { margin: 0.3rem 0 0; }
+    .ty { padding: 0.5rem 0.9rem; }
+    .ty.solved { border-color: var(--border); background: var(--card); }
+    .msg-row { padding: 0.35rem 0; }
+    .msg-row .why { display: block !important; color: var(--muted) !important; }
+    .verdict { font-family: system-ui, sans-serif; font-weight: 700; font-size: 0.8rem; padding: 0.05rem 0.5rem; border-radius: 4px; }
+    .verdict.gut { background: var(--success-bg); color: var(--success-text); }
+    .verdict.schwach { background: var(--error-bg); color: var(--error-text); }
+    .order-print { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem 1rem; margin: 0.6rem 0; }
+    .order-print h4 { margin: 0 0 0.3rem; color: var(--thws-navy); }
+    .order-print ol { margin: 0; padding-left: 1.3rem; }
+    .so-table { font-size: 0.88rem; }
+    .checklist li { padding: 0.4rem 0.8rem; }
+    .step { padding: 0.7rem 1rem; }
+    .stage-tag { display: table; break-after: avoid; page-break-after: avoid; }
+    .stage-tag + p { break-after: avoid; page-break-after: avoid; }
+    h2 + .lead, h3 + .lead { break-after: avoid; page-break-after: avoid; }
+  }
 </style>
 </head>
 <body class="os-win">
@@ -611,6 +714,7 @@
       <button type="button" id="os-win" class="on" title="Befehle für Windows anzeigen">Windows</button>
       <button type="button" id="os-mac" title="Befehle für macOS anzeigen">macOS</button>
       <button type="button" id="present" title="Große Schrift; Pfeiltasten springen zwischen Abschnitten">Vortrag</button>
+      <a id="pdf" class="pdf-btn" href="pdf/vl08_repository.pdf" download="M5 VL08 Vom Konzept zum Repository -01.0- 06.12.26 CH.pdf" title="Diese Seite als PDF herunterladen, mit eingetragenen Lösungen">↓ PDF</a>
     </div>
   </div>
 </header>
@@ -620,8 +724,8 @@
 <section class="hero">
   <p class="kicker">Modul M5 · Vorlesung 08 · Mo 30.11.2026</p>
   <h1>Vom Konzept zum Repository</h1>
-  <p>Ihr Konzept für das TM-Lerntool steht? Heute bekommt das Projekt einen Ort, an dem beide Teammitglieder am selben Code arbeiten und jeder Stand gespeichert bleibt: ein Git-Repository auf GitHub, mit virtueller Umgebung, <code>requirements.txt</code>, <code>.gitignore</code> und README.</p>
-  <p>Am Ende der Vorlesung hat jedes Team sein Repository angelegt. Bis Mittwoch, 02.12., ist <code>profhofmann</code> als Collaborator einzuladen.</p>
+  <p>Sie haben ein Konzept für Ihr TM-Lerntool erarbeitet. In dieser Vorlesung richten Sie für das Projekt ein Git-Repository auf GitHub ein. Darin arbeiten beide Teammitglieder am selben Code, und jeder gespeicherte Stand bleibt erhalten. Dazu legen Sie eine virtuelle Umgebung an und erstellen die Dateien <code>requirements.txt</code>, <code>.gitignore</code> und <code>README.md</code>.</p>
+  <p>Am Ende der Vorlesung hat jedes Team sein Repository angelegt. Bis Mittwoch, 02.12., laden Sie <code>profhofmann</code> als Collaborator ein.</p>
   <div class="meta">
     <div><b>Dauer</b>90 Minuten, davon etwa 60 Minuten Arbeit im Team</div>
     <div><b>Mitbringen</b>Laptop mit Python, VS Code und Git, GitHub-Account</div>
@@ -629,15 +733,20 @@
   </div>
 </section>
 
+<div class="druck-hinweis print-only">
+  <p><b>PDF-Fassung der interaktiven Seite</b> profhofmann.github.io/m5-programmieren/vl08_repository.html</p>
+  <p>Die Übungen sind auf der Webseite interaktiv nutzbar. In dieser Fassung sind die Lösungen eingetragen.</p>
+</div>
+
 <div class="note-box">
-  <p><b>Vorbereitung: Git installieren.</b> Git ist ein eigenes Programm. VS Code bringt es nicht mit, sondern nutzt ein installiertes Git. Prüfen Sie im Terminal von VS Code mit <code>git --version</code>. Erscheint eine Versionsnummer wie <code>git version 2.47.1</code>, ist alles bereit.</p>
+  <p><b>Vorbereitung: Git installieren.</b> Git ist ein eigenständiges Programm. VS Code enthält Git nicht, sondern greift auf eine vorhandene Git-Installation zu. Ob Git installiert ist, prüfen Sie im Terminal von VS Code mit <code>git --version</code>. Gibt das Terminal eine Versionsnummer aus, etwa <code>git version 2.47.1</code>, ist Git einsatzbereit.</p>
   <div data-os="win">
-    <p>Windows: Git ist nicht vorinstalliert. Installationsprogramm von <code>git-scm.com</code> laden und ausführen. Die Voreinstellungen passen bis auf eine: Bei „Choosing the default editor used by Git“ „Visual Studio Code“ wählen. Danach VS Code neu starten, sonst findet das Terminal Git nicht.</p>
+    <p>Windows: Git ist nicht vorinstalliert. Laden Sie das Installationsprogramm von <code>git-scm.com</code> herunter und führen Sie es aus. Die Voreinstellungen können Sie bis auf eine übernehmen: Wählen Sie bei „Choosing the default editor used by Git“ den Eintrag „Visual Studio Code“. Starten Sie VS Code anschließend neu, damit das Terminal Git findet.</p>
   </div>
   <div data-os="mac">
-    <p>macOS: Beim ersten <code>git --version</code> bietet das System an, die „Command Line Tools“ zu installieren. Bestätigen; der Download dauert je nach Netz einige Minuten. Danach das Terminal neu öffnen.</p>
+    <p>macOS: Beim ersten Aufruf von <code>git --version</code> bietet macOS an, die „Command Line Tools“ zu installieren. Bestätigen Sie die Installation; der Download dauert je nach Verbindung einige Minuten. Öffnen Sie danach das Terminal neu.</p>
   </div>
-  <p>Außerdem braucht jedes Teammitglied einen eigenen Account auf <code>github.com</code>. Git und GitHub sind getrennt: Git läuft auf Ihrem Rechner, GitHub ist ein Dienst im Netz.</p>
+  <p>Außerdem benötigt jedes Teammitglied einen eigenen Account auf <code>github.com</code>. Git und GitHub sind zwei getrennte Systeme: Git läuft lokal auf Ihrem Rechner, GitHub ist ein Onlinedienst.</p>
 </div>
 
 <h2><span class="num">0</span>Lernziele</h2>
@@ -689,11 +798,11 @@
   <tr><td>alle</td><td>ca. 5 min</td><td>Einstieg: Welche Datei gilt? Gemeinsam am Beamer</td></tr>
   <tr><td>Dozent</td><td>ca. 10 min</td><td>Impuls: vier Bereiche, fünf Befehle</td></tr>
   <tr><td>Team</td><td>ca. 15 min</td><td>Simulator: vier Missionen; danach erklärt ein Team den abgelehnten Push am Beamer</td></tr>
-  <tr><td>Team</td><td>ca. 45 min</td><td>Projekt-Sprint in drei Etappen: eigenes Repository einrichten, erster Push, zweite Person steigt ein, README schreiben</td></tr>
-  <tr><td>alle</td><td>ca. 10 min</td><td>Ein Team zeigt sein Repository auf GitHub; gemeinsam die Commit-Historie lesen</td></tr>
+  <tr><td>Team</td><td>ca. 45 min</td><td>Projekt-Sprint in drei Etappen: eigenes Repository einrichten, erster Push, Einstieg der zweiten Person, README schreiben</td></tr>
+  <tr><td>alle</td><td>ca. 10 min</td><td>Ein Team zeigt sein Repository auf GitHub; wir lesen gemeinsam die Commit-Historie</td></tr>
   <tr><td>alle</td><td>ca. 5 min</td><td>Mentimeter, Ausblick auf Mittwoch</td></tr>
 </table>
-<p style="font-size:0.9rem;color:var(--muted)">Die Übungen „Befehl gesucht“, „Ins Repository oder nicht?“ und der Abschnitt „Training“ sind für Wartezeiten und für zu Hause. Die Punkte unten rechts zählen nicht für die Note.</p>
+<p class="no-print" style="font-size:0.9rem;color:var(--muted)">Die Übungen „Befehl gesucht“ und „Ins Repository oder nicht?“ sowie der Abschnitt „Training“ dienen zur Überbrückung von Wartezeiten und zur Nachbereitung zu Hause. Die Punkte unten rechts fließen nicht in die Note ein.</p>
 
 <!-- ============================================== A -->
 <div class="part-head" id="einstieg">
@@ -713,47 +822,48 @@
   <button type="button" data-f="6"><span>auflager (1).py</span><span>22.11. 16:58</span><span>4 KB</span></button>
 </div>
 <div class="chaos-fb" id="chaos-fb"></div>
+<p class="print-only"><b>Eine sichere Antwort gibt es nicht.</b> Weder Dateiname noch Datum zeigen zuverlässig, welcher Stand der richtige ist.</p>
 
 <div class="chaos-git" id="chaos-git" hidden>
   <h3>Derselbe Ordner mit Git</h3>
   <div class="folder" style="display:inline-block;min-width:260px"><div class="head">themen/</div><div>auflager.py</div></div>
-  <p>Es gibt eine Datei. Die Geschichte steckt in den Commits:</p>
+  <p>Im Ordner liegt nur noch eine Datei. Ihre Entwicklung ist in den Commits gespeichert:</p>
 <pre><code><span class="k">$ git log --format="%h  %an  %ad  %s" --date=short</span>
 c41d9e7  Jonas Weber  2026-11-22  Rechenweg für Kragarm ergänzt
 a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
 5be0c19  Jonas Weber  2026-11-16  Gleichstreckenlast eingebaut
 91d4a6e  Lena Maier   2026-11-09  Eingabeprüfung für negative Längen
 2f7c3a8  Jonas Weber  2026-11-02  Einzellasten am Einfeldträger</code></pre>
-  <p>Jetzt lassen sich die Fragen beantworten: Der oberste Commit ist der aktuelle Stand. Jeder Commit nennt, wer was wann geändert hat und warum. Lenas Korrektur vom 18.11. ist enthalten, weil Jonas danach auf ihrem Stand weitergearbeitet hat. Und wenn das Programm letzte Woche noch lief, lässt sich der Stand vom 16.11. wiederherstellen.</p>
-  <p>Bei den Übungen haben Sie Dateien als <code>uebung-2.6.py</code> kopiert. Das war dieselbe Idee von Hand.</p>
+  <p>Mit dieser Liste lassen sich die offenen Fragen beantworten. Der oberste Commit ist der aktuelle Stand. Jeder Commit hält fest, wer wann was geändert hat und warum. Lenas Korrektur vom 18.11. ist enthalten, weil Jonas danach auf ihrem Stand weitergearbeitet hat. Lief das Programm in der Vorwoche noch fehlerfrei, lässt sich der Stand vom 16.11. wiederherstellen.</p>
+  <p>In den Übungen haben Sie Zwischenstände als Kopien wie <code>uebung-2.6.py</code> gespeichert. Git verfolgt dasselbe Ziel, verwaltet die Stände aber in einer geordneten Historie.</p>
 </div>
 
 <!-- ============================================== B -->
 <div class="part-head" id="git">
   <p class="kicker">Grundlagen</p>
   <h2>Git: wie Stände gespeichert werden</h2>
-  <p>Git und GitHub sind zwei verschiedene Dinge. Git ist ein Programm auf Ihrem Rechner, das jeden gespeicherten Stand Ihres Projekts aufhebt. GitHub ist eine Website, auf der Sie diese Stände ablegen, damit Ihr Team sie holen kann.</p>
+  <p>Git und GitHub sind zwei verschiedene Werkzeuge. Git ist ein Programm auf Ihrem Rechner, das jeden gespeicherten Stand Ihres Projekts aufbewahrt. GitHub ist eine Plattform im Internet, auf die Sie diese Stände hochladen, damit Ihr Team darauf zugreifen kann.</p>
 </div>
 
 <h2><span class="num">1</span>Was ist Git?</h2>
-<p>Git ist ein verteiltes Versionskontrollsystem (englisch: Distributed Version Control System), das Änderungen an Programmcode und anderen Dateien protokolliert und nachvollziehbar macht. Git ist keine Abkürzung, sondern ein eigenständiger Name. Linus Torvalds hat Git 2005 für die Entwicklung des Linux-Kernels geschrieben.</p>
-<p>Verteilt heißt: Jede Person im Team hat eine vollständige Kopie des Projekts mit allen früheren Ständen auf dem eigenen Laptop. Speichern und alte Stände ansehen geht deshalb auch ohne Internet. GitHub brauchen Sie erst, wenn Sie Ihre Stände mit dem Team austauschen.</p>
+<p>Git ist ein verteiltes Versionskontrollsystem (englisch: Distributed Version Control System), das Änderungen an Programmcode und anderen Dateien protokolliert und nachvollziehbar macht. Git ist keine Abkürzung, sondern ein eigenständiger Name. Linus Torvalds hat Git 2005 für die Entwicklung des Linux-Kernels entwickelt.</p>
+<p>„Verteilt“ bedeutet: Jede Person im Team hat auf ihrem eigenen Rechner eine vollständige Kopie des Projekts mit allen früheren Ständen. Neue Stände speichern und frühere Stände ansehen ist deshalb auch ohne Internetverbindung möglich. GitHub benötigen Sie erst, wenn Sie Ihre Stände mit dem Team austauschen.</p>
 
 <h2><span class="num">2</span>Vier Bereiche, fünf Befehle</h2>
-<p class="lead">Git speichert Ihr Projekt nicht automatisch, sondern nur, wenn Sie es sagen. Jedes Speichern heißt Commit. Ein Commit ist wie ein Foto des ganzen Projekts mit einer Bildunterschrift. Vor dem Foto legen Sie fest, welche Dateien darauf sollen. Diese Auswahl heißt Staging Area.</p>
-<p>Auf dem Weg von Ihrem Bildschirm zu GitHub kommt eine Datei durch vier Bereiche:</p>
+<p class="lead">Git speichert Ihr Projekt nicht automatisch, sondern nur auf Ihren ausdrücklichen Befehl. Einen so gespeicherten Stand nennt man Commit. Ein Commit lässt sich mit einem Foto des gesamten Projekts vergleichen, das eine Bildunterschrift trägt. Vor der Aufnahme legen Sie fest, welche Dateien das Foto enthalten soll. Diese Auswahl heißt Staging Area.</p>
+<p>Eine Änderung durchläuft auf dem Weg von Ihrem Rechner zu GitHub vier Bereiche:</p>
 
 <div class="areas">
-  <div class="area"><h4>Arbeitsverzeichnis</h4><p>Ihr Projektordner, so wie Sie ihn in VS Code sehen. Hier schreiben und ändern Sie Dateien.</p></div>
-  <div class="area"><h4>Staging Area</h4><p>die Auswahl für das nächste Foto. Mit <code>git add</code> legen Sie eine Datei hinein.</p></div>
-  <div class="area"><h4>Lokales Repository</h4><p>alle Fotos, also alle Commits. Sie liegen auf Ihrem Laptop im versteckten Ordner <code>.git</code>.</p></div>
-  <div class="area remote"><h4>Remote (GitHub)</h4><p>die Kopie auf GitHub. Git nennt sie <code>origin</code>. Dorthin schicken Sie Ihre Commits, von dort holt Ihr Team sie.</p></div>
+  <div class="area"><h4>Arbeitsverzeichnis</h4><p>Ihr Projektordner, wie ihn VS Code anzeigt. Hier legen Sie Dateien an und bearbeiten sie.</p></div>
+  <div class="area"><h4>Staging Area</h4><p>die Auswahl für den nächsten Commit. Mit <code>git add</code> nehmen Sie eine Datei in diese Auswahl auf.</p></div>
+  <div class="area"><h4>Lokales Repository</h4><p>die Sammlung aller Commits. Git speichert sie auf Ihrem Rechner im versteckten Ordner <code>.git</code>.</p></div>
+  <div class="area remote"><h4>Remote (GitHub)</h4><p>die Kopie des Repositorys auf GitHub, in Git unter dem Namen <code>origin</code> eingetragen. Dorthin übertragen Sie Ihre Commits, von dort lädt Ihr Team sie herunter.</p></div>
 </div>
 <div class="arrows">
   <span>git add →</span><span>git commit →</span><span>git push →</span><span class="back">← git pull</span>
 </div>
 <h3>Was davon ist ein Ordner auf dem Rechner?</h3>
-<p>Sichtbar ist nur der Projektordner. Darin liegt der versteckte Ordner <code>.git</code>; dort stehen das lokale Repository und die Staging Area. Die Staging Area ist also kein eigener Ordner, sondern eine Liste in <code>.git</code>. Das Remote liegt auf GitHub, nicht auf Ihrem Rechner.</p>
+<p>Sichtbar ist nur der Projektordner. Er enthält den versteckten Ordner <code>.git</code>, in dem Git das lokale Repository und die Staging Area speichert. Die Staging Area ist also kein eigener Ordner, sondern die Datei <code>index</code> in <code>.git</code>. Das Remote liegt auf einem Server von GitHub, nicht auf Ihrem Rechner.</p>
 <div class="tree">tm-lerntool-team07/        <span class="c">Arbeitsverzeichnis: alles, was Sie in VS Code sehen</span>
 ├── app.py
 ├── README.md
@@ -761,23 +871,23 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
 └── .git/                  <span class="c">versteckt; lokales Repository</span>
     ├── index              <span class="c">Staging Area</span>
     ├── objects/           <span class="c">Inhalte aller Stände, komprimiert</span>
-    ├── refs/              <span class="c">wo main und origin/main gerade stehen</span>
+    ├── refs/              <span class="c">aktuelle Position von main und origin/main</span>
     └── config             <span class="c">Einstellungen, u. a. die Adresse von origin</span></div>
-<p style="font-size:0.9rem;color:var(--muted)">VS Code blendet <code>.git</code> im Explorer aus, der Windows-Explorer ebenso. Im Finder unter macOS zeigt <code>Cmd+Umschalt+.</code> versteckte Ordner an. Im Ordner <code>.git</code> ändern Sie nichts von Hand.</p>
-<p style="font-size:0.9rem;color:var(--muted);margin-top:0.6rem">Zum ersten Mal holen Sie ein Projekt mit <code>git clone</code> von GitHub: Git kopiert den Ordner mit allen Commits auf Ihren Rechner. Danach holt <code>git pull</code> nur noch, was seitdem dazugekommen ist.</p>
+<p style="font-size:0.9rem;color:var(--muted)">VS Code und der Windows-Explorer blenden den Ordner <code>.git</code> standardmäßig aus. Im Finder unter macOS blendet <code>Cmd+Umschalt+.</code> versteckte Ordner ein. Dateien im Ordner <code>.git</code> bearbeiten Sie nie von Hand.</p>
+<p style="font-size:0.9rem;color:var(--muted);margin-top:0.6rem">Ein Projekt, das bereits auf GitHub liegt, laden Sie beim ersten Mal mit <code>git clone</code> herunter: Git kopiert das Repository mit allen Commits auf Ihren Rechner. Danach lädt <code>git pull</code> nur noch die Commits herunter, die seitdem hinzugekommen sind.</p>
 
 <h3>Jeder Commit enthält</h3>
 <table>
   <tr><th>Teil</th><th>Beispiel</th><th>Wozu</th></tr>
-  <tr><td>Hash</td><td><code>3f9a2c1</code></td><td>eine Art Seriennummer. Git berechnet sie aus dem Inhalt; angezeigt werden meist die ersten 7 Zeichen.</td></tr>
-  <tr><td>Autor und Zeitpunkt</td><td><code>Lena Maier, 30.11.2026 10:42</code></td><td>wer wann gespeichert hat</td></tr>
-  <tr><td>Nachricht</td><td><code>Eingabeprüfung für negative Längen ergänzt</code></td><td>was sich geändert hat</td></tr>
-  <tr><td>Vorgänger</td><td><code>b71e004</code></td><td>der Commit davor. So entsteht eine Kette, und jeder frühere Stand bleibt erreichbar.</td></tr>
+  <tr><td>Hash</td><td><code>3f9a2c1</code></td><td>eindeutige Kennung des Commits, vergleichbar mit einer Seriennummer. Git berechnet sie aus dem Inhalt; meist werden nur die ersten sieben Zeichen angezeigt.</td></tr>
+  <tr><td>Autor und Zeitpunkt</td><td><code>Lena Maier, 30.11.2026 10:42</code></td><td>wer den Stand wann gespeichert hat</td></tr>
+  <tr><td>Nachricht</td><td><code>Eingabeprüfung für negative Längen ergänzt</code></td><td>beschreibt die Änderung</td></tr>
+  <tr><td>Vorgänger</td><td><code>b71e004</code></td><td>Verweis auf den vorherigen Commit. So entsteht eine Kette, über die jeder frühere Stand erreichbar bleibt.</td></tr>
 </table>
 
 <h2><span class="num">3</span>Simulator</h2>
-<p class="lead">Hier probieren Sie Git aus, ohne etwas kaputt zu machen. Arbeiten Sie im Team, etwa 15 Minuten.</p>
-<p>Die Ausgangslage: Ihr Team hat das Repository auf GitHub angelegt und auf den Laptop geholt. Links sehen Sie Ihre Dateien; mit „ändern“ bearbeiten Sie eine Datei. Mit den Knöpfen unter den Spalten führen Sie Git-Befehle aus und sehen, wohin die Dateien wandern. „Partnerin pusht einen Commit“ spielt Ihre Teampartnerin, die gleichzeitig arbeitet. Im schwarzen Feld steht, was Git antworten würde. Was Sie ausprobieren sollen, steht in den vier Missionen unter dem Simulator.</p>
+<p class="lead">Im Simulator probieren Sie die Git-Befehle aus, ohne ein echtes Repository zu verändern. Bearbeitungszeit im Team: etwa 15 Minuten.</p>
+<p>Ausgangslage: Ihr Team hat das Repository auf GitHub angelegt und auf Ihren Rechner geklont. Die linke Spalte zeigt Ihre Dateien; die Schaltfläche „ändern“ simuliert das Bearbeiten einer Datei. Mit den Schaltflächen unter den Spalten führen Sie Git-Befehle aus und verfolgen, zwischen welchen Bereichen die Dateien dabei wechseln. „Partnerin pusht einen Commit“ simuliert Ihre Teampartnerin, die zur gleichen Zeit arbeitet. Das schwarze Feld zeigt die Ausgabe, die Git im Terminal erzeugen würde. Die Aufgaben stehen in den vier Missionen unter dem Simulator.</p>
 
 <div class="sim" id="sim">
   <div class="sim-cols">
@@ -802,72 +912,73 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
   </div>
   <div class="term" id="sim-term" aria-live="polite"></div>
 </div>
+<p class="print-only note-box">Der Simulator ist nur auf der Webseite nutzbar: profhofmann.github.io/m5-programmieren/vl08_repository.html#git</p>
 
 <h3>Missionen, je 2 Punkte</h3>
 <ul class="missions" id="missions">
-  <li data-m="m1">Bringen Sie <code>app.py</code> und <code>themen/beispiel.py</code> in einen Commit und pushen Sie ihn.</li>
+  <li data-m="m1">Nehmen Sie <code>app.py</code> und <code>themen/beispiel.py</code> in einen gemeinsamen Commit auf und pushen Sie ihn.</li>
   <li data-m="m2">Ändern Sie <code>README.md</code> und committen Sie ohne <code>git add</code>. Was meldet Git?</li>
-  <li data-m="m3">Lassen Sie die Partnerin pushen, committen Sie selbst und bringen Sie Ihren Commit trotzdem auf GitHub.</li>
-  <li data-m="m4">Nehmen Sie den Haken bei <code>.gitignore</code> heraus und führen Sie <code>git add .</code> aus.</li>
+  <li data-m="m3">Lassen Sie die Partnerin pushen, erstellen Sie danach selbst einen Commit und übertragen Sie ihn zu GitHub.</li>
+  <li data-m="m4">Entfernen Sie den Haken bei <code>.gitignore</code> und führen Sie <code>git add .</code> aus. Was ändert sich?</li>
 </ul>
 
 <h2><span class="num">4</span>Spickzettel</h2>
 <table>
   <tr><th>Befehl</th><th>Was er tut</th><th>Wann</th></tr>
   <tr><td><code>git clone &lt;url&gt;</code></td><td>kopiert ein Repository von GitHub mit allen Commits in einen neuen Ordner</td><td>einmal je Rechner</td></tr>
-  <tr><td><code>git status</code></td><td>zeigt, welche Dateien neu, geändert oder bereitgestellt sind</td><td>immer, wenn Sie unsicher sind</td></tr>
-  <tr><td><code>git add app.py</code></td><td>nimmt nur die Datei <code>app.py</code> in die Staging Area auf, also in den nächsten Commit</td><td>wenn nur bestimmte Dateien in den Commit sollen</td></tr>
-  <tr><td><code>git add .</code></td><td>Der Punkt steht für „dieser Ordner“. Git nimmt alle neuen, geänderten und gelöschten Dateien im Ordner, in dem das Terminal gerade steht, und in allen Unterordnern auf. Was in der <code>.gitignore</code> steht, bleibt draußen.</td><td>vor jedem Commit; das Terminal muss im Projektordner stehen; vorher mit <code>git status</code> prüfen, was alles dazukommt</td></tr>
-  <tr><td><code>git commit -m "Nachricht"</code></td><td>speichert den bereitgestellten Stand im lokalen Repository</td><td>nach jedem fertigen Arbeitsschritt</td></tr>
-  <tr><td><code>git push</code></td><td>überträgt neue lokale Commits zu GitHub</td><td>am Ende einer Arbeitssitzung, mindestens</td></tr>
-  <tr><td><code>git pull</code></td><td>holt neue Commits von GitHub und führt sie mit Ihrem Stand zusammen</td><td>zu Beginn jeder Arbeitssitzung</td></tr>
-  <tr><td><code>git log --oneline</code></td><td>listet die Commits, neueste zuerst</td><td>um einen Stand zu finden</td></tr>
-  <tr><td><code>git diff</code></td><td>zeigt Zeile für Zeile, was sich seit dem letzten Commit geändert hat</td><td>vor dem <code>git add</code></td></tr>
+  <tr><td><code>git status</code></td><td>zeigt, welche Dateien neu, geändert oder bereitgestellt sind</td><td>bei jeder Unklarheit über den aktuellen Zustand</td></tr>
+  <tr><td><code>git add app.py</code></td><td>nimmt nur die Datei <code>app.py</code> in die Staging Area auf, also in den nächsten Commit</td><td>wenn der Commit nur bestimmte Dateien enthalten soll</td></tr>
+  <tr><td><code>git add .</code></td><td>Der Punkt steht für „aktueller Ordner“. Git nimmt alle neuen, geänderten und gelöschten Dateien im aktuellen Ordner des Terminals und in allen Unterordnern in die Staging Area auf. Dateien, die in der <code>.gitignore</code> eingetragen sind, bleiben ausgenommen.</td><td>vor jedem Commit; das Terminal muss im Projektordner geöffnet sein; vorher mit <code>git status</code> prüfen, welche Dateien aufgenommen werden</td></tr>
+  <tr><td><code>git commit -m "Nachricht"</code></td><td>speichert den bereitgestellten Stand im lokalen Repository</td><td>nach jedem abgeschlossenen Arbeitsschritt</td></tr>
+  <tr><td><code>git push</code></td><td>überträgt neue lokale Commits zu GitHub</td><td>spätestens am Ende jeder Arbeitssitzung</td></tr>
+  <tr><td><code>git pull</code></td><td>lädt neue Commits von GitHub herunter und führt sie mit Ihrem lokalen Stand zusammen</td><td>zu Beginn jeder Arbeitssitzung</td></tr>
+  <tr><td><code>git log --oneline</code></td><td>listet die Commits auf, den neuesten zuerst</td><td>zur Suche nach einem früheren Stand</td></tr>
+  <tr><td><code>git diff</code></td><td>zeigt Zeile für Zeile, was sich seit dem letzten Commit geändert hat</td><td>vor <code>git add</code></td></tr>
 </table>
 <p class="lead" style="margin-top:0.8rem">Arbeitsregel für Teams: <b>Pull</b> zu Beginn, <b>Commit</b> nach jedem Arbeitsschritt, <b>Push</b> am Ende.</p>
 
 <h2><span class="num">5</span>Befehl gesucht</h2>
-<p class="lead">Tippen Sie den Befehl ein, wie Sie ihn im Terminal schreiben würden, und bestätigen Sie mit Enter. Richtig beim ersten Versuch: 3 Punkte, beim zweiten: 2, danach: 1. Nach einem Fehlversuch gibt es einen Tipp.</p>
+<p class="lead">Geben Sie den Befehl so ein, wie Sie ihn im Terminal schreiben würden, und bestätigen Sie mit Enter. Eine richtige Antwort im ersten Versuch bringt 3 Punkte, im zweiten 2, danach 1. Nach einem Fehlversuch erscheint ein Hinweis.</p>
 <div class="typer" id="typer">
   <div class="ty" data-a="git status" data-tip="Zwei Wörter. Das zweite heißt auf Deutsch „Zustand“."><p>Sie kommen aus der Pause und wissen nicht mehr, welche Dateien Sie geändert haben.</p></div>
-  <div class="ty" data-a="git add .|git add -A|git add --all" data-tip="git add, gefolgt von einem Zeichen für „dieser Ordner“."><p>Alle Änderungen im Projektordner sollen in den nächsten Commit.</p></div>
+  <div class="ty" data-a="git add .|git add -A|git add --all" data-tip="git add, gefolgt von einem Zeichen für „aktueller Ordner“."><p>Alle Änderungen im Projektordner sollen in den nächsten Commit aufgenommen werden.</p></div>
   <div class="ty" data-rx="^git commit -m [&quot;'](auflager-modul angelegt)[&quot;']$" data-tip="git commit -m und dann die Nachricht in Anführungszeichen."><p>Speichern Sie den bereitgestellten Stand mit der Nachricht <code>Auflager-Modul angelegt</code>.</p></div>
-  <div class="ty" data-a="git push|git push origin main" data-tip="Das Gegenteil von pull."><p>Ihre drei neuen Commits sollen auf GitHub erscheinen.</p></div>
-  <div class="ty" data-a="git pull|git pull origin main" data-tip="Holen heißt auf Englisch auch „ziehen“."><p>Ihre Teampartnerin schreibt: „Hab gepusht.“ Holen Sie ihren Stand.</p></div>
-  <div class="ty" data-a="git clone https://github.com/konto/tm-lerntool-team07.git|git clone https://github.com/konto/tm-lerntool-team07" data-tip="git clone und dann die Adresse."><p>Sie haben einen neuen Laptop. Holen Sie das Repository <code>https://github.com/konto/tm-lerntool-team07.git</code> auf den Rechner.</p></div>
-  <div class="ty" data-a="git log --oneline" data-tip="git log mit einer Option, die jeden Commit in eine Zeile packt."><p>Zeigen Sie alle Commits, jeden in einer Zeile.</p></div>
+  <div class="ty" data-a="git push|git push origin main" data-tip="Das Gegenstück zu pull."><p>Ihre drei neuen Commits sollen zu GitHub übertragen werden.</p></div>
+  <div class="ty" data-a="git pull|git pull origin main" data-tip="Der Befehl ist das englische Wort für „ziehen“."><p>Ihre Teampartnerin schreibt: „Hab gepusht.“ Laden Sie ihren Stand herunter.</p></div>
+  <div class="ty" data-a="git clone https://github.com/konto/tm-lerntool-team07.git|git clone https://github.com/konto/tm-lerntool-team07" data-tip="git clone und dann die Adresse."><p>Sie arbeiten an einem neuen Laptop. Kopieren Sie das Repository <code>https://github.com/konto/tm-lerntool-team07.git</code> auf diesen Rechner.</p></div>
+  <div class="ty" data-a="git log --oneline" data-tip="git log mit einer Option, die jeden Commit in einer Zeile ausgibt."><p>Lassen Sie alle Commits anzeigen, jeden in einer Zeile.</p></div>
   <div class="ty" data-a="git diff" data-tip="Vier Buchstaben nach git, Kurzform von „difference“."><p>Sie möchten Zeile für Zeile sehen, was Sie seit dem letzten Commit geändert haben.</p></div>
   <div class="ty" data-a="python -m venv .venv|python3 -m venv .venv|py -m venv .venv" data-tip="python -m venv und dann der Name des Ordners."><p>Legen Sie im Projektordner eine virtuelle Umgebung mit dem Ordnernamen <code>.venv</code> an.</p></div>
-  <div class="ty" data-a="pip install -r requirements.txt|pip3 install -r requirements.txt|python -m pip install -r requirements.txt|python3 -m pip install -r requirements.txt" data-tip="pip install mit der Option -r und dem Namen der Stückliste."><p>Sie haben das Repository geklont und die venv aktiviert. Installieren Sie alle Bibliotheken des Projekts.</p></div>
+  <div class="ty" data-a="pip install -r requirements.txt|pip3 install -r requirements.txt|python -m pip install -r requirements.txt|python3 -m pip install -r requirements.txt" data-tip="pip install mit der Option -r und dem Dateinamen der Bibliotheksliste."><p>Sie haben das Repository geklont und die venv aktiviert. Installieren Sie alle Bibliotheken, die das Projekt benötigt.</p></div>
 </div>
 
 
 <h2><span class="num">6</span>Commit-Nachrichten</h2>
 <p>Bei jedem Commit schreiben Sie hinter <code>-m</code> eine kurze Nachricht in Anführungszeichen:</p>
 <pre><code>git commit -m "Eingabeprüfung für negative Längen ergänzt"</code></pre>
-<p>Diese Nachricht steht später in der Liste aller Commits auf GitHub. Ihre Teampartnerin sieht dort, was Sie gemacht haben. Sie selbst finden darüber einen alten Stand wieder. Auch ich lese die Liste bei der Bewertung.</p>
-<p>Eine gute Nachricht sagt in wenigen Wörtern, was Sie geändert haben. Wörter wie „update“ oder „final“ sagen das nicht.</p>
-<p class="lead"><b>Gut oder schwach?</b> Klicken Sie bei jeder Nachricht.</p>
+<p>GitHub zeigt diese Nachricht in der Liste aller Commits an. Ihre Teampartnerin erkennt dort, was Sie geändert haben, und Sie selbst finden darüber einen früheren Stand wieder. Bei der Bewertung lese ich diese Liste ebenfalls.</p>
+<p>Eine gute Nachricht beschreibt die Änderung in wenigen Wörtern. Wörter wie „update“ oder „final“ enthalten diese Information nicht.</p>
+<p class="lead"><b>Gut oder schwach?</b> Bewerten Sie jede Nachricht per Klick.</p>
 <div id="msgs">
-  <div class="msg-row" data-ok="0"><code>update</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Sagt nicht, was sich geändert hat. Jeder Commit ist ein Update.</span></div>
-  <div class="msg-row" data-ok="1"><code>Eingabeprüfung für negative Längen ergänzt</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Nennt die Änderung so konkret, dass man den Commit später in der Liste findet.</span></div>
-  <div class="msg-row" data-ok="0"><code>asdf</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Keine Information. In der Bewertung fällt so eine Historie auf.</span></div>
-  <div class="msg-row" data-ok="1"><code>Auflager: Momentensumme um A korrigiert</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Thema vorne, dann die Änderung. Bei einem falschen Ergebnis sieht man sofort, wo nachzusehen ist.</span></div>
-  <div class="msg-row" data-ok="0"><code>final</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Dasselbe Problem wie <code>auflager_final.py</code>: Nach „final“ kommt immer noch ein Commit.</span></div>
-  <div class="msg-row" data-ok="1"><code>README: Startbefehl für macOS ergänzt</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Kurz, konkret, Datei genannt.</span></div>
-  <div class="msg-row" data-ok="0"><code>Änderungen von heute</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Das Datum speichert Git ohnehin. Lieber mehrere kleine Commits mit je einer Aussage.</span></div>
+  <div class="msg-row" data-ok="0"><code>update</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Die Nachricht nennt keine Änderung. Jeder Commit ist ein Update.</span></div>
+  <div class="msg-row" data-ok="1"><code>Eingabeprüfung für negative Längen ergänzt</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Die Nachricht nennt die Änderung so konkret, dass sich der Commit später in der Liste wiederfinden lässt.</span></div>
+  <div class="msg-row" data-ok="0"><code>asdf</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Die Nachricht enthält keine Information. Eine solche Historie fällt bei der Bewertung negativ auf.</span></div>
+  <div class="msg-row" data-ok="1"><code>Auflager: Momentensumme um A korrigiert</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Zuerst das Thema, dann die Änderung. Liefert das Tool ein falsches Ergebnis, ist sofort erkennbar, wo die Ursache zu suchen ist.</span></div>
+  <div class="msg-row" data-ok="0"><code>final</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Dasselbe Problem wie bei <code>auflager_final.py</code>: Auf „final“ folgt fast immer noch ein weiterer Commit.</span></div>
+  <div class="msg-row" data-ok="1"><code>README: Startbefehl für macOS ergänzt</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Kurz und konkret, die betroffene Datei ist genannt.</span></div>
+  <div class="msg-row" data-ok="0"><code>Änderungen von heute</code><button type="button" data-v="1">gut</button><button type="button" data-v="0">schwach</button><span class="why">Das Datum speichert Git ohnehin. Besser sind mehrere kleine Commits mit je einer klar beschriebenen Änderung.</span></div>
 </div>
 
 <h2><span class="num">7</span>Begriffe</h2>
-<p class="lead">Erst die Frage beantworten, dann die Karte wenden.</p>
+<p class="lead">Überlegen Sie zuerst, was der Begriff bedeutet, und wenden Sie dann die Karte.</p>
 <div class="grid">
   <div class="flip"><div class="flip-inner">
     <div class="flip-front"><h4>Repository</h4><span class="hint">↻ KLICKEN</span></div>
-    <div class="flip-back"><p>Ihr Projektordner mit allen gespeicherten Ständen. Die Stände liegen im versteckten Unterordner <code>.git</code>. Löscht man <code>.git</code>, ist es wieder ein normaler Ordner ohne Geschichte.</p></div>
+    <div class="flip-back"><p>Projektordner, dessen gespeicherte Stände Git verwaltet. Die Stände liegen im versteckten Unterordner <code>.git</code>. Wird <code>.git</code> gelöscht, bleibt ein gewöhnlicher Ordner ohne Versionsgeschichte zurück.</p></div>
   </div></div>
   <div class="flip"><div class="flip-inner">
     <div class="flip-front"><h4>Git oder GitHub?</h4><span class="hint">↻ KLICKEN</span></div>
-    <div class="flip-back"><p>Git ist das Programm auf Ihrem Laptop, das die Stände speichert. GitHub ist die Website, auf der das Team die Stände austauscht und sich die Commits ansehen kann. Ähnliche Websites sind GitLab und Codeberg.</p></div>
+    <div class="flip-back"><p>Git ist das Programm auf Ihrem Rechner, das die Stände speichert. GitHub ist eine Plattform im Internet, über die das Team die Stände austauscht und die Commits einsehen kann. Vergleichbare Plattformen sind GitLab und Codeberg.</p></div>
   </div></div>
   <div class="flip"><div class="flip-inner">
     <div class="flip-front"><h4>Commit</h4><span class="hint">↻ KLICKEN</span></div>
@@ -875,64 +986,64 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
   </div></div>
   <div class="flip"><div class="flip-inner">
     <div class="flip-front"><h4>Staging Area</h4><span class="hint">↻ KLICKEN</span></div>
-    <div class="flip-back"><p>Die Auswahl für den nächsten Commit. Sie haben drei Dateien geändert, aber nur zwei gehören zusammen? Dann legen Sie mit <code>git add</code> nur diese zwei hinein und committen sie. Die dritte kommt in einen eigenen Commit.</p></div>
+    <div class="flip-back"><p>Auswahl der Änderungen für den nächsten Commit. Beispiel: Sie haben drei Dateien geändert, inhaltlich gehören aber nur zwei zusammen. Dann nehmen Sie mit <code>git add</code> nur diese beiden auf und committen sie. Die dritte Datei folgt in einem eigenen Commit.</p></div>
   </div></div>
   <div class="flip"><div class="flip-inner">
     <div class="flip-front"><h4>Remote und origin</h4><span class="hint">↻ KLICKEN</span></div>
-    <div class="flip-back"><p>Remote heißt „entfernt“: die Kopie Ihres Repositorys auf GitHub. Git gibt ihr beim Klonen den Kurznamen <code>origin</code>. Steht im Terminal <code>origin/main</code>, ist der Stand auf GitHub gemeint.</p></div>
+    <div class="flip-back"><p>„Remote“ bedeutet „entfernt“ und bezeichnet die Kopie Ihres Repositorys auf GitHub. Beim Klonen trägt Git sie unter dem Kurznamen <code>origin</code> ein. <code>origin/main</code> im Terminal bezeichnet den Stand auf GitHub, den Ihr Rechner zuletzt abgerufen hat.</p></div>
   </div></div>
   <div class="flip"><div class="flip-inner">
     <div class="flip-front"><h4>Branch main</h4><span class="hint">↻ KLICKEN</span></div>
-    <div class="flip-back"><p>Ein Branch ist eine Entwicklungslinie. <code>main</code> ist die Hauptlinie. Für das Projekt reicht es, wenn beide auf <code>main</code> arbeiten. Branches für parallele Versuche kommen im zweiten Semester.</p></div>
+    <div class="flip-back"><p>Ein Branch ist eine Entwicklungslinie, <code>main</code> ist die Hauptlinie. Für das Projekt genügt es, wenn beide Teammitglieder auf <code>main</code> arbeiten. Branches für parallele Entwicklungen behandeln wir im zweiten Semester.</p></div>
   </div></div>
   <div class="flip"><div class="flip-inner">
     <div class="flip-front"><h4>Collaborator</h4><span class="hint">↻ KLICKEN</span></div>
-    <div class="flip-back"><p>Person mit Schreibrecht in einem fremden Repository. Die Einladung muss angenommen werden, bevor sie gilt. Für das Projekt laden Sie Ihre Teampartnerin oder Ihren Teampartner und <code>profhofmann</code> ein.</p></div>
+    <div class="flip-back"><p>Person mit Schreibrecht in einem Repository, das einem anderen Account gehört. Die Einladung wird erst wirksam, wenn die eingeladene Person sie annimmt. Für das Projekt laden Sie Ihre Teampartnerin oder Ihren Teampartner sowie <code>profhofmann</code> ein.</p></div>
   </div></div>
   <div class="flip"><div class="flip-inner">
     <div class="flip-front"><h4>Merge-Konflikt</h4><span class="hint">↻ KLICKEN</span></div>
-    <div class="flip-back"><p>Beide haben dieselbe Zeile derselben Datei unterschiedlich geändert. Git entscheidet das nicht selbst, sondern markiert die Stelle. Sie wählen die richtige Fassung, speichern und committen. Kleine, häufige Commits machen Konflikte selten.</p></div>
+    <div class="flip-back"><p>Zwei Personen haben dieselbe Zeile derselben Datei unterschiedlich geändert. Git trifft keine Entscheidung, sondern markiert die Stelle in der Datei. Sie wählen die richtige Fassung, speichern die Datei und committen. Kleine, häufige Commits verringern die Zahl der Konflikte.</p></div>
   </div></div>
 </div>
 
 <h2><span class="num">8</span>Entwicklungsstufen</h2>
-<p class="lead">Software geht nicht direkt vom Laptop zu allen Nutzern. Dazwischen liegen Stufen, auf denen sie geprüft wird. Von Apps kennen Sie das als Beta-Version, die einige Nutzer vor dem Update im App Store erhalten.</p>
+<p class="lead">Software wird nicht gleich vom Entwicklungssystem (z. B. Ihrem Rechner) zu allen Nutzern übertragen. Dazwischen liegen Stufen, auf denen sie getestet wird. Bei Apps kennen Sie das von Beta-Versionen, die ein Teil der Nutzer vor dem allgemeinen Update im App Store erhält.</p>
 <table>
   <tr><th>Stufe</th><th>Wo läuft die Software?</th><th>Wer nutzt sie?</th><th>Im TM-Lerntool</th></tr>
   <tr><td><b>Development</b><br>kurz dev, Entwicklung</td><td>auf dem eigenen Rechner, Adresse <code>localhost</code> bzw. <code>127.0.0.1</code></td><td>die Entwickler</td><td><code>python app.py</code>, dann <code>http://127.0.0.1:5000</code></td></tr>
-  <tr><td><b>Staging</b><br>auch Test</td><td>auf einem Server, möglichst genauso eingerichtet wie die öffentliche Fassung</td><td>Team und ausgewählte Tester</td><td>Usability-Test mit drei Personen; bei Vercel eine Vorschau-Adresse, die nur das Team kennt</td></tr>
-  <tr><td><b>Demo</b></td><td>ein stabiler Stand mit vorbereiteten Beispieldaten</td><td>Kunden, Auftraggeber, Prüfer</td><td>der Stand für die Präsentation am 18./20.01.</td></tr>
-  <tr><td><b>Production</b><br>kurz prod, auch live oder public</td><td>auf dem öffentlichen Server</td><td>alle Nutzer</td><td>Erweiterung A: Tool über die Adresse in der README für alle erreichbar</td></tr>
+  <tr><td><b>Staging</b><br>auch Test</td><td>auf einem Server, der möglichst genauso eingerichtet ist wie der öffentliche</td><td>Team und ausgewählte Tester</td><td>Usability-Test mit drei Personen; bei Vercel eine Vorschau-Adresse, die nur das Team kennt</td></tr>
+  <tr><td><b>Demo</b></td><td>auf einem Rechner oder Server, mit einem stabilen Stand und vorbereiteten Beispieldaten</td><td>Kunden, Auftraggeber, Prüfer</td><td>der Stand für die Präsentation am 18./20.01.</td></tr>
+  <tr><td><b>Production</b><br>kurz prod, auch live oder public</td><td>auf dem öffentlichen Server</td><td>alle Nutzer</td><td>Erweiterung A: Das Tool ist über die Adresse in der README öffentlich erreichbar.</td></tr>
 </table>
 <div class="note-box">
-  <p><b>Gleiches Wort, andere Bedeutung:</b> Die Stufe „Staging“ hat nichts mit der Staging Area von Git zu tun. Die Staging Area ist die Auswahl für den nächsten Commit auf Ihrem Rechner. Die Staging-Stufe ist ein Server zum Testen vor der Veröffentlichung.</p>
+  <p><b>Gleiches Wort, andere Bedeutung:</b> Die Stufe „Staging“ hat nichts mit der Staging Area von Git zu tun. Die Staging Area ist die Auswahl für den nächsten Commit auf Ihrem Rechner. Die Staging-Stufe bezeichnet einen Server, auf dem die Software vor der Veröffentlichung getestet wird.</p>
 </div>
-<p>Für Ihr Projekt reicht eine einzige Entwicklungslinie, der Branch <code>main</code>. In größeren Firmen gibt es oft eine eigene Linie je Stufe, etwa <code>develop</code> für den Entwicklungsstand. Wenn Sie Ihr Tool über Vercel veröffentlichen, aktualisiert jeder Push auf <code>main</code> dort die öffentliche Fassung.</p>
+<p>Für Ihr Projekt genügt eine einzige Entwicklungslinie, der Branch <code>main</code>. In größeren Unternehmen gibt es häufig für jede Stufe eine eigene Linie, etwa <code>develop</code> für den Entwicklungsstand. Veröffentlichen Sie Ihr Tool über Vercel, aktualisiert jeder Push auf <code>main</code> die öffentliche Fassung.</p>
 
 <h3>Welche Stufe ist das?</h3>
 <div id="stages">
-  <div class="stage-row" data-ok="0"><p>Sie probieren eine neue Formel für das Einspannmoment auf Ihrem Laptop aus.</p></div>
+  <div class="stage-row" data-ok="0"><p>Sie testen auf Ihrem Rechner eine neue Formel für das Einspannmoment.</p></div>
   <div class="stage-row" data-ok="1"><p>Drei Kommilitonen testen das Tool vor der Veröffentlichung über einen Link, den nur sie kennen.</p></div>
-  <div class="stage-row" data-ok="2"><p>Sie zeigen das Tool in der Präsentation mit vorbereiteten Beispielaufgaben, die sicher funktionieren.</p></div>
+  <div class="stage-row" data-ok="2"><p>Sie führen das Tool in der Präsentation mit vorbereiteten Beispielaufgaben vor, die zuverlässig funktionieren.</p></div>
   <div class="stage-row" data-ok="3"><p>Ihr Tool ist über die Adresse in der README für alle Studierenden erreichbar.</p></div>
   <div class="stage-row" data-ok="3"><p>Ein Rechenfehler fällt erst auf, nachdem 200 Studierende mit dem Tool geübt haben.</p></div>
-  <div class="stage-row" data-ok="0"><p>Das Programm stürzt ab, aber nur Sie haben es bemerkt, weil es bisher nur bei Ihnen läuft.</p></div>
+  <div class="stage-row" data-ok="0"><p>Das Programm stürzt ab. Bemerkt haben das nur Sie, weil es bisher ausschließlich auf Ihrem Rechner läuft.</p></div>
 </div>
 
 <!-- ============================================== C -->
 <div class="part-head" id="projekt">
   <p class="kicker">Projekt einrichten</p>
   <h2>Projektordner, venv, requirements.txt, .gitignore</h2>
-  <p>Laut Aufgabenblatt muss Ihr Programm auf einem fremden Rechner starten, nur mit der Anleitung aus Ihrer README. Ich probiere das bei der Bewertung aus. Dafür braucht es eine klare Ordnerstruktur, eine Liste der Bibliotheken und eine Regel, was nicht ins Repository gehört.</p>
+  <p>Laut Aufgabenblatt muss sich Ihr Programm auf einem fremden Rechner allein mit der Anleitung aus Ihrer README starten lassen. Bei der Bewertung prüfe ich das. Voraussetzung sind eine klare Ordnerstruktur, eine Liste der benötigten Bibliotheken und eine Regel, welche Dateien nicht ins Repository gehören.</p>
 </div>
 
 <h2><span class="num">9</span>Projektstruktur</h2>
 <div class="two">
 <div class="tree">tm-lerntool-team07/
-├── .gitignore          <span class="c">was Git nicht speichert</span>
-├── README.md           <span class="c">Anleitung, Markdown</span>
+├── .gitignore          <span class="c">Dateien, die Git nicht erfassen soll</span>
+├── README.md           <span class="c">Anleitung in Markdown</span>
 ├── requirements.txt    <span class="c">Liste der Bibliotheken</span>
-├── app.py              <span class="c">Start der Anwendung</span>
+├── app.py              <span class="c">Startdatei der Anwendung</span>
 ├── test_themen.py      <span class="c">Testfälle ohne Oberfläche</span>
 ├── themen/             <span class="c">ein Modul je Thema</span>
 │   └── beispiel.py
@@ -940,17 +1051,17 @@ a83f2b0  Lena Maier   2026-11-18  Vorzeichen bei Auflager B korrigiert
 │   └── README.md
 <span class="x">└── .venv/              nur lokal, nicht im Repository</span></div>
 <div>
-  <p>So sieht der Projektordner mindestens aus (Abschnitt 4 des Aufgabenblatts). Wie die Dateien im Ordner <code>themen</code> heißen, gibt das Aufgabenblatt vor; <code>beispiel.py</code> ist hier nur ein Platzhalter.</p>
-  <p>Git speichert Dateien, keine leeren Ordner. Ein leerer Ordner <code>docs/</code> erscheint deshalb nicht auf GitHub. Legen Sie eine kurze Datei hinein, etwa <code>docs/README.md</code> mit einem Satz zum Inhalt.</p>
+  <p>Diese Struktur ist laut Abschnitt 4 des Aufgabenblatts das Minimum. Die Dateinamen im Ordner <code>themen</code> legt das Aufgabenblatt fest; <code>beispiel.py</code> dient hier nur als Platzhalter.</p>
+  <p>Git erfasst nur Dateien, keine leeren Ordner. Ein leerer Ordner <code>docs/</code> erscheint deshalb nicht auf GitHub. Legen Sie darin eine kurze Datei an, etwa <code>docs/README.md</code> mit einem Satz zum vorgesehenen Inhalt.</p>
 </div>
 </div>
 
 <h2><span class="num">10</span>Virtuelle Umgebung und requirements.txt</h2>
-<p>Ihr Projekt braucht Zusatzprogramme, zum Beispiel Flask für die Webseite. Solche Zusatzprogramme heißen Bibliotheken. Sie installieren sie mit <code>pip install</code>.</p>
-<p>Installieren Sie Flask für den ganzen Rechner, teilen sich alle Projekte dieselbe Fassung. Braucht ein altes Projekt Flask 2 und das neue Flask 3, läuft eines von beiden nicht mehr.</p>
-<p>Deshalb bekommt jedes Projekt einen eigenen Ordner <code>.venv</code>, die virtuelle Umgebung. Darin liegen Python und die Bibliotheken nur für dieses eine Projekt.</p>
-<p>Die Datei <code>requirements.txt</code> ist die Einkaufsliste: Sie zählt auf, welche Bibliotheken das Projekt braucht. Ihre Teampartnerin klont das Repository, legt ihre eigene <code>.venv</code> an und installiert mit einem Befehl alles, was auf der Liste steht.</p>
-<p>So legen Sie die Umgebung an, aktivieren sie, installieren Flask und schreiben die Liste:</p>
+<p>Ihr Projekt benötigt Zusatzpakete, zum Beispiel Flask für die Weboberfläche. Solche Pakete heißen Bibliotheken; installiert werden sie mit <code>pip install</code>.</p>
+<p>Wird Flask für den gesamten Rechner installiert, nutzen alle Projekte dieselbe Version. Benötigt ein älteres Projekt Flask 2 und das neue Projekt Flask 3, funktioniert eines der beiden nicht mehr.</p>
+<p>Deshalb erhält jedes Projekt einen eigenen Ordner <code>.venv</code>, die virtuelle Umgebung. Sie enthält einen Python-Interpreter und die Bibliotheken ausschließlich für dieses Projekt.</p>
+<p>Die Datei <code>requirements.txt</code> führt alle Bibliotheken auf, die das Projekt benötigt, jeweils mit Versionsnummer. Ihre Teampartnerin klont das Repository, legt eine eigene <code>.venv</code> an und installiert mit einem einzigen Befehl alle Bibliotheken aus dieser Liste.</p>
+<p>Mit diesen Befehlen legen Sie die Umgebung an, aktivieren sie, installieren Flask und erzeugen die Liste:</p>
 
 <p class="os-label" data-os="win">Windows (Terminal in VS Code, PowerShell)</p>
 <pre class="cp" data-os="win"><code>python -m venv .venv
@@ -962,20 +1073,20 @@ pip freeze | Out-File -Encoding utf8 requirements.txt</code></pre>
 source .venv/bin/activate
 pip install flask
 pip freeze > requirements.txt</code></pre>
-<p>Ob die Umgebung aktiv ist, sehen Sie an <code>(.venv)</code> vor der Eingabezeile im Terminal. Fehlt es, landet <code>pip install</code> nicht im Projekt, sondern im allgemeinen Python Ihres Laptops. Damit auch VS Code die Umgebung benutzt: <code>Strg+Umschalt+P</code> bzw. <code>Cmd+Umschalt+P</code> drücken, „Python: Select Interpreter“ eingeben und <code>.venv</code> auswählen.</p>
-<p>Wer das Repository klont, legt eine eigene <code>.venv</code> an, aktiviert sie und installiert alles von der Liste:</p>
+<p>Eine aktive Umgebung erkennen Sie an <code>(.venv)</code> vor der Eingabezeile im Terminal. Fehlt dieser Hinweis, installiert <code>pip install</code> die Bibliothek nicht in die Projektumgebung, sondern in die allgemeine Python-Installation Ihres Rechners. Damit auch VS Code die Umgebung verwendet, drücken Sie <code>Strg+Umschalt+P</code> bzw. <code>Cmd+Umschalt+P</code>, geben „Python: Select Interpreter“ ein und wählen <code>.venv</code> aus.</p>
+<p>Wer das Repository klont, legt eine eigene <code>.venv</code> an, aktiviert sie und installiert alle Bibliotheken aus der Liste:</p>
 <pre class="cp"><code>pip install -r requirements.txt</code></pre>
 
 <details>
-  <summary>Warum unter Windows nicht einfach <code>pip freeze &gt; requirements.txt</code>?</summary>
+  <summary>Warum wird unter Windows nicht <code>pip freeze &gt; requirements.txt</code> verwendet?</summary>
   <div class="details-body">
-    <p>Windows PowerShell 5.1, die Standard-Shell in VS Code unter Windows, schreibt mit <code>&gt;</code> eine Datei in UTF-16. <code>pip</code> liest das zwar, GitHub zeigt die Datei aber als Binärdatei an. Mit <code>Out-File -Encoding utf8</code> entsteht eine normale Textdatei. Alternativ schreiben Sie die <code>requirements.txt</code> von Hand, eine Bibliothek je Zeile.</p>
-    <p>Meldet PowerShell beim Aktivieren, dass das Ausführen von Skripts deaktiviert ist, hilft einmalig: <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>.</p>
+    <p>Windows PowerShell 5.1, die Standard-Shell in VS Code unter Windows, speichert mit <code>&gt;</code> umgeleitete Ausgaben im Format UTF-16. <code>pip</code> kann diese Datei zwar lesen, GitHub stellt sie aber als Binärdatei dar. Mit <code>Out-File -Encoding utf8</code> entsteht eine gewöhnliche Textdatei. Alternativ schreiben Sie die <code>requirements.txt</code> von Hand, eine Bibliothek je Zeile.</p>
+    <p>Meldet PowerShell beim Aktivieren, dass die Ausführung von Skripts deaktiviert ist, genügt einmalig der Befehl <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>.</p>
   </div>
 </details>
 
 <h2><span class="num">11</span>.gitignore</h2>
-<p class="lead">Nicht alles im Projektordner soll zu GitHub. In die Datei <code>.gitignore</code> schreiben Sie, welche Dateien und Ordner Git übergehen soll. Git tut dann so, als gäbe es sie nicht: <code>git status</code> zeigt sie nicht an, <code>git add .</code> nimmt sie nicht mit. Laut Aufgabenblatt gehören der venv-Ordner und <code>__pycache__</code> nicht ins Repository.</p>
+<p class="lead">Nicht jede Datei im Projektordner soll zu GitHub übertragen werden. In der Datei <code>.gitignore</code> legen Sie fest, welche Dateien und Ordner Git ignorieren soll. Git behandelt diese Einträge dann so, als wären sie nicht vorhanden: <code>git status</code> zeigt sie nicht an, und <code>git add .</code> nimmt sie nicht auf. Laut Aufgabenblatt gehören der venv-Ordner und <code>__pycache__</code> nicht ins Repository.</p>
 <div class="two">
 <pre class="cp"><code># virtuelle Umgebung
 .venv/
@@ -993,17 +1104,17 @@ __pycache__/
 <div>
   <p>Gründe:</p>
   <ul>
-    <li>Die <code>.venv</code> enthält schnell über tausend Dateien und passt nur zum Betriebssystem, auf dem sie erstellt wurde. Aus der <code>requirements.txt</code> lässt sie sich in einer Minute neu bauen.</li>
-    <li><code>__pycache__</code> erzeugt Python bei jedem Start neu.</li>
+    <li>Die <code>.venv</code> umfasst schnell mehr als tausend Dateien und funktioniert nur auf dem Betriebssystem, auf dem sie erstellt wurde. Aus der <code>requirements.txt</code> lässt sie sich in etwa einer Minute neu erzeugen.</li>
+    <li>Den Ordner <code>__pycache__</code> erzeugt Python beim Ausführen automatisch; er lässt sich jederzeit neu erstellen.</li>
     <li>Passwörter und Zugangsschlüssel gehören nie in ein Repository, auch nicht in ein privates.</li>
   </ul>
-  <p>Wenn Sie das Repository auf GitHub mit der Vorlage „Python“ für <code>.gitignore</code> anlegen, sind diese Einträge schon enthalten.</p>
+  <p>Legen Sie das Repository auf GitHub mit der <code>.gitignore</code>-Vorlage „Python“ an, sind die Einträge für venv, <code>__pycache__</code> und <code>.env</code> bereits enthalten. Die Zeile <code>.DS_Store</code> ergänzen Sie bei Bedarf selbst.</p>
 </div>
 </div>
 
 
 <h2><span class="num">12</span>Ins Repository oder nicht?</h2>
-<p class="lead">Eine Datei nach der anderen. Entscheiden Sie per Klick oder mit den Pfeiltasten links und rechts. Je richtige Entscheidung ein Punkt.</p>
+<p class="lead">Die Dateien erscheinen nacheinander. Entscheiden Sie per Klick oder mit den Pfeiltasten links und rechts. Jede richtige Entscheidung bringt einen Punkt.</p>
 <div class="sorter" id="sorter" tabindex="0">
   <div class="sorter-top"><span id="so-pos"></span><span id="so-streak"></span></div>
   <div class="sorter-card" id="so-card"></div>
@@ -1017,24 +1128,24 @@ __pycache__/
 
 <h2><span class="num">13</span>Mit KI arbeiten: Git von Anfang an</h2>
 <div class="note-box">
-  <p><b>Darauf kommt es an:</b> Sie müssen nicht jeden Git-Befehl auswendig können. Sie müssen wissen, dass es Repository, Commit und Push gibt, und der KI sagen, dass sie damit arbeiten soll. Von selbst tut sie es oft nicht.</p>
+  <p><b>Darauf kommt es an:</b> Sie müssen nicht jeden Git-Befehl auswendig kennen. Sie müssen aber die Begriffe Repository, Commit und Push verstehen und die KI ausdrücklich anweisen, damit zu arbeiten. Ohne diese Anweisung nutzt die KI Git häufig nicht.</p>
 </div>
-<p class="lead">Ohne Anweisung arbeitet eine KI oft lange am Stück, und am Ende gibt es einen einzigen Stand. Geht der letzte Schritt schief, kommen Sie nicht zum funktionierenden Stand davor zurück. Sagen Sie der KI deshalb gleich am Anfang, dass sie mit Git arbeiten soll.</p>
-<p>Eine KI, die in VS Code mitarbeitet, etwa Copilot im Agentenmodus oder Claude Code, kann Git-Befehle selbst ausführen. Ein Chat im Browser kann das nicht. Dort kopieren Sie den Code in Ihre Dateien und committen danach selbst.</p>
-<p>Anweisung zum Kopieren, am Anfang der Arbeit mit dem Agenten:</p>
+<p class="lead">Ohne Anweisung arbeitet eine KI oft lange am Stück und erzeugt am Ende nur einen einzigen Stand. Schlägt der letzte Schritt fehl, gibt es keinen gespeicherten funktionierenden Stand, zu dem Sie zurückkehren können. Weisen Sie die KI deshalb gleich zu Beginn an, mit Git zu arbeiten.</p>
+<p>Eine KI, die direkt in VS Code arbeitet, etwa Copilot im Agentenmodus oder Claude Code, kann Git-Befehle selbst ausführen. Ein KI-Chat im Browser kann das nicht. In diesem Fall übertragen Sie den Code in Ihre Dateien und committen anschließend selbst.</p>
+<p>Diese Anweisung kopieren Sie zu Beginn der Arbeit in den Agenten:</p>
 <pre class="cp"><code>Dieser Ordner ist ein geklontes Git-Repository mit GitHub als origin.
 Arbeite in diesem Repository und lege kein neues mit git init an.
 Halte die .gitignore aktuell: .venv/, __pycache__/, .env gehören nicht hinein.
 Trage jede neue Bibliothek in die requirements.txt ein.
 Committe nach jedem abgeschlossenen Arbeitsschritt mit einer kurzen deutschen
-Commit-Nachricht, die sagt, was sich geändert hat.
+Commit-Nachricht, die die Änderung beschreibt.
 Führe git push, git reset und git push --force nur nach meiner Rückfrage aus.</code></pre>
-<p>Damit Sie diese Anweisung nicht jedes Mal neu eingeben, speichern Sie sie als Datei im Projektordner. Viele KI-Werkzeuge lesen beim Start eine Datei <code>AGENTS.md</code>, Claude Code liest <code>CLAUDE.md</code>. Welche Datei Ihr Werkzeug liest, steht in dessen Hilfe. Mehr dazu in VL10.</p>
+<p>Damit Sie die Anweisung nicht bei jeder Sitzung neu eingeben müssen, speichern Sie sie als Datei im Projektordner. Viele KI-Werkzeuge lesen beim Start eine Datei <code>AGENTS.md</code> ein, Claude Code liest <code>CLAUDE.md</code>. Welche Datei Ihr Werkzeug erwartet, steht in dessen Dokumentation. Ausführlich behandeln wir das in VL10.</p>
 <details>
   <summary>Typischer Fehler: Repository im Repository</summary>
   <div class="details-body">
-    <p>Sie haben das Repository geklont, und der Agent legt darin ein neues Projekt mit eigenem <code>git init</code> an. Dann steckt ein zweiter Ordner <code>.git</code> in einem Unterordner. Git behandelt diesen Unterordner als fremdes Repository und speichert seinen Inhalt nicht mit. Auf GitHub erscheint der Ordner grau und lässt sich nicht öffnen; der Code darin fehlt bei der Abgabe.</p>
-    <p>Prüfen: Im Terminal im Projektordner zeigt <code>git status</code> bei so einem Unterordner nur den Ordnernamen. Abhilfe: Den inneren Ordner <code>.git</code> im Unterordner löschen, dann <code>git add .</code> und committen. Wurde der Unterordner schon einmal committet, vorher <code>git rm --cached ordnername</code> ausführen. Die Anweisung oben enthält deshalb den Satz zu <code>git init</code>.</p>
+    <p>Sie haben das Repository geklont, und der Agent legt darin ein neues Projekt mit eigenem <code>git init</code> an. Dadurch entsteht in einem Unterordner ein zweiter Ordner <code>.git</code>. Git behandelt diesen Unterordner als eigenständiges Repository und speichert seinen Inhalt nicht mit. Auf GitHub erscheint der Ordner ausgegraut und lässt sich nicht öffnen; der Code darin fehlt bei der Abgabe.</p>
+    <p>So erkennen Sie den Fehler: <code>git status</code> im Projektordner zeigt für einen solchen Unterordner nur den Ordnernamen an, nicht die Dateien darin. Behebung: Löschen Sie den inneren Ordner <code>.git</code> im Unterordner, führen Sie dann <code>git add .</code> aus und committen Sie. Wurde der Unterordner bereits einmal committet, führen Sie vorher <code>git rm --cached ordnername</code> aus. Aus diesem Grund enthält die Anweisung oben den Satz zu <code>git init</code>.</p>
   </div>
 </details>
 
@@ -1042,7 +1153,7 @@ Führe git push, git reset und git push --force nur nach meiner Rückfrage aus.<
 <div class="part-head" id="markdown">
   <p class="kicker">README</p>
   <h2>Markdown und README</h2>
-  <p>Die README.md ist die Anleitung zu Ihrem Projekt. GitHub zeigt sie auf der Startseite des Repositorys an. Sie schreiben sie in Markdown: normaler Text mit ein paar Zeichen für Überschriften, Listen und Code. Aus <code># Installation</code> wird zum Beispiel eine Überschrift. In VS Code sehen Sie die fertige Ansicht mit <code>Strg+Umschalt+V</code> bzw. <code>Cmd+Umschalt+V</code>.</p>
+  <p>Die README.md ist die Anleitung zu Ihrem Projekt. GitHub zeigt sie auf der Startseite des Repositorys an. Geschrieben wird sie in Markdown, also in reinem Text mit wenigen Steuerzeichen für Überschriften, Listen und Code. Die Zeile <code># Installation</code> wird zum Beispiel als Überschrift dargestellt. In VS Code öffnet <code>Strg+Umschalt+V</code> bzw. <code>Cmd+Umschalt+V</code> die formatierte Vorschau.</p>
 </div>
 
 <h2><span class="num">14</span>Die wichtigsten Zeichen</h2>
@@ -1053,14 +1164,14 @@ Führe git push, git reset und git push --force nur nach meiner Rückfrage aus.<
   <tr><td><code>1. Schritt</code></td><td>nummerierte Liste</td></tr>
   <tr><td><code>**fett**</code>, <code>*kursiv*</code></td><td><b>fett</b>, <i>kursiv</i></td></tr>
   <tr><td><code>`pip install`</code></td><td>Code im Text: <code>pip install</code></td></tr>
-  <tr><td>drei Backticks <code>```</code> davor und danach</td><td>Codeblock über mehrere Zeilen</td></tr>
+  <tr><td>je drei Backticks <code>```</code> in der Zeile davor und danach</td><td>Codeblock über mehrere Zeilen</td></tr>
   <tr><td><code>[THWS](https://www.thws.de)</code></td><td>Link</td></tr>
-  <tr><td><code>![Startseite](docs/startseite.png)</code></td><td>Bild aus dem Repository</td></tr>
+  <tr><td><code>![Startseite](docs/startseite.png)</code></td><td>Bild, das im Repository liegt</td></tr>
 </table>
-<p>Markdown brauchen Sie wieder in VL10: Auch Anweisungen an eine KI schreibt man in Markdown-Dateien.</p>
+<p>Markdown verwenden Sie in VL10 wieder: Anweisungen an eine KI werden ebenfalls in Markdown-Dateien geschrieben.</p>
 
 <h2><span class="num">15</span>README für das Projekt: Vorlage zum Ausprobieren</h2>
-<p class="lead">Die Vorlage enthält die Pflichtinhalte aus Abschnitt 4 des Aufgabenblatts. Links bearbeiten, rechts erscheint die Vorschau. Mit „Kopieren“ übernehmen Sie den Text in Ihre README.md.</p>
+<p class="lead">Die Vorlage enthält die Pflichtinhalte aus Abschnitt 4 des Aufgabenblatts. Änderungen im linken Feld erscheinen rechts sofort in der Vorschau. „Kopieren“ legt den Text in die Zwischenablage; von dort fügen Sie ihn in Ihre README.md ein.</p>
 <div class="md">
   <div>
     <div class="md-label">README.md</div>
@@ -1114,45 +1225,45 @@ Für Studierende im ersten und zweiten Semester.
 <div class="part-head" id="live">
   <p class="kicker">Projekt-Sprint</p>
   <h2>Ihr Repository, in drei Etappen</h2>
-  <p>Sie richten jetzt das echte Repository für Ihre Projektarbeit ein: erst für das erste Teammitglied (Person A), dann für das zweite (Person B). Oben rechts zwischen Windows und macOS umschalten.</p>
+  <p>Jetzt richten Sie das Repository für Ihre Projektarbeit ein, zuerst auf dem Rechner des ersten Teammitglieds (Person A), danach auf dem des zweiten (Person B). Oben rechts wählen Sie, ob die Befehle für Windows oder für macOS angezeigt werden.</p>
 </div>
 
 <span class="stage-tag">Etappe 1 · Person A · ca. 15 Minuten</span>
-<p>Ziel: Repository angelegt, Teampartner und <code>profhofmann</code> eingeladen, bei Person A geklont.</p>
+<p>Ziel: Das Repository ist angelegt, Teampartner und <code>profhofmann</code> sind eingeladen, und Person A hat das Repository geklont.</p>
 <div class="step">
   <p class="who">Schritt 1 · einmal je Rechner</p>
-  <h3>Git sagen, wer Sie sind</h3>
+  <h3>Name und E-Mail-Adresse in Git eintragen</h3>
   <pre class="cp"><code>git config --global user.name "Vorname Nachname"
 git config --global user.email "adresse@aus-ihrem-github-account.de"
 git config --global init.defaultBranch main
 git config --global pull.rebase false</code></pre>
-  <p class="say">Git schreibt Ihren Namen und Ihre E-Mail in jeden Commit. Nehmen Sie die E-Mail, mit der Sie bei GitHub angemeldet sind; dann zeigt GitHub die Commits unter Ihrem Account an. <code>--global</code> heißt: gilt für alle Projekte auf diesem Rechner. Die unteren zwei Zeilen ersparen später Ärger: Die Hauptlinie heißt <code>main</code> wie auf GitHub, und <code>git pull</code> führt die Stände beider Teammitglieder zusammen, statt mit einer Fehlermeldung abzubrechen.</p>
+  <p class="say">Git speichert Ihren Namen und Ihre E-Mail-Adresse in jedem Commit. Verwenden Sie die Adresse, mit der Sie bei GitHub registriert sind; dann ordnet GitHub die Commits Ihrem Account zu. <code>--global</code> bedeutet, dass die Einstellung für alle Projekte auf diesem Rechner gilt. Die beiden unteren Zeilen verhindern spätere Fehler: Die Hauptlinie heißt wie auf GitHub <code>main</code>, und <code>git pull</code> führt die Stände beider Teammitglieder zusammen, statt mit einer Fehlermeldung abzubrechen.</p>
 </div>
 
 <div class="step">
   <p class="who">Schritt 2 · Person A, im Browser</p>
   <h3>Repository auf GitHub anlegen</h3>
   <ol>
-    <li>Auf github.com oben rechts auf „+“ und „New repository“.</li>
-    <li>Name: <code>tm-lerntool-team07</code>, mit Ihrer Teamnummer. Kleinbuchstaben und Bindestriche, keine Leerzeichen.</li>
-    <li>Sichtbarkeit „Private“ ist erlaubt. Für Erweiterung A (Veröffentlichung über Vercel im kostenlosen Tarif) muss es später öffentlich sein.</li>
-    <li>README hinzufügen einschalten, bei <code>.gitignore</code> die Vorlage „Python“ wählen.</li>
-    <li>„Create repository“.</li>
+    <li>Auf github.com oben rechts auf „+“ klicken und „New repository“ wählen.</li>
+    <li>Name: <code>tm-lerntool-team07</code> mit Ihrer Teamnummer. Nur Kleinbuchstaben und Bindestriche verwenden, keine Leerzeichen.</li>
+    <li>Die Sichtbarkeit „Private“ ist zulässig. Für Erweiterung A (Veröffentlichung über Vercel im kostenlosen Tarif) muss das Repository später öffentlich sein.</li>
+    <li>Die Option „Add README“ einschalten und bei <code>.gitignore</code> die Vorlage „Python“ wählen.</li>
+    <li>Mit „Create repository“ bestätigen.</li>
   </ol>
-  <p class="say">GitHub erzeugt damit schon den ersten Commit mit README.md und .gitignore. Die Bezeichnungen in der Oberfläche ändern sich gelegentlich; gemeint sind immer diese Einstellungen.</p>
+  <p class="say">GitHub erzeugt dabei bereits den ersten Commit mit README.md und .gitignore. Die Bezeichnungen in der Oberfläche ändert GitHub gelegentlich; die Einstellungen selbst bleiben dieselben.</p>
 </div>
 
 <div class="step">
   <p class="who">Schritt 3 · Person A, im Browser</p>
   <h3>Collaborators einladen</h3>
-  <p>Im Repository: „Settings“, links „Collaborators“, dann „Add people“. Einladen: die Teampartnerin oder den Teampartner und <code>profhofmann</code>.</p>
-  <p class="say">Die Einladung kommt per E-Mail und unter github.com/notifications. Sie gilt erst, wenn sie angenommen ist. Ich nehme Einladungen bis Mittwoch an.</p>
+  <p>Öffnen Sie im Repository „Settings“, wählen Sie links „Collaborators“ und klicken Sie auf „Add people“. Laden Sie die Teampartnerin oder den Teampartner sowie <code>profhofmann</code> ein.</p>
+  <p class="say">GitHub verschickt die Einladung per E-Mail und zeigt sie unter github.com/notifications an. Wirksam wird sie erst, wenn die eingeladene Person sie annimmt. Ich nehme Einladungen bis Mittwoch an.</p>
 </div>
 
 <div class="step">
   <p class="who">Schritt 4 · Person A</p>
   <h3>Repository klonen und in VS Code öffnen</h3>
-  <p>Auf GitHub über die grüne Schaltfläche „Code“ die HTTPS-Adresse kopieren. Dann im Terminal:</p>
+  <p>Kopieren Sie auf GitHub über die grüne Schaltfläche „Code“ die HTTPS-Adresse. Geben Sie dann im Terminal ein:</p>
   <pre class="cp" data-os="win"><code>cd $HOME\Documents
 git clone https://github.com/konto/tm-lerntool-team07.git
 cd tm-lerntool-team07
@@ -1161,16 +1272,16 @@ code .</code></pre>
 git clone https://github.com/konto/tm-lerntool-team07.git
 cd tm-lerntool-team07
 code .</code></pre>
-  <p class="say">Das Repository nicht in einen Dropbox-, OneDrive- oder iCloud-Ordner legen. Die Synchronisierung schreibt in den Ordner <code>.git</code> und kann ihn beschädigen. GitHub übernimmt hier die Sicherung. Funktioniert <code>code .</code> nicht, öffnen Sie den Ordner in VS Code über „Datei“, „Ordner öffnen“.</p>
+  <p class="say">Legen Sie das Repository nicht in einen Dropbox-, OneDrive- oder iCloud-Ordner. Der Synchronisierungsdienst greift gleichzeitig mit Git auf den Ordner <code>.git</code> zu und kann ihn dabei beschädigen. Die Sicherung übernimmt in diesem Fall GitHub. Startet <code>code .</code> VS Code nicht, öffnen Sie den Ordner in VS Code über „Datei“ und „Ordner öffnen“.</p>
 </div>
 
 <span class="stage-tag">Etappe 2 · Person A · ca. 15 Minuten</span>
-<p>Ziel: Projektstruktur, venv und requirements.txt sind auf GitHub, die .venv nicht.</p>
+<p>Ziel: Projektstruktur und <code>requirements.txt</code> liegen auf GitHub, der Ordner <code>.venv</code> nicht.</p>
 <div class="step">
   <p class="who">Schritt 5 · Person A, in VS Code</p>
   <h3>Projektstruktur und venv anlegen</h3>
-  <p>Ordner <code>themen</code> und <code>docs</code> anlegen, darin <code>themen/beispiel.py</code> und <code>docs/README.md</code>. Im Hauptordner <code>app.py</code> und <code>test_themen.py</code>. Dann die virtuelle Umgebung wie in Abschnitt 7.</p>
-  <p>Inhalt von <code>app.py</code> für den Anfang:</p>
+  <p>Legen Sie die Ordner <code>themen</code> und <code>docs</code> an und darin die Dateien <code>themen/beispiel.py</code> und <code>docs/README.md</code>. Im Hauptordner legen Sie <code>app.py</code> und <code>test_themen.py</code> an. Richten Sie anschließend die virtuelle Umgebung ein, wie in Abschnitt 10 beschrieben.</p>
+  <p>Startinhalt für <code>app.py</code>:</p>
   <pre class="cp"><code>from flask import Flask
 
 app = Flask(__name__)
@@ -1181,7 +1292,7 @@ def startseite():
 
 if __name__ == "__main__":
     app.run(debug=True)</code></pre>
-  <p class="say">Diese Datei startet später Ihr Tool. Was die einzelnen Zeilen bedeuten, besprechen wir in den nächsten Einheiten. Heute brauchen Sie sie nur, damit es etwas zu installieren und zu committen gibt. Probelauf: <code>python app.py</code> eingeben und im Browser <code>http://127.0.0.1:5000</code> öffnen.</p>
+  <p class="say">Über diese Datei wird Ihr Tool später gestartet. Die Bedeutung der einzelnen Zeilen besprechen wir in den nächsten Einheiten. Heute dient sie nur dazu, dass es eine Bibliothek zu installieren und Dateien zu committen gibt. Zum Testen geben Sie <code>python app.py</code> ein und öffnen im Browser <code>http://127.0.0.1:5000</code>.</p>
 </div>
 
 <div class="step">
@@ -1192,38 +1303,38 @@ git add .
 git status
 git commit -m "Projektstruktur, venv und requirements.txt angelegt"
 git log --oneline</code></pre>
-  <p class="say"><code>git status</code> zeigt zuerst die neuen Dateien unter „Untracked files“, das heißt: Git kennt sie noch nicht. Die <code>.venv</code> steht nicht dabei, weil sie in der <code>.gitignore</code> eingetragen ist. Nach <code>git add .</code> stehen die Dateien unter „Changes to be committed“: Sie sind für den Commit ausgewählt. <code>git log</code> zeigt danach zwei Commits: den, den GitHub beim Anlegen erzeugt hat, und Ihren.</p>
+  <p class="say"><code>git status</code> listet die neuen Dateien zunächst unter „Untracked files“ auf, also als Dateien, die Git noch nicht verfolgt. Die <code>.venv</code> fehlt in dieser Liste, weil sie in der <code>.gitignore</code> eingetragen ist. Nach <code>git add .</code> stehen die Dateien unter „Changes to be committed“ und sind damit für den Commit ausgewählt. <code>git log</code> zeigt anschließend zwei Commits: den Commit, den GitHub beim Anlegen erzeugt hat, und Ihren eigenen.</p>
 </div>
 
 <div class="step">
   <p class="who">Schritt 7 · Person A</p>
   <h3>Pushen</h3>
   <pre class="cp"><code>git push</code></pre>
-  <p class="say">Beim ersten Push will Git wissen, wer Sie sind. Meist öffnet sich ein Browserfenster, in dem Sie sich bei GitHub anmelden. Fragt das Terminal stattdessen nach einem Passwort, funktioniert Ihr GitHub-Passwort dort nicht; Hilfe steht unter „Häufige Fehler“. Laden Sie danach die Seite auf GitHub neu: Ihre Dateien und Ihr Commit sind da, die <code>.venv</code> nicht.</p>
+  <p class="say">Beim ersten Push verlangt GitHub eine Anmeldung. Meist öffnet sich dafür ein Browserfenster. Fragt das Terminal stattdessen nach einem Passwort, wird Ihr GitHub-Passwort dort nicht akzeptiert; die Lösung steht unter „Häufige Fehler“. Laden Sie anschließend die Seite des Repositorys auf GitHub neu: Ihre Dateien und Ihr Commit sind sichtbar, die <code>.venv</code> nicht.</p>
 </div>
 
 <span class="stage-tag">Etappe 3 · Person B · ca. 15 Minuten</span>
-<p>Ziel: Person B arbeitet im selben Repository, beide haben committet und gepusht. Einmal wurde ein Push abgelehnt und gelöst, mit Absicht.</p>
+<p>Ziel: Person B arbeitet im selben Repository, und beide haben committet und gepusht. Dabei haben Sie absichtlich einen abgelehnten Push herbeigeführt und behoben.</p>
 <div class="step who-b">
   <p class="who">Schritt 8 · Person B, am eigenen Rechner</p>
-  <h3>Einsteigen und eigene Änderung pushen</h3>
-  <p>Person B nimmt die Einladung auf GitHub an, richtet Git ein wie in Schritt 1 und klont das Repository wie in Schritt 4. Dann legt Person B eine eigene venv an und installiert die Bibliotheken:</p>
+  <h3>Repository klonen und eigene Änderung pushen</h3>
+  <p>Person B nimmt die Einladung auf GitHub an, richtet Git wie in Schritt 1 ein und klont das Repository wie in Schritt 4. Anschließend legt Person B eine eigene venv an und installiert die Bibliotheken:</p>
   <pre class="cp" data-os="win"><code>python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt</code></pre>
   <pre class="cp" data-os="mac"><code>python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt</code></pre>
-  <p>Person B ersetzt den Inhalt der <code>README.md</code> durch die Vorlage aus dem Abschnitt README, trägt Themen und Namen ein, dann:</p>
+  <p>Person B ersetzt den Inhalt der <code>README.md</code> durch die Vorlage aus Abschnitt 15, trägt Themen und Namen ein und führt dann aus:</p>
   <pre class="cp"><code>git add README.md
 git commit -m "README: Teammitglieder eingetragen"
 git push</code></pre>
-  <p class="say">Die <code>.venv</code> von Person A kam beim Klonen nicht mit, die <code>requirements.txt</code> schon. Genau so prüfe ich bei der Bewertung, ob Ihr Programm auf einem anderen Rechner startet.</p>
+  <p class="say">Beim Klonen wurde die <code>requirements.txt</code> übertragen, die <code>.venv</code> von Person A nicht. Nach genau diesem Ablauf prüfe ich bei der Bewertung, ob Ihr Programm auf einem anderen Rechner startet.</p>
 </div>
 
 <div class="step">
   <p class="who">Schritt 9 · Person A, ohne vorher zu pullen</p>
-  <h3>Abgelehnter Push, mit Absicht</h3>
+  <h3>Absichtlich abgelehnter Push</h3>
   <p>Person A ändert <code>themen/beispiel.py</code>, committet und pusht:</p>
   <pre class="cp"><code>git add .
 git commit -m "Beispielfunktion für Rechteckfläche ergänzt"
@@ -1234,27 +1345,27 @@ hint: Updates were rejected because the remote contains work that you do not
 hint: have locally. ...</code></pre>
   <pre class="cp"><code>git pull
 git push</code></pre>
-  <p class="say">Git lehnt den Push ab, weil auf GitHub ein Commit von Person B liegt, den Person A noch nicht hat. Ein Push würde ihn überschreiben. <code>git pull</code> holt den Commit und führt beide Stände zusammen. Dafür legt Git einen eigenen Commit an, den Merge-Commit, und öffnet einen Editor mit einer vorgeschlagenen Nachricht. Unter Windows mit VS Code als Editor erscheint ein Tab: einfach schließen. Unter macOS erscheint meist der Editor vim im Terminal: <code>:wq</code> eintippen und Enter. Danach klappt <code>git push</code>.</p>
+  <p class="say">GitHub lehnt den Push ab, weil dort ein Commit von Person B liegt, der bei Person A noch fehlt. Der Push würde diesen Commit überschreiben. <code>git pull</code> lädt den Commit herunter und führt beide Stände zusammen. Dazu legt Git einen zusätzlichen Commit an, den Merge-Commit, und öffnet einen Editor mit einer vorgeschlagenen Commit-Nachricht. Unter Windows mit VS Code als Editor öffnet sich ein neuer Tab, den Sie ohne Änderung schließen. Unter macOS öffnet sich meist der Editor vim im Terminal; dort geben Sie <code>:wq</code> ein und bestätigen mit Enter. Danach ist <code>git push</code> erfolgreich.</p>
 </div>
 
 <div class="step">
   <p class="who">Schritt 10 · in VS Code</p>
   <h3>Dasselbe mit Mausklicks</h3>
-  <p>Statt Befehle zu tippen, können Sie in VS Code auch klicken. Links in der Seitenleiste finden Sie die Ansicht „Quellcodeverwaltung“ (<code>Strg+Umschalt+G</code>). Das „+“ neben einer Datei entspricht <code>git add</code>. Nachricht ins Feld oben schreiben und „Commit“ klicken entspricht <code>git commit</code>. „Änderungen synchronisieren“ führt erst <code>git pull</code> und dann <code>git push</code> aus.</p>
-  <p class="say">Sie dürfen mit den Schaltflächen arbeiten. In der Präsentation sollten Sie erklären können, was dabei passiert.</p>
+  <p>Statt Befehle einzugeben, können Sie die Git-Funktionen in VS Code auch per Mausklick ausführen. In der linken Seitenleiste finden Sie die Ansicht „Quellcodeverwaltung“ (<code>Strg+Umschalt+G</code>). Das „+“ neben einer Datei entspricht <code>git add</code>. Eine Nachricht in das obere Feld schreiben und auf „Commit“ klicken entspricht <code>git commit</code>. „Änderungen synchronisieren“ führt nacheinander <code>git pull</code> und <code>git push</code> aus.</p>
+  <p class="say">Die Arbeit mit den Schaltflächen ist zulässig. In der Präsentation sollten Sie aber erklären können, welche Git-Befehle dabei ausgeführt werden.</p>
 </div>
 
 <details>
   <summary>Variante: vorhandenen Projektordner nachträglich zu GitHub bringen</summary>
   <div class="details-body">
-    <p>Falls Sie schon Code in einem Ordner haben. Auf GitHub ein leeres Repository anlegen, ohne README und ohne .gitignore. Dann im Projektordner, nachdem Sie dort eine <code>.gitignore</code> angelegt haben:</p>
+    <p>Diese Variante gilt, wenn Ihr Code bereits in einem Ordner liegt. Legen Sie auf GitHub ein leeres Repository an, ohne README und ohne .gitignore. Erstellen Sie im Projektordner zuerst eine <code>.gitignore</code> und führen Sie dann aus:</p>
     <pre class="cp"><code>git init
 git add .
 git commit -m "Vorhandenen Stand übernommen"
 git branch -M main
 git remote add origin https://github.com/konto/tm-lerntool-team07.git
 git push -u origin main</code></pre>
-    <p><code>git init</code> legt den Ordner <code>.git</code> an. <code>git remote add</code> trägt GitHub als <code>origin</code> ein. <code>-u</code> merkt sich die Verbindung, danach genügt <code>git push</code>.</p>
+    <p><code>git init</code> legt den Ordner <code>.git</code> an. <code>git remote add</code> trägt das Repository auf GitHub als <code>origin</code> ein. Die Option <code>-u</code> speichert die Verbindung zwischen dem lokalen <code>main</code> und <code>origin/main</code>; danach genügt <code>git push</code>.</p>
   </div>
 </details>
 
@@ -1262,17 +1373,17 @@ git push -u origin main</code></pre>
 <div class="part-head" id="auftrag">
   <p class="kicker">Auftrag bis Mi 02.12.2026</p>
   <h2>Ihr Repository</h2>
-  <p>Arbeiten Sie im Team die Liste ab. Der Fortschritt wird nur in Ihrem Browser gespeichert. Zur Betreuung 01 bringen Sie außerdem das Konzept mit Zielen und User Flow und je Thema einen von Hand gerechneten Testfall mit.</p>
+  <p>Arbeiten Sie die Liste im Team ab. Der Fortschritt wird nur lokal in Ihrem Browser gespeichert. Zur Betreuung 01 bringen Sie außerdem das Konzept mit Zielen und User Flow sowie je Thema einen von Hand gerechneten Testfall mit.</p>
 </div>
 <div class="progress"><div id="cl-bar"></div></div>
 <p id="cl-count" style="font-size:0.85rem;color:var(--muted);margin:0"></p>
 <ul class="checklist" id="checklist">
-  <li><input type="checkbox" id="c1"><label for="c1">Beide Teammitglieder haben einen GitHub-Account und Git ist auf beiden Rechnern eingerichtet (Schritt 1).</label></li>
+  <li><input type="checkbox" id="c1"><label for="c1">Beide Teammitglieder haben einen GitHub-Account, und Git ist auf beiden Rechnern eingerichtet (Schritt 1).</label></li>
   <li><input type="checkbox" id="c2"><label for="c2">Person A hat das Repository mit README und .gitignore-Vorlage „Python“ angelegt.</label></li>
   <li><input type="checkbox" id="c3"><label for="c3">Teampartnerin oder Teampartner und <code>profhofmann</code> sind als Collaborator eingeladen.</label></li>
-  <li><input type="checkbox" id="c4"><label for="c4">Beide haben das Repository geklont, nicht in einen Cloud-Ordner.</label></li>
-  <li><input type="checkbox" id="c5"><label for="c5">Projektstruktur angelegt: <code>app.py</code>, <code>themen/</code>, <code>test_themen.py</code>, <code>requirements.txt</code>, <code>README.md</code>, <code>docs/</code>.</label></li>
-  <li><input type="checkbox" id="c6"><label for="c6">venv angelegt, <code>requirements.txt</code> erzeugt, <code>.venv</code> und <code>__pycache__</code> erscheinen nicht in <code>git status</code>.</label></li>
+  <li><input type="checkbox" id="c4"><label for="c4">Beide haben das Repository in einen lokalen Ordner geklont, nicht in einen Cloud-Ordner.</label></li>
+  <li><input type="checkbox" id="c5"><label for="c5">Die Projektstruktur ist angelegt: <code>app.py</code>, <code>themen/</code>, <code>test_themen.py</code>, <code>requirements.txt</code>, <code>README.md</code>, <code>docs/</code>.</label></li>
+  <li><input type="checkbox" id="c6"><label for="c6">Die venv ist angelegt und die <code>requirements.txt</code> erzeugt; <code>.venv</code> und <code>__pycache__</code> erscheinen nicht in <code>git status</code>.</label></li>
   <li><input type="checkbox" id="c7"><label for="c7">Person A hat committet und gepusht; der Stand ist auf GitHub zu sehen.</label></li>
   <li><input type="checkbox" id="c8"><label for="c8">Person B hat geklont, selbst committet und gepusht. Auf GitHub stehen Commits von beiden Accounts.</label></li>
 </ul>
@@ -1282,15 +1393,15 @@ git push -u origin main</code></pre>
   <div class="details-body">
     <table>
       <tr><th>Meldung oder Problem</th><th>Ursache und Lösung</th></tr>
-      <tr><td><code>git</code> wird nicht erkannt / command not found</td><td>Git ist nicht installiert oder VS Code wurde vor der Installation gestartet. Installieren, VS Code neu starten.</td></tr>
-      <tr><td><code>Author identity unknown</code></td><td>Schritt 1 fehlt: <code>git config --global user.name</code> und <code>user.email</code> setzen.</td></tr>
-      <tr><td><code>fatal: not a git repository</code></td><td>Das Terminal steht im falschen Ordner. Mit <code>cd</code> in den Projektordner wechseln; in VS Code den Projektordner öffnen, nicht einen Ordner darüber.</td></tr>
-      <tr><td><code>nothing added to commit</code> / <code>no changes added to commit</code></td><td><code>git add</code> vergessen.</td></tr>
-      <tr><td>Push fragt nach Benutzername und Passwort, das Passwort wird abgelehnt</td><td>GitHub nimmt im Terminal keine Kontopasswörter an. Entweder in VS Code mit GitHub anmelden und über die Quellcodeverwaltung pushen, oder auf GitHub unter Settings, Developer settings ein Personal Access Token erzeugen und statt des Passworts eingeben.</td></tr>
-      <tr><td><code>! [rejected] ... (fetch first)</code></td><td>Auf GitHub liegen Commits, die Sie nicht haben. Erst <code>git pull</code>, dann <code>git push</code>. Nicht <code>git push --force</code>: Das überschreibt die Arbeit der anderen Person.</td></tr>
-      <tr><td><code>fatal: Need to specify how to reconcile divergent branches</code></td><td><code>git config --global pull.rebase false</code> aus Schritt 1 fehlt. Setzen, dann <code>git pull</code> wiederholen.</td></tr>
-      <tr><td>Die <code>.venv</code> ist schon im Repository</td><td><code>.venv/</code> in die <code>.gitignore</code> eintragen, dann <code>git rm -r --cached .venv</code> und committen. Der Ordner bleibt auf Ihrem Rechner, verschwindet aber aus dem Repository.</td></tr>
-      <tr><td>Merge-Konflikt: Zeilen mit <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> in einer Datei</td><td>Zwischen den Markierungen stehen beide Fassungen. Die richtige stehen lassen, Markierungen löschen, speichern, <code>git add</code> und <code>git commit</code>. VS Code bietet dafür Schaltflächen über der Stelle an.</td></tr>
+      <tr><td><code>git</code> wird nicht erkannt / command not found</td><td>Git ist nicht installiert, oder VS Code lief bereits während der Installation. Git installieren und VS Code neu starten.</td></tr>
+      <tr><td><code>Author identity unknown</code></td><td>Schritt 1 wurde nicht ausgeführt: <code>git config --global user.name</code> und <code>user.email</code> setzen.</td></tr>
+      <tr><td><code>fatal: not a git repository</code></td><td>Das Terminal ist im falschen Ordner geöffnet. Mit <code>cd</code> in den Projektordner wechseln bzw. in VS Code den Projektordner selbst öffnen, nicht den übergeordneten Ordner.</td></tr>
+      <tr><td><code>nothing added to commit</code> / <code>no changes added to commit</code></td><td><code>git add</code> wurde nicht ausgeführt.</td></tr>
+      <tr><td>Push fragt nach Benutzername und Passwort, das Passwort wird abgelehnt</td><td>GitHub akzeptiert im Terminal keine Kontopasswörter. Melden Sie sich entweder in VS Code bei GitHub an und pushen Sie über die Quellcodeverwaltung, oder erzeugen Sie auf GitHub unter „Settings“, „Developer settings“ ein Personal Access Token und geben Sie es statt des Passworts ein.</td></tr>
+      <tr><td><code>! [rejected] ... (fetch first)</code></td><td>Auf GitHub liegen Commits, die in Ihrem lokalen Repository fehlen. Zuerst <code>git pull</code>, dann <code>git push</code> ausführen. Verwenden Sie nicht <code>git push --force</code>: Dieser Befehl überschreibt die Arbeit der anderen Person.</td></tr>
+      <tr><td><code>fatal: Need to specify how to reconcile divergent branches</code></td><td>Die Einstellung <code>git config --global pull.rebase false</code> aus Schritt 1 fehlt. Einstellung setzen und <code>git pull</code> wiederholen.</td></tr>
+      <tr><td>Die <code>.venv</code> ist schon im Repository</td><td><code>.venv/</code> in die <code>.gitignore</code> eintragen, dann <code>git rm -r --cached .venv</code> und committen. Der Ordner bleibt auf Ihrem Rechner erhalten, wird aber mit dem nächsten Commit aus dem Repository entfernt.</td></tr>
+      <tr><td>Merge-Konflikt: Zeilen mit <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> in einer Datei</td><td>Zwischen den Markierungen stehen beide Fassungen. Die richtige Fassung behalten, die Markierungen löschen, die Datei speichern, dann <code>git add</code> und <code>git commit</code> ausführen. VS Code blendet dafür Schaltflächen über der betroffenen Stelle ein.</td></tr>
     </table>
   </div>
 </details>
@@ -1300,11 +1411,11 @@ git push -u origin main</code></pre>
 <div class="part-head" id="training">
   <p class="kicker">Training</p>
   <h2>Selbst ausprobieren</h2>
-  <p>Drei Übungen zum Durchklicken. Ihre Punkte sehen Sie unten rechts.</p>
+  <p>Drei interaktive Übungen zur Wiederholung. Ihren Punktestand sehen Sie unten rechts.</p>
 </div>
 
 <h2><span class="num">16</span>Reihenfolge</h2>
-<p class="lead">Klicken Sie die Schritte in der richtigen Reihenfolge an. Ein Klick auf einen gewählten Schritt nimmt ihn wieder heraus. Richtig beim ersten Prüfen: 5 Punkte.</p>
+<p class="lead">Klicken Sie die Schritte in der richtigen Reihenfolge an. Ein erneuter Klick auf einen gewählten Schritt nimmt ihn wieder heraus. Eine richtige Reihenfolge beim ersten Prüfen bringt 5 Punkte.</p>
 <div class="order" data-id="o1" data-title="Neues Teamprojekt einrichten (Person A)">
   <span data-i="0">Repository auf GitHub anlegen</span>
   <span data-i="1">git clone</span>
@@ -1325,20 +1436,20 @@ git push -u origin main</code></pre>
 </div>
 
 <h2><span class="num">17</span>Terminal-Rätsel</h2>
-<p class="lead">Echte Meldungen, wie sie im Projekt auftauchen. Was ist passiert, was tun Sie? Je 2 Punkte.</p>
+<p class="lead">Echte Meldungen, wie sie im Projekt auftreten. Was ist passiert, und was tun Sie? Je 2 Punkte.</p>
 
-<div class="qc riddle" data-correct="c" data-fb="Git sucht im aktuellen Ordner und in allen Ordnern darüber nach .git und findet nichts. Das Terminal steht außerhalb des Projekts. Mit cd in den Projektordner wechseln oder in VS Code den richtigen Ordner öffnen.">
+<div class="qc riddle" data-correct="c" data-fb="Git sucht im aktuellen Ordner und in allen übergeordneten Ordnern nach .git und findet keinen. Das Terminal ist außerhalb des Projekts geöffnet. Mit cd in den Projektordner wechseln oder in VS Code den richtigen Ordner öffnen.">
   <pre><code>fatal: not a git repository (or any of the parent directories): .git</code></pre>
   <div class="opts">
     <button type="button" class="opt" data-k="a"><span class="pre">A</span>Git ist nicht installiert.</button>
     <button type="button" class="opt" data-k="b"><span class="pre">B</span>Das Repository auf GitHub wurde gelöscht.</button>
-    <button type="button" class="opt" data-k="c"><span class="pre">C</span>Das Terminal steht im falschen Ordner.</button>
+    <button type="button" class="opt" data-k="c"><span class="pre">C</span>Das Terminal ist im falschen Ordner geöffnet.</button>
     <button type="button" class="opt" data-k="d"><span class="pre">D</span>Die Internetverbindung fehlt.</button>
   </div>
   <div class="fb"></div>
 </div>
 
-<div class="qc riddle" data-correct="a" data-fb="Git weiß nicht, welcher Name und welche E-Mail in den Commit sollen. Einmal je Rechner mit git config --global user.name und user.email einrichten (Live-Schritt 1).">
+<div class="qc riddle" data-correct="a" data-fb="Für den Commit fehlen Name und E-Mail-Adresse. Beides einmal je Rechner mit git config --global user.name und user.email eintragen (Schritt 1 im Projekt-Sprint).">
   <pre><code>Author identity unknown
 
 *** Please tell me who you are.</code></pre>
@@ -1351,7 +1462,7 @@ git push -u origin main</code></pre>
   <div class="fb"></div>
 </div>
 
-<div class="qc riddle" data-correct="b" data-fb="Es gibt neue Dateien, aber keine davon ist bereitgestellt. Erst git add, dann git commit.">
+<div class="qc riddle" data-correct="b" data-fb="Es gibt neue Dateien, aber keine davon ist für den Commit bereitgestellt. Zuerst git add, dann git commit ausführen.">
   <pre><code>nothing added to commit but untracked files present (use "git add" to track)</code></pre>
   <div class="opts">
     <button type="button" class="opt" data-k="a"><span class="pre">A</span>Es gibt keine Änderungen.</button>
@@ -1362,7 +1473,7 @@ git push -u origin main</code></pre>
   <div class="fb"></div>
 </div>
 
-<div class="qc riddle" data-correct="d" data-fb="GitHub nimmt seit 2021 im Terminal keine Kontopasswörter mehr an. In VS Code mit GitHub anmelden und dort pushen, oder ein Personal Access Token erzeugen und statt des Passworts eingeben.">
+<div class="qc riddle" data-correct="d" data-fb="GitHub akzeptiert seit August 2021 im Terminal keine Kontopasswörter mehr. In VS Code bei GitHub anmelden und dort pushen, oder ein Personal Access Token erzeugen und statt des Passworts eingeben.">
   <pre><code>remote: Support for password authentication was removed on August 13, 2021.
 fatal: Authentication failed for 'https://github.com/konto/tm-lerntool-team07.git/'</code></pre>
   <div class="opts">
@@ -1374,7 +1485,7 @@ fatal: Authentication failed for 'https://github.com/konto/tm-lerntool-team07.gi
   <div class="fb"></div>
 </div>
 
-<div class="qc riddle" data-correct="b" data-fb="Ihre ungespeicherte Änderung an app.py würde vom Stand der Partnerin überschrieben. Git bricht deshalb ab. Erst die eigene Änderung committen, dann git pull.">
+<div class="qc riddle" data-correct="b" data-fb="Ihre noch nicht committete Änderung an app.py würde durch den Stand der Partnerin überschrieben. Git bricht den Pull deshalb ab. Zuerst die eigene Änderung committen, dann git pull ausführen.">
   <pre><code>error: Your local changes to the following files would be overwritten by merge:
 	app.py
 Please commit your changes or stash them before you merge.
@@ -1388,7 +1499,7 @@ Aborting</code></pre>
   <div class="fb"></div>
 </div>
 
-<div class="qc riddle" data-correct="c" data-fb="Beide haben parallel committet, und Git weiß nicht, ob es zusammenführen soll. git config --global pull.rebase false legt das fest, danach git pull wiederholen.">
+<div class="qc riddle" data-correct="c" data-fb="Beide haben parallel committet, und für git pull ist nicht festgelegt, wie die Stände zusammengeführt werden sollen. git config --global pull.rebase false legt das fest; danach git pull wiederholen.">
   <pre><code>hint: You have divergent branches and need to specify how to reconcile them.
 fatal: Need to specify how to reconcile divergent branches.</code></pre>
   <div class="opts">
@@ -1400,7 +1511,7 @@ fatal: Need to specify how to reconcile divergent branches.</code></pre>
   <div class="fb"></div>
 </div>
 
-<div class="qc riddle" data-correct="a" data-fb="Flask ist nur in der virtuellen Umgebung installiert. Entweder ist sie nicht aktiviert (kein (.venv) vor der Eingabezeile), oder nach dem Klonen fehlt pip install -r requirements.txt.">
+<div class="qc riddle" data-correct="a" data-fb="Flask ist nur in der virtuellen Umgebung installiert. Entweder ist die Umgebung nicht aktiviert (kein (.venv) vor der Eingabezeile), oder nach dem Klonen wurde pip install -r requirements.txt nicht ausgeführt.">
   <pre><code>Traceback (most recent call last):
   File "app.py", line 1, in &lt;module&gt;
     from flask import Flask
@@ -1415,7 +1526,7 @@ ModuleNotFoundError: No module named 'flask'</code></pre>
 </div>
 
 <h2><span class="num">18</span>Merge-Konflikt lösen</h2>
-<p class="lead">Ein Merge-Konflikt entsteht, wenn beide Teammitglieder dieselbe Zeile unterschiedlich geändert haben. Git kann nicht wissen, welche Fassung stimmt, und schreibt beide in die Datei: zwischen <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> und <code>=======</code> Ihre Fassung, darunter die Fassung von GitHub. Wählen Sie, was am Ende in der Datei stehen soll. Je 3 Punkte.</p>
+<p class="lead">Ein Merge-Konflikt entsteht, wenn beide Teammitglieder dieselbe Zeile unterschiedlich geändert haben. Git kann nicht beurteilen, welche Fassung richtig ist, und schreibt beide in die Datei: Zwischen <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> und <code>=======</code> steht Ihre Fassung, darunter die Fassung von GitHub. Wählen Sie, was am Ende in der Datei stehen soll. Je 3 Punkte.</p>
 
 <div class="conflict" data-id="k1" data-ok="both">
   <p class="cf-file">README.md</p>
@@ -1431,7 +1542,7 @@ ModuleNotFoundError: No module named 'flask'</code></pre>
     <button type="button" class="btn secondary" data-c="theirs" data-r="## Team&#10;&#10;- Jonas Weber">Fassung von GitHub</button>
     <button type="button" class="btn secondary" data-c="both" data-r="## Team&#10;&#10;- Lena Maier&#10;- Jonas Weber">Beide übernehmen</button>
   </div>
-  <div class="cf-fb" data-mine="Dann fehlt Jonas im Team. Beide haben je einen Namen ergänzt, beide gehören hinein." data-theirs="Dann fehlt Lena im Team. Beide haben je einen Namen ergänzt, beide gehören hinein." data-both="Richtig. Beide Zeilen bleiben, die Markierungen verschwinden. Danach: speichern, git add README.md, git commit."></div>
+  <div class="cf-fb" data-mine="Dann fehlt Jonas in der Teamliste. Beide haben je einen Namen ergänzt, und beide Namen gehören in die Datei." data-theirs="Dann fehlt Lena in der Teamliste. Beide haben je einen Namen ergänzt, und beide Namen gehören in die Datei." data-both="Richtig. Beide Zeilen bleiben erhalten, die Markierungen werden gelöscht. Danach die Datei speichern und git add README.md sowie git commit ausführen."></div>
 </div>
 
 <div class="conflict" data-id="k2" data-ok="mine">
@@ -1447,14 +1558,14 @@ G = 9.18
     <button type="button" class="btn secondary" data-c="theirs" data-r="# Erdbeschleunigung in m/s²&#10;G = 9.18">Fassung von GitHub</button>
     <button type="button" class="btn secondary" data-c="both" data-r="# Erdbeschleunigung in m/s²&#10;G = 9.81&#10;G = 9.18">Beide übernehmen</button>
   </div>
-  <div class="cf-fb" data-mine="Richtig. 9,18 ist ein Zahlendreher. Git kann das nicht wissen; den Konflikt löst immer ein Mensch, der den Inhalt versteht." data-theirs="9,18 m/s² ist ein Zahlendreher. Git übernimmt, was Sie auswählen, auch wenn es falsch ist." data-both="Dann steht G zweimal in der Datei, und Python verwendet den zweiten, falschen Wert. Bei einer Zahl kann nur eine Fassung stimmen."></div>
+  <div class="cf-fb" data-mine="Richtig. 9,18 ist ein Zahlendreher. Git kann das nicht erkennen; einen Konflikt löst immer ein Mensch, der den Inhalt fachlich beurteilen kann." data-theirs="9,18 m/s² ist ein Zahlendreher. Git übernimmt die gewählte Fassung, auch wenn sie fachlich falsch ist." data-both="Dann steht G zweimal in der Datei, und Python verwendet den zweiten, falschen Wert. Bei einem Zahlenwert kann nur eine Fassung richtig sein."></div>
 </div>
 
 <!-- ============================================== G -->
 <div class="part-head" id="check">
   <p class="kicker">Selbstkontrolle</p>
   <h2>Selbstkontrolle</h2>
-  <p>Eine Antwort ist richtig. Nach dem Klick erscheint die Erklärung.</p>
+  <p>Je Frage ist genau eine Antwort richtig. Nach dem Klick erscheint eine Erklärung.</p>
 </div>
 
 <div class="qc" data-correct="a" data-fb="Git läuft lokal und verwaltet die Stände. GitHub speichert Repositories im Netz und regelt, wer darauf zugreifen darf.">
@@ -1468,7 +1579,7 @@ G = 9.18
   <div class="fb"></div>
 </div>
 
-<div class="qc" data-correct="c" data-fb="Ohne git add liegt nichts in der Staging Area. Git meldet „no changes added to commit“ und speichert nichts.">
+<div class="qc" data-correct="c" data-fb="Ohne git add ist die Staging Area leer. Git meldet „no changes added to commit“ und legt keinen Commit an.">
   <p class="q"><small>Staging Area</small>Sie ändern <code>app.py</code> und führen direkt <code>git commit -m "Startseite ergänzt"</code> aus. Was passiert?</p>
   <div class="opts">
     <button type="button" class="opt" data-k="a"><span class="pre">A</span>Die Änderung wird committet und zu GitHub übertragen.</button>
@@ -1479,7 +1590,7 @@ G = 9.18
   <div class="fb"></div>
 </div>
 
-<div class="qc" data-correct="b" data-fb="Ein Commit liegt zunächst nur im lokalen Repository. Erst git push überträgt ihn. Wer nur committet, hat auf GitHub keinen neuen Stand, auch nicht bei der Abgabe.">
+<div class="qc" data-correct="b" data-fb="Ein Commit liegt zunächst nur im lokalen Repository. Erst git push überträgt ihn zu GitHub. Commits, die nie gepusht wurden, fehlen auf GitHub und damit auch im Abgabestand.">
   <p class="q"><small>Commit und Push</small>Sie haben committet. Wo liegt der neue Stand?</p>
   <div class="opts">
     <button type="button" class="opt" data-k="a"><span class="pre">A</span>auf GitHub und auf dem Rechner der Teampartnerin</button>
@@ -1490,7 +1601,7 @@ G = 9.18
   <div class="fb"></div>
 </div>
 
-<div class="qc" data-correct="d" data-fb="Auf GitHub liegt ein Commit, den Sie nicht haben. git pull holt und integriert ihn, danach geht der Push durch. --force würde den Commit der anderen Person überschreiben.">
+<div class="qc" data-correct="d" data-fb="Auf GitHub liegt ein Commit, der in Ihrem lokalen Repository fehlt. git pull lädt ihn herunter und führt ihn mit Ihrem Stand zusammen; danach ist der Push erfolgreich. --force würde den Commit der anderen Person überschreiben.">
   <p class="q"><small>Zusammenarbeit</small><code>git push</code> meldet <code>! [rejected] main -> main (fetch first)</code>. Was tun Sie?</p>
   <div class="opts">
     <button type="button" class="opt" data-k="a"><span class="pre">A</span><code>git push --force</code></button>
@@ -1501,7 +1612,7 @@ G = 9.18
   <div class="fb"></div>
 </div>
 
-<div class="qc" data-correct="a" data-fb="Die venv ist groß, passt nur zum eigenen System und lässt sich aus der requirements.txt neu bauen. Ins Repository gehört die Stückliste, nicht die Umgebung.">
+<div class="qc" data-correct="a" data-fb="Die venv ist groß, funktioniert nur auf dem System, auf dem sie erstellt wurde, und lässt sich aus der requirements.txt neu erzeugen. Ins Repository gehört die Liste der Bibliotheken, nicht die Umgebung selbst.">
   <p class="q"><small>.gitignore</small>Warum gehört der Ordner <code>.venv</code> nicht ins Repository?</p>
   <div class="opts">
     <button type="button" class="opt" data-k="a"><span class="pre">A</span>Er ist systemabhängig und lässt sich aus der <code>requirements.txt</code> neu erzeugen.</button>
@@ -1512,7 +1623,7 @@ G = 9.18
   <div class="fb"></div>
 </div>
 
-<div class="qc" data-correct="c" data-fb="Git verwaltet Dateien. Ein Ordner ohne Datei taucht in keinem Commit auf. Eine kurze Datei im Ordner löst das.">
+<div class="qc" data-correct="c" data-fb="Git verwaltet nur Dateien. Ein Ordner ohne Datei erscheint in keinem Commit. Eine kurze Datei im Ordner behebt das.">
   <p class="q"><small>Git speichert Dateien</small>Der Ordner <code>docs/</code> ist lokal vorhanden, fehlt aber auf GitHub. Warum?</p>
   <div class="opts">
     <button type="button" class="opt" data-k="a"><span class="pre">A</span>GitHub zeigt Ordner erst nach einem Tag an.</button>
@@ -1534,9 +1645,9 @@ G = 9.18
   <div class="fb"></div>
 </div>
 
-<div class="note-box"><p><b>Ihr Ergebnis auf dieser Seite:</b> <span id="final-score"></span></p><p>Die Punkte zählen nicht für die Note. Sie gehen beim Neuladen der Seite verloren.</p></div>
+<div class="note-box no-print"><p><b>Ihr Ergebnis auf dieser Seite:</b> <span id="final-score"></span></p><p>Die Punkte fließen nicht in die Note ein und werden beim Neuladen der Seite zurückgesetzt.</p></div>
 
-<details>
+<details class="no-print">
   <summary>Prompt für die Mentimeter-KI</summary>
   <div class="details-body">
 <pre class="cp"><code>Erstelle ein Quiz mit 6 Fragen für Studierende im 1. Semester Bauingenieurwesen.
@@ -1550,7 +1661,7 @@ keine Fangfragen.</code></pre>
 </details>
 
 <h3>Ausblick</h3>
-<p>Mi 02.12.: Betreuung 01 in Zeitfenstern. Mitbringen: Konzept mit Zielen und User Flow, Repository mit Einladung an <code>profhofmann</code>, je Thema ein Testfall von Hand gerechnet. Mo 07.12.: VL09 Oberflächen entwerfen.</p>
+<p>Mi 02.12.: Betreuung 01 in Zeitfenstern. Mitzubringen sind das Konzept mit Zielen und User Flow, das Repository mit Einladung an <code>profhofmann</code> und je Thema ein von Hand gerechneter Testfall. Mo 07.12.: VL09 „Oberflächen entwerfen“.</p>
 
 </main>
 
@@ -1639,19 +1750,19 @@ keine Fangfragen.</code></pre>
   (function () {
     var fb = document.getElementById("chaos-fb");
     var txt = [
-      "Das älteste Datum. Hier fehlen mindestens drei Wochen Arbeit.",
-      "Danach kamen noch fünf weitere Dateien. Ob „neu“ noch stimmt, weiß niemand.",
-      "„final“ vom 16.11. Danach wurde aber noch dreimal gespeichert.",
-      "Lenas Fassung. Hat Jonas sie danach übernommen oder an seiner alten weitergeschrieben?",
+      "Die Datei mit dem ältesten Datum. In ihr fehlen mindestens drei Wochen Arbeit.",
+      "Danach sind noch fünf weitere Dateien entstanden. Ob die Bezeichnung „neu“ noch zutrifft, ist nicht erkennbar.",
+      "„final“ vom 16.11. Danach wurden aber noch mehrere Fassungen gespeichert.",
+      "Lenas Fassung. Hat Jonas sie danach übernommen oder an seiner eigenen Fassung weitergearbeitet?",
       "„wirklich final“. Stammt sie von Lena oder von Jonas? Enthält sie Lenas Korrektur?",
-      "Das neueste Datum hat eine Datei, die laut Namen alt ist. Vielleicht hat sie nur jemand geöffnet und gespeichert.",
-      "Das neueste Datum. Die Datei kam per Messenger, der Browser hat „(1)“ angehängt, weil es den Namen schon gab. Wessen Stand ist das?"
+      "Laut Name eine alte Fassung, trotzdem mit einem späten Datum. Möglicherweise wurde sie nur geöffnet und erneut gespeichert.",
+      "Die Datei mit dem neuesten Datum. Sie wurde per Messenger verschickt; der Browser hat beim Herunterladen „(1)“ angehängt, weil der Dateiname bereits existierte. Von wem stammt dieser Stand?"
     ];
     document.querySelectorAll("#chaos button").forEach(function (bt) {
       bt.addEventListener("click", function () {
         document.querySelectorAll("#chaos button").forEach(function (x) { x.classList.remove("sel"); });
         bt.classList.add("sel");
-        fb.innerHTML = "<p>" + txt[+bt.dataset.f] + "</p><p><b>Eine sichere Antwort gibt es nicht.</b> Dateiname und Datum sagen nicht, welcher Stand der richtige ist.</p>";
+        fb.innerHTML = "<p>" + txt[+bt.dataset.f] + "</p><p><b>Eine sichere Antwort gibt es nicht.</b> Weder Dateiname noch Datum zeigen zuverlässig, welcher Stand der richtige ist.</p>";
         document.getElementById("chaos-git").hidden = false;
       });
     });
@@ -1662,8 +1773,8 @@ keine Fangfragen.</code></pre>
     var names = ["Development", "Staging", "Demo", "Production"];
     var why = [
       "Development: Die Software läuft nur auf dem eigenen Rechner.",
-      "Staging: geprüft von ausgewählten Personen, bevor alle sie bekommen.",
-      "Demo: ein stabiler Stand zum Vorführen.",
+      "Staging: Ausgewählte Personen testen die Software, bevor sie allen Nutzern zur Verfügung steht.",
+      "Demo: ein stabiler Stand, der für eine Vorführung vorbereitet ist.",
       "Production: Die Software ist für alle Nutzer erreichbar."
     ];
     document.querySelectorAll("#stages .stage-row").forEach(function (row, ri) {
@@ -1679,12 +1790,13 @@ keine Fangfragen.</code></pre>
           bx.querySelectorAll("button").forEach(function (x, j) { x.disabled = true; if (j === +row.dataset.ok) x.classList.add("ok"); });
           if (!ok) bt.classList.add("bad");
           fb.className = "stage-fb " + (ok ? "ok" : "no");
-          fb.textContent = (ok ? "Richtig. " : "Nicht ganz. ") + why[+row.dataset.ok] + (ri === 4 ? " Genau dafür gibt es die Stufen davor." : "");
+          fb.textContent = (ok ? "Richtig. " : "Nicht richtig. ") + why[+row.dataset.ok] + (ri === 4 ? " Solche Fehler sollen die vorherigen Stufen abfangen." : "");
           Score.award("st" + ri, ok ? 1 : 0);
         });
         bx.appendChild(bt);
       });
       row.appendChild(bx); row.appendChild(fb);
+      var ps = document.createElement("p"); ps.className = "print-only loesung"; ps.textContent = "Lösung: " + why[+row.dataset.ok]; row.appendChild(ps);
     });
   })();
 
@@ -1723,13 +1835,16 @@ keine Fangfragen.</code></pre>
   // ---------- Commit-Nachrichten ----------
   document.querySelectorAll(".msg-row").forEach(function (row, ri) {
     Score.reg(1);
+    var vd = document.createElement("span"); var gut = row.dataset.ok === "1";
+    vd.className = "print-only verdict " + (gut ? "gut" : "schwach"); vd.textContent = gut ? "gut" : "schwach";
+    row.insertBefore(vd, row.querySelector(".why"));
     row.querySelectorAll("button").forEach(function (b) {
       b.addEventListener("click", function () {
         var ok = b.dataset.v === row.dataset.ok;
         Score.award("msg" + ri, ok ? 1 : 0);
         row.classList.remove("ok", "no");
         row.classList.add("done", ok ? "ok" : "no");
-        row.querySelector(".why").textContent = (ok ? "Richtig. " : "Nicht ganz. ") + row.querySelector(".why").textContent.replace(/^(Richtig\. |Nicht ganz\. )/, "");
+        row.querySelector(".why").textContent = (ok ? "Richtig. " : "Nicht richtig. ") + row.querySelector(".why").textContent.replace(/^(Richtig\. |Nicht richtig\. )/, "");
       });
     });
   });
@@ -1740,6 +1855,11 @@ keine Fangfragen.</code></pre>
     Score.reg(2);
     var fb = qc.querySelector(".fb");
     var opts = qc.querySelectorAll(".opt");
+    var richtig = qc.querySelector('.opt[data-k="' + qc.dataset.correct + '"]');
+    if (richtig) richtig.classList.add("ist-richtig");
+    var pl = document.createElement("div"); pl.className = "print-only loesung";
+    pl.innerHTML = "<b>Lösung " + qc.dataset.correct.toUpperCase() + ".</b> " + esc(qc.dataset.fb);
+    qc.appendChild(pl);
     opts.forEach(function (o) {
       o.addEventListener("click", function () {
         var ok = o.dataset.k === qc.dataset.correct;
@@ -1812,6 +1932,11 @@ keine Fangfragen.</code></pre>
   var render = function () { mdOut.innerHTML = md(mdIn.value); };
   mdIn.addEventListener("input", render);
   render();
+  (function () {
+    var box = document.querySelector(".md"), pm = document.createElement("pre");
+    pm.className = "print-only"; pm.innerHTML = "<code>" + esc(mdIn.defaultValue) + "</code>";
+    box.parentNode.insertBefore(pm, box.nextSibling);
+  })();
   document.getElementById("md-copy").addEventListener("click", function () { copyText(mdIn.value, this); });
 
 
@@ -1829,6 +1954,9 @@ keine Fangfragen.</code></pre>
     var tries = 0;
     var answers = (ty.dataset.a || "").split("|").filter(Boolean);
     var rx = ty.dataset.rx ? new RegExp(ty.dataset.rx, "i") : null;
+    var sol = document.createElement("p"); sol.className = "print-only loesung";
+    sol.innerHTML = "Lösung: <code>" + esc(rx ? 'git commit -m "Auflager-Modul angelegt"' : answers[0]) + "</code>";
+    ty.appendChild(sol);
     function check() {
       if (ty.classList.contains("solved")) return;
       var v = norm(inp.value);
@@ -1838,17 +1966,17 @@ keine Fangfragen.</code></pre>
       if (ok) {
         var p = tries === 1 ? 3 : tries === 2 ? 2 : 1;
         ty.classList.add("solved"); inp.readOnly = true;
-        res.className = "res ok"; res.textContent = "Richtig. +" + p + (p === 1 ? " Punkt" : " Punkte") + (/[„“”‚‘’]/.test(inp.value) ? " Im Terminal aber gerade Anführungszeichen \" verwenden, die Handy-Tastatur setzt typografische." : "");
+        res.className = "res ok"; res.textContent = "Richtig. +" + p + (p === 1 ? " Punkt" : " Punkte") + (/[„“”‚‘’]/.test(inp.value) ? " Verwenden Sie im Terminal gerade Anführungszeichen (\"). Die Smartphone-Tastatur setzt typografische Anführungszeichen." : "");
         Score.award(id, p);
       } else {
         res.className = "res no";
-        res.innerHTML = "Noch nicht. Tipp: " + ty.dataset.tip;
+        res.innerHTML = "Noch nicht richtig. Hinweis: " + ty.dataset.tip;
         if (tries >= 2 && !res.querySelector(".show")) {
           var sh = document.createElement("button"); sh.type = "button"; sh.className = "show"; sh.textContent = "Lösung zeigen";
           sh.addEventListener("click", function () {
             ty.classList.add("solved"); inp.readOnly = true;
             inp.value = rx ? 'git commit -m "Auflager-Modul angelegt"' : answers[0];
-            res.className = "res"; res.textContent = "Lösung, ohne Punkte.";
+            res.className = "res"; res.textContent = "Lösung angezeigt, keine Punkte.";
             Score.award(id, 0);
           });
           res.appendChild(sh);
@@ -1861,20 +1989,24 @@ keine Fangfragen.</code></pre>
   // ---------- Ins Repository oder nicht ----------
   (function () {
     var items = [
-      ["app.py", "Startdatei der Anwendung", 1, "Ihr Code. Genau dafür ist das Repository da."],
-      [".venv/", "Ordner der virtuellen Umgebung", 0, "Groß, systemabhängig und aus der requirements.txt neu erzeugbar."],
-      ["requirements.txt", "Liste der Bibliotheken", 1, "Die Stückliste braucht jeder, der das Projekt auf einem anderen Rechner startet."],
-      ["__pycache__/", "von Python beim Start erzeugt", 0, "Entsteht bei jedem Start neu und gehört in die .gitignore."],
-      [".gitignore", "Liste der ignorierten Dateien", 1, "Die .gitignore selbst gehört ins Repository, sonst fehlen die Regeln bei der Teampartnerin."],
-      [".env", "enthält einen API-Schlüssel", 0, "Zugangsdaten nie ins Repository, auch nicht in ein privates. Was einmal committet ist, bleibt in der Historie."],
-      ["README.md", "Anleitung zum Projekt", 1, "Pflicht laut Aufgabenblatt und das Erste, was man auf GitHub sieht."],
-      ["auflager_alt.py", "Sicherungskopie von gestern", 0, "Löschen. Den alten Stand hat Git in der Historie."],
-      ["docs/startseite.png", "Bildschirmfoto für die README", 1, "Die README bindet das Bild ein. Fehlt es im Repository, zeigt GitHub ein kaputtes Bild."],
+      ["app.py", "Startdatei der Anwendung", 1, "Ihr Quellcode. Für ihn ist das Repository gedacht."],
+      [".venv/", "Ordner der virtuellen Umgebung", 0, "Der Ordner ist groß, systemabhängig und lässt sich aus der requirements.txt neu erzeugen."],
+      ["requirements.txt", "Liste der Bibliotheken", 1, "Wer das Projekt auf einem anderen Rechner starten will, benötigt diese Liste."],
+      ["__pycache__/", "von Python automatisch erzeugt", 0, "Python legt den Ordner beim Ausführen selbst an; er gehört in die .gitignore."],
+      [".gitignore", "Liste der ignorierten Dateien", 1, "Die .gitignore selbst gehört ins Repository, damit die Regeln auch bei der Teampartnerin gelten."],
+      [".env", "enthält einen API-Schlüssel", 0, "Zugangsdaten gehören nie ins Repository, auch nicht in ein privates. Was einmal committet wurde, bleibt in der Historie erhalten."],
+      ["README.md", "Anleitung zum Projekt", 1, "Die README ist laut Aufgabenblatt Pflicht, und GitHub zeigt sie auf der Startseite des Repositorys an."],
+      ["auflager_alt.py", "Sicherungskopie von gestern", 0, "Die Kopie kann gelöscht werden. Den alten Stand enthält bereits die Git-Historie."],
+      ["docs/startseite.png", "Bildschirmfoto für die README", 1, "Die README bindet das Bild ein. Fehlt die Datei im Repository, zeigt GitHub an dieser Stelle nur einen Platzhalter."],
       [".DS_Store", "legt macOS in jedem Ordner an", 0, "Systemdatei ohne Bezug zum Projekt."],
-      ["test_themen.py", "Testfälle ohne Oberfläche", 1, "Teil der Projektstruktur laut Aufgabenblatt; damit wird die Validierung nachvollziehbar."],
-      ["Team07_Zugangsdaten.txt", "GitHub-Passwort als Notiz", 0, "Gehört nirgendwohin, schon gar nicht ins Repository."]
+      ["test_themen.py", "Testfälle ohne Oberfläche", 1, "Die Datei gehört laut Aufgabenblatt zur Projektstruktur und macht die Validierung nachvollziehbar."],
+      ["Team07_Zugangsdaten.txt", "GitHub-Passwort als Notiz", 0, "Passwörter gehören in einen Passwortmanager, keinesfalls ins Repository."]
     ];
     items.forEach(function () { Score.reg(1); });
+    var soPrint = document.createElement("div"); soPrint.className = "print-only";
+    soPrint.innerHTML = '<table class="so-table"><tr><th>Datei</th><th>Beschreibung</th><th>Lösung</th><th>Begründung</th></tr>' +
+      items.map(function (it) { return "<tr><td><code>" + esc(it[0]) + "</code></td><td>" + esc(it[1]) + "</td><td><b>" + (it[2] ? "ins Repository" : "nicht ins Repository") + "</b></td><td>" + esc(it[3]) + "</td></tr>"; }).join("") + "</table>";
+    var soList = document.getElementById("so-list"); soList.parentNode.insertBefore(soPrint, soList);
     var i = 0, streak = 0, best = 0, right = 0, locked = false, answers = [];
     var card = document.getElementById("so-card"), fb = document.getElementById("so-fb");
     function show() {
@@ -1899,7 +2031,7 @@ keine Fangfragen.</code></pre>
       if (locked || i >= items.length) return;
       var it = items[i], ok = v === it[2];
       fb.className = "sorter-fb " + (ok ? "ok" : "no");
-      fb.textContent = (ok ? "Richtig. " : "Falsch, " + (it[2] ? "gehört ins Repository. " : "gehört nicht ins Repository. ")) + it[3];
+      fb.textContent = (ok ? "Richtig. " : "Falsch: Die Datei gehört " + (it[2] ? "ins Repository. " : "nicht ins Repository. ")) + it[3];
       answers[i] = v;
       if (ok) { right++; streak++; if (streak > best) best = streak; } else streak = 0;
       Score.award("so" + i, ok ? 1 : 0);
@@ -1940,10 +2072,13 @@ keine Fangfragen.</code></pre>
       });
     }
     build();
+    var po = document.createElement("div"); po.className = "print-only order-print";
+    po.innerHTML = "<h4>" + esc(src.dataset.title) + "</h4><ol>" + steps.slice().sort(function (a, b) { return a.i - b.i; }).map(function (s) { return "<li>" + esc(s.t) + "</li>"; }).join("") + "</ol>";
+    box.parentNode.insertBefore(po, box.nextSibling);
     box.querySelectorAll(".order-act .btn")[0].addEventListener("click", function () {
       if (done) return;
       var placed = seq.querySelectorAll(".it");
-      if (placed.length < steps.length) { res.textContent = "Erst alle " + steps.length + " Schritte anordnen."; return; }
+      if (placed.length < steps.length) { res.textContent = "Ordnen Sie zuerst alle " + steps.length + " Schritte an."; return; }
       checks++;
       var n = 0;
       placed.forEach(function (b, k) { var ok = +b.dataset.i === k; b.classList.toggle("ok", ok); b.classList.toggle("bad", !ok); if (ok) n++; });
@@ -1953,7 +2088,7 @@ keine Fangfragen.</code></pre>
         res.textContent = "Alles richtig. +" + p + " Punkte";
         Score.award(id, p);
       } else {
-        res.textContent = n + " von " + steps.length + " an der richtigen Stelle. Rote Schritte anklicken und neu einordnen.";
+        res.textContent = n + " von " + steps.length + " Schritten stehen an der richtigen Stelle. Klicken Sie die rot markierten Schritte an und ordnen Sie sie neu ein.";
       }
     });
     box.querySelectorAll(".order-act .btn")[1].addEventListener("click", function () { if (!done) build(); });
@@ -1964,6 +2099,10 @@ keine Fangfragen.</code></pre>
     var id = cf.dataset.id; Score.reg(3);
     var fb = cf.querySelector(".cf-fb");
     var out = document.createElement("div"); out.className = "cf-res"; cf.appendChild(out);
+    var okBtn = cf.querySelector('.cf-btns button[data-c="' + cf.dataset.ok + '"]');
+    var pc = document.createElement("div"); pc.className = "print-only loesung";
+    pc.innerHTML = "<p><b>Lösung: " + esc(okBtn.textContent) + ".</b> " + esc(fb.dataset[cf.dataset.ok]) + '</p><pre><code>' + esc(okBtn.dataset.r) + "</code></pre>";
+    cf.appendChild(pc);
     var tries = 0;
     cf.querySelectorAll(".cf-btns button").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -1972,7 +2111,7 @@ keine Fangfragen.</code></pre>
         var ok = b.dataset.c === cf.dataset.ok;
         fb.className = "cf-fb " + (ok ? "ok" : "no");
         fb.textContent = fb.dataset[b.dataset.c];
-        out.innerHTML = '<p class="cf-file">Datei danach:</p><pre><code>' + esc(b.dataset.r) + "</code></pre>";
+        out.innerHTML = '<p class="cf-file">Inhalt der Datei danach:</p><pre><code>' + esc(b.dataset.r) + "</code></pre>";
         if (ok) Score.award(id, tries === 1 ? 3 : 1);
       });
     });
@@ -2029,9 +2168,9 @@ keine Fangfragen.</code></pre>
     S.files.forEach(function (f, i) {
       var st = state(f);
       var label = { clean: "unverändert", mod: "geändert", new: "neu", ign: "ignoriert", stg: "bereitgestellt" }[st];
-      if (f.staged !== null && f.work !== f.staged) label = "geändert nach add";
+      if (f.staged !== null && f.work !== f.staged) label = "nach add geändert";
       var d = document.createElement("div"); d.className = "file";
-      d.innerHTML = '<span class="nm" title="' + esc(f.n) + '">' + esc(f.n) + '</span><span class="tag ' + (label === "geändert nach add" ? "mod" : st) + '">' + label + "</span>";
+      d.innerHTML = '<span class="nm" title="' + esc(f.n) + '">' + esc(f.n) + '</span><span class="tag ' + (label === "nach add geändert" ? "mod" : st) + '">' + label + "</span>";
       if (!f.venv) {
         var b = document.createElement("button"); b.type = "button"; b.textContent = "ändern";
         b.addEventListener("click", function () { f.work++; out('<span class="note"># ' + esc(f.n) + " in VS Code bearbeitet und gespeichert</span>"); draw(); });
@@ -2086,8 +2225,8 @@ keine Fangfragen.</code></pre>
         if (f.work !== base || (f.head === null && f.staged === null)) { f.staged = f.work; n++; }
       });
       if (!ignoreBox.checked) mission("m4");
-      if (!ignoreBox.checked) out('<span class="err"># Ohne Eintrag in .gitignore wurden auch die 1.284 Dateien der .venv bereitgestellt.\n# Mit dem nächsten Commit landen sie im Repository.</span>');
-      if (!n) out('<span class="note"># keine Ausgabe: es gab nichts bereitzustellen</span>');
+      if (!ignoreBox.checked) out('<span class="err"># Ohne Eintrag in .gitignore wurden auch die 1.284 Dateien der .venv bereitgestellt.\n# Der nächste Commit nimmt sie ins Repository auf.</span>');
+      if (!n) out('<span class="note"># keine Ausgabe: Es gab keine Änderungen zum Bereitstellen.</span>');
       draw();
     },
     commit: function () {
@@ -2106,7 +2245,7 @@ keine Fangfragen.</code></pre>
           ml.push("\nno changes added to commit (use \"git add\" and/or \"git commit -a\")");
           out(esc(ml.join("\n")));
         } else { out("On branch main\nnothing to commit, working tree clean"); }
-        if (dirty) { out('<span class="note"># Vor dem Commit fehlt git add.</span>'); mission("m2"); }
+        if (dirty) { out('<span class="note"># Vor dem Commit wurde git add nicht ausgeführt.</span>'); mission("m2"); }
         return;
       }
       var venvIn = stg.some(function (f) { return f.venv; });
@@ -2115,8 +2254,8 @@ keine Fangfragen.</code></pre>
       stg.forEach(function (f) { f.head = f.staged; f.staged = null; });
       S.local.push(c);
       out("[main " + c.h + "] " + esc(m) + "\n " + cnt + " file" + (cnt > 1 ? "s" : "") + " changed");
-      if (venvIn) out('<span class="err"># Die .venv ist jetzt im Repository. Abhilfe: Eintrag in .gitignore, dann git rm -r --cached .venv</span>');
-      if (weak.test(m)) out('<span class="note"># Commit gespeichert. Die Nachricht sagt später aber nicht, was sich geändert hat.</span>');
+      if (venvIn) out('<span class="err"># Die .venv ist jetzt im Repository. Behebung: Eintrag in .gitignore, dann git rm -r --cached .venv</span>');
+      if (weak.test(m)) out('<span class="note"># Commit gespeichert. Die Nachricht beschreibt die Änderung aber nicht.</span>');
       msgIn.value = "";
       draw();
     },
@@ -2159,7 +2298,7 @@ keine Fangfragen.</code></pre>
         var mc = { h: hash(), msg: "Merge branch 'main' of " + URL.replace(/\.git$/, ""), who: "Sie", merge: true };
         S.local.push(mc); S.merged = true;
         out("Merge made by the 'ort' strategy.\n " + missing.map(function (c) { return c.file; }).join("\n "));
-        out('<span class="note"># Beide Stände sind zusammengeführt. Jetzt geht git push durch.</span>');
+        out('<span class="note"># Beide Stände sind zusammengeführt. Jetzt ist git push möglich.</span>');
       } else {
         out("Updating " + oldHead + ".." + S.local[S.local.length - 1].h + "\nFast-forward\n " + missing.map(function (c) { return c.file; }).join("\n "));
       }
@@ -2195,6 +2334,40 @@ keine Fangfragen.</code></pre>
   ignoreBox.addEventListener("change", function () { draw(); out('<span class="note"># .gitignore ' + (ignoreBox.checked ? "enthält" : "enthält nicht mehr") + " die Zeile .venv/</span>"); });
   init();
 
+
+  // ---------- Druckfassung und PDF ----------
+  (function () {
+    // Unbeschriftete Befehlsblöcke für den Druck mit dem Betriebssystem kennzeichnen
+    document.querySelectorAll(".pre-wrap[data-os]").forEach(function (w) {
+      var prev = w.previousElementSibling;
+      if (prev && prev.classList.contains("os-label")) return;
+      var l = document.createElement("p");
+      l.className = "os-label print-only";
+      l.textContent = w.dataset.os === "win" ? "Windows (PowerShell)" : "macOS (Terminal)";
+      w.parentNode.insertBefore(l, w);
+    });
+    // Beim Drucken alle aufklappbaren Abschnitte öffnen, danach den alten Zustand herstellen
+    var offen = null;
+    function vorbereiten(an) {
+      var ds = document.querySelectorAll("main details");
+      if (an && !offen) {
+        offen = [];
+        ds.forEach(function (d) { offen.push(d.open); d.open = true; });
+      } else if (!an && offen) {
+        ds.forEach(function (d, i) { d.open = offen[i]; });
+        offen = null;
+      }
+    }
+    window.vlDruckvorbereitung = vorbereiten;
+    window.addEventListener("beforeprint", function () { vorbereiten(true); });
+    window.addEventListener("afterprint", function () { vorbereiten(false); });
+    // Lokal geöffnete Datei: Druckdialog statt Download
+    var pdf = document.getElementById("pdf");
+    if (pdf) pdf.addEventListener("click", function (e) {
+      if (location.protocol === "file:") { e.preventDefault(); window.print(); }
+    });
+  })();
+
   // ---------- Bearbeitungsmodus (Aufruf mit ?bearbeiten) ----------
   if (EDIT) (function () {
     body.classList.add("editing");
@@ -2219,7 +2392,7 @@ keine Fangfragen.</code></pre>
       attrBox(f, "data-both", "Rückmeldung „Beide übernehmen“");
     });
 
-    var skip = "#sim-work, #sim-stage, #sim-local, #sim-remote, #sim-term, .order-box, .sorter, .res, .cf-res, #md-out, .scorebox, .edit-bar, .copy, .opts .pre, #final-score, .progress, #cl-count";
+    var skip = ".print-only, #sim-work, #sim-stage, #sim-local, #sim-remote, #sim-term, .order-box, .sorter, .res, .cf-res, #md-out, .scorebox, .edit-bar, .copy, .opts .pre, #final-score, .progress, #cl-count";
     var sel = "h1, h2, h3, h4, p, li, td, th, summary, label, .why, pre, .edit-attr, .stage-tag, .folder > div, .area h4, .arrows span, .goal h4, .msg-row code, .opt-t";
     document.querySelectorAll("main .opt").forEach(function (bt) {
       var d = document.createElement("div");

@@ -4,5 +4,14 @@ Lernmaterial zum Modul M5 Programmieren (BD1), THWS, Fakultät Architektur und B
 
 ## Seiten
 
-- [VL02 / VL02.1 Lernzielkontrolle](https://profhofmann.github.io/m5-programmieren/vl02_quiz.html)
-- [VL08 Vom Konzept zum Repository](https://profhofmann.github.io/m5-programmieren/vl08_repository.html): Git und GitHub, venv, requirements.txt, .gitignore, README
+- [VL02 / VL02.1 Lernzielkontrolle](https://profhofmann.github.io/m5-programmieren/vl02_quiz.html) · [PDF](https://profhofmann.github.io/m5-programmieren/pdf/vl02_quiz.pdf)
+- [VL08 Vom Konzept zum Repository](https://profhofmann.github.io/m5-programmieren/vl08_repository.html): Git und GitHub, venv, requirements.txt, .gitignore, README · [PDF](https://profhofmann.github.io/m5-programmieren/pdf/vl08_repository.pdf)
+
+## PDF-Fassungen
+
+Jede Seite hat in der Kopfleiste einen Button „PDF“. Er lädt die Druckfassung aus dem Ordner `pdf/` herunter; bei den Übungen sind dort die Lösungen eingetragen. Nach einer inhaltlichen Änderung werden die PDFs neu erzeugt:
+
+```
+pip install playwright
+python werkzeuge/pdf_erzeugen.py
+```
