@@ -6,6 +6,7 @@ Lernmaterial zum Modul M5 Programmieren (BD1), THWS, Fakultät Architektur und B
 
 - [VL02 / VL02.1 Lernzielkontrolle](https://profhofmann.github.io/m5-programmieren/vl02_quiz.html) · [PDF](https://profhofmann.github.io/m5-programmieren/pdf/vl02_quiz.pdf)
 - [VL08 Vom Konzept zum Repository](https://profhofmann.github.io/m5-programmieren/vl08_repository.html): Git und GitHub, venv, requirements.txt, .gitignore, README · [PDF](https://profhofmann.github.io/m5-programmieren/pdf/vl08_repository.pdf)
+- [VL09 Oberflächen entwerfen](https://profhofmann.github.io/m5-programmieren/vl09_oberflaechen.html): Frontend und Backend, UI-Begriffe, Interaktionsprinzipien, Wireframe, Mockup und Prototyp, Bewertungsmatrix · [PDF](https://profhofmann.github.io/m5-programmieren/pdf/vl09_oberflaechen.pdf)
 
 ## PDF-Fassungen
 
