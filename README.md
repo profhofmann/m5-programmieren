@@ -16,3 +16,7 @@ Jede Seite hat in der Kopfleiste einen Button „PDF“. Er lädt die Druckfassu
 pip install playwright
 python werkzeuge/pdf_erzeugen.py
 ```
+
+## Menü „Vorlesungen“
+
+Jede Seite bindet `vl-menu.js` ein. Die Datei enthält die Liste aller Seiten und erzeugt daraus das Menü in der Kopfleiste. Für eine neue Seite wird dort ein Eintrag ergänzt und die Seite bindet im `<head>` die Zeile `<script src="vl-menu.js" defer></script>` ein.
