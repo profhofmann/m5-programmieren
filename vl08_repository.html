@@ -687,6 +687,8 @@
     .stage-tag + p { break-after: avoid; page-break-after: avoid; }
     h2 + .lead, h3 + .lead { break-after: avoid; page-break-after: avoid; }
   }
+  /* Sprungziele nicht unter der fixierten Kopfleiste verstecken */
+  html { scroll-padding-top: calc(var(--bar-h, 100px) + 12px); }
 </style>
 </head>
 <body class="os-win">
@@ -2480,6 +2482,18 @@ keine Fangfragen.</code></pre>
     });
   })();
 })();
+</script>
+<script>
+  // Höhe der Kopfleiste für die Sprungziele des Menüs
+  (function () {
+    var bar = document.querySelector(".topbar"); if (!bar) return;
+    function setBar() { document.documentElement.style.setProperty("--bar-h", bar.offsetHeight + "px"); }
+    setBar();
+    window.addEventListener("resize", setBar);
+    if (location.hash && document.querySelector(location.hash)) {
+      setTimeout(function () { document.querySelector(location.hash).scrollIntoView(); }, 0);
+    }
+  })();
 </script>
 </body>
 </html>

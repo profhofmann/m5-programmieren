@@ -522,6 +522,9 @@
     h2 + .lead, h3 + .lead { break-after: avoid; page-break-after: avoid; }
   }
 
+  /* Sprungziele nicht unter der fixierten Kopfleiste verstecken */
+  html { scroll-padding-top: calc(var(--bar-h, 100px) + 12px); }
+
   /* ================= Ergänzungen VL09 ================= */
   .src { font-size: 0.82rem; color: var(--muted); margin: 0.4rem 0 1rem; }
   .src a { color: var(--thws-navy); }
@@ -1979,6 +1982,17 @@ Sprache Deutsch, sachlich, keine Fangfragen.</code></pre>
       },
       has: function (id) { return got.hasOwnProperty(id); }
     };
+  })();
+
+  // Höhe der Kopfleiste für die Sprungziele des Menüs
+  (function () {
+    var bar = document.querySelector(".topbar");
+    function setBar() { document.documentElement.style.setProperty("--bar-h", bar.offsetHeight + "px"); }
+    setBar();
+    window.addEventListener("resize", setBar);
+    if (location.hash && document.querySelector(location.hash)) {
+      setTimeout(function () { document.querySelector(location.hash).scrollIntoView(); }, 0);
+    }
   })();
 
   var EDIT = /bearbeiten/.test(location.search + location.hash);
