@@ -20,6 +20,7 @@ SEITEN = {
     "vl02_quiz.html": "VL02 und VL02.1 · Lernzielkontrolle",
     "vl08_repository.html": "VL08 · Vom Konzept zum Repository",
     "vl09_oberflaechen.html": "VL09 · Oberflächen entwerfen",
+    "ue_projektbriefing.html": "Übung · Vom Wireframe zum Projektbriefing",
 }
 
 KOPF = """<div style="width:100%;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:7.5px;color:#64748B;

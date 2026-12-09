@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Übung Vom Wireframe zum Projektbriefing · Programmieren</title>
+<meta name="description" content="Übung im Modul M5 Programmieren, THWS: einen Wireframe für eine KI in Worte fassen, ein Projektbriefing als Datei AGENTS.md schreiben und prüfen, was das eigene KI-Werkzeug kann.">
+<script src="vl-menu.js" defer></script>
+<style>
+  :root {
+    --thws-orange: #FF6A00;
+    --thws-orange-hover: #D95A00;
+    --thws-navy: #002B49;
+    --thws-navy-dark: #001A2C;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --text: #0F172A;
+    --muted: #475569;
+    --border: #E2E8F0;
+    --success: #10B981;
+    --success-bg: #ECFDF5;
+    --success-text: #065F46;
+    --error: #EF4444;
+    --amber: #F59E0B;
+    --amber-bg: #FFFBEB;
+    --amber-border: #FDE68A;
+    --blue-bg: #F0F7FF;
+    --blue-border: #BAE6FD;
+    --radius: 12px;
+    --shadow: 0 4px 20px -2px rgba(0, 43, 73, 0.08);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: calc(var(--bar-h, 100px) + 12px); }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+  }
+  code, pre { font-family: var(--mono); }
+  code { background: #EEF2F7; padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
+  pre {
+    background: var(--thws-navy-dark);
+    color: #E2E8F0;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    margin: 0.75rem 0;
+    white-space: pre-wrap;
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  pre .ph { color: #FDE68A; }
+  a { color: var(--thws-navy); }
+
+  /* Layout */
+  .brandband { background: #fff; border-bottom: 1px solid var(--border); }
+  .brandband-inner {
+    max-width: 1040px; margin: 0 auto; padding: 0.75rem 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  }
+  .brandband img { height: 84px; width: auto; display: block; }
+  .brandband .module { text-align: right; font-size: 0.85rem; color: var(--muted); line-height: 1.35; }
+  .brandband .module b { display: block; color: var(--thws-navy); font-size: 0.95rem; }
+  @media (max-width: 560px) { .brandband img { height: 48px; } .brandband .module { display: none; } }
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--thws-navy);
+    color: #fff;
+    border-bottom: 4px solid var(--thws-orange);
+  }
+  .topbar-inner {
+    max-width: 1040px; margin: 0 auto; padding: 0.6rem 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  }
+  .topbar .brand { font-weight: 700; letter-spacing: 0.3px; font-size: 0.95rem; }
+  .topbar .brand span { color: #94A3B8; font-weight: 500; }
+  .topbar nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+  .topbar nav a {
+    color: #fff; text-decoration: none; font-size: 0.85rem; font-weight: 600;
+    padding: 0.3rem 0.7rem; border-radius: 6px;
+  }
+  .topbar nav a:hover { background: rgba(255,255,255,0.12); }
+  .topbar .tools { display: flex; gap: 0.35rem; align-items: center; }
+  .topbar .tools button {
+    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 6px; padding: 0.25rem 0.6rem; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  }
+  .topbar .tools button.on { background: var(--thws-orange); border-color: var(--thws-orange); }
+  .topbar .tools a.pdf-btn {
+    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid var(--thws-orange);
+    border-radius: 6px; padding: 0.25rem 0.6rem; font-size: 0.8rem; font-weight: 600; text-decoration: none; white-space: nowrap;
+  }
+  .topbar .tools a.pdf-btn:hover { background: var(--thws-orange); }
+
+  main { max-width: 1040px; margin: 0 auto; padding: 1.5rem 16px 4rem; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--thws-navy) 0%, var(--thws-navy-dark) 100%);
+    color: #fff;
+    padding: 2.25rem 2rem;
+    border-radius: var(--radius);
+    border-left: 6px solid var(--thws-orange);
+    box-shadow: var(--shadow);
+    margin-bottom: 2rem;
+  }
+  .hero .kicker { text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.75rem; color: #FFB380; font-weight: 700; margin: 0 0 0.5rem; }
+  .hero h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 3.5vw, 2.3rem); line-height: 1.15; }
+  .hero p { color: #CBD5E1; margin: 0.4rem 0; max-width: 70ch; }
+  .hero .meta { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.25rem; font-size: 0.85rem; color: #94A3B8; }
+  .hero .meta > div { max-width: 30ch; }
+  .hero .meta b { color: #fff; display: block; font-size: 0.95rem; }
+
+  h2 {
+    color: var(--thws-navy);
+    font-size: 1.5rem;
+    margin: 2.75rem 0 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 3px solid var(--thws-orange);
+  }
+  h3 { color: var(--thws-navy); font-size: 1.15rem; margin: 1.75rem 0 0.5rem; }
+  .part-head {
+    margin: 3rem 0 1rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 6px solid var(--thws-orange);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .part-head .kicker { text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.72rem; color: var(--thws-orange); font-weight: 700; margin: 0; }
+  .part-head h2 { border: none; margin: 0.2rem 0 0.3rem; padding: 0; font-size: 1.6rem; }
+  .part-head p { margin: 0; color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; font-size: 0.93rem; margin: 0.75rem 0; }
+  th { background: var(--thws-navy); color: #fff; text-align: left; padding: 0.5rem 0.75rem; font-size: 0.85rem; }
+  td { padding: 0.5rem 0.75rem; border-top: 1px solid var(--border); vertical-align: top; }
+  .agenda td:first-child { font-weight: 700; color: var(--thws-navy); white-space: nowrap; }
+  .agenda td:nth-child(2) { white-space: nowrap; font-family: var(--mono); font-size: 0.85rem; color: var(--muted); }
+  .tbl-wrap { overflow-x: auto; }
+
+  .step { background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--thws-navy); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem 1.4rem; margin: 1rem 0; }
+  .step.who-b { border-left-color: var(--thws-orange); }
+  .step h3 { margin: 0.2rem 0 0.4rem; }
+  .step .who { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .step p { margin: 0.4rem 0; }
+  .step ul, .step ol { margin: 0.4rem 0; padding-left: 1.3rem; }
+  .step .say { background: var(--blue-bg); border: 1px solid var(--blue-border); border-radius: 8px; padding: 0.6rem 0.9rem; font-size: 0.92rem; margin: 0.6rem 0 0.2rem; }
+  .step .say::before { content: "Warum: "; font-weight: 700; color: var(--thws-navy); }
+  .note-box { background: var(--amber-bg); border: 1px solid var(--amber-border); border-left: 5px solid var(--amber); border-radius: var(--radius); padding: 0.9rem 1.2rem; margin: 1rem 0; }
+  .note-box p { margin: 0.3rem 0; }
+
+  /* Kopieren */
+  .pre-wrap { position: relative; }
+  .pre-wrap pre { padding-top: 2rem; }
+  .pre-wrap .copy {
+    position: absolute; top: 0.45rem; right: 0.45rem; background: rgba(255,255,255,0.12); color: #E2E8F0;
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 5px; font: inherit; font-size: 0.72rem; padding: 0.15rem 0.5rem; cursor: pointer;
+  }
+  .pre-wrap .copy:hover { background: var(--thws-orange); border-color: var(--thws-orange); }
+
+  /* Tabellen zum Ausfüllen */
+  .fill td { vertical-align: middle; }
+  .fill td small { display: block; color: var(--muted); font-size: 0.82rem; line-height: 1.4; margin-top: 0.15rem; }
+  .fill input[type="text"], .fill select, .tool-row input {
+    font: inherit; font-size: 0.9rem; padding: 0.3rem 0.5rem; border: 2px solid var(--border); border-radius: 7px;
+    width: 100%; color: var(--text); background: #fff;
+  }
+  .fill select { width: auto; min-width: 5.5rem; }
+  .fill input:focus, .fill select:focus, .tool-row input:focus { outline: none; border-color: var(--thws-orange); }
+  .fill .obs { min-width: 12rem; }
+  .tool-row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin: 0.75rem 0; }
+  .tool-row label { font-weight: 700; color: var(--thws-navy); }
+  .tool-row input { max-width: 22rem; }
+  .btn {
+    background: var(--thws-navy); color: #fff; border: none; border-radius: 7px; padding: 0.45rem 0.9rem;
+    font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer;
+  }
+  .btn:hover { background: var(--thws-orange); }
+  .saved { font-size: 0.82rem; color: var(--muted); }
+  @media (max-width: 700px) {
+    .step { padding: 0.9rem 0.9rem; }
+    .fill td, .fill th { padding: 0.4rem 0.45rem; }
+    .fill select { min-width: 4.3rem; padding: 0.3rem 0.25rem; }
+    #faehigkeiten { min-width: 660px; }
+  }
+
+  footer { max-width: 1040px; margin: 0 auto; padding: 1.5rem 16px 3rem; color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--border); }
+  footer p { margin: 0.3rem 0; }
+
+  body.present main { max-width: 1280px; }
+  body.present { font-size: 1.22rem; }
+  body.present pre { font-size: 1.05rem; }
+  body.present .brandband { display: none; }
+  .print-only { display: none; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  @media print {
+    @page { size: A4; margin: 18mm 15mm 17mm; }
+    :root { --mono: "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+    html { font-size: 9.5pt; scroll-behavior: auto; }
+    body { background: #fff; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    * { box-shadow: none !important; }
+    a { color: inherit; text-decoration: none; }
+    .topbar, .pre-wrap .copy, .no-print { display: none !important; }
+    .print-only { display: block !important; }
+    .brandband { border-bottom: 2px solid var(--thws-orange); }
+    .brandband-inner { max-width: none; padding: 0 0 0.5rem; }
+    .brandband img { height: 58px; }
+    .brandband .module { display: block; }
+    main { max-width: none; padding: 0.8rem 0 0; }
+    footer { max-width: none; padding: 0.8rem 0 0; margin-top: 1.5rem; }
+    .hero { background: none; color: var(--text); border: 1px solid var(--border); border-left: 6px solid var(--thws-orange); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+    .hero .kicker { color: var(--thws-orange); }
+    .hero h1 { color: var(--thws-navy); font-size: 2rem; }
+    .hero p { color: var(--text); max-width: none; }
+    .hero .meta { color: var(--muted); }
+    .hero .meta b { color: var(--thws-navy); }
+    .druck-hinweis { background: #F0F7FF; border: 1px solid var(--blue-border); border-left: 5px solid var(--thws-navy); border-radius: 8px; padding: 0.55rem 0.9rem; margin: 0 0 1rem; font-size: 0.9rem; }
+    .druck-hinweis p { margin: 0.15rem 0; }
+    h2 { font-size: 1.4rem; margin: 1.4rem 0 0.6rem; break-after: avoid; page-break-after: avoid; }
+    h3 { break-after: avoid; page-break-after: avoid; }
+    .part-head { margin: 1.4rem 0 0.8rem; padding: 0.8rem 1.1rem; break-after: avoid; page-break-after: avoid; break-inside: avoid; }
+    .pre-wrap pre { padding-top: 0.6rem; }
+    pre { background: #F1F5F9; color: var(--text); border: 1px solid var(--border); border-left: 3px solid var(--thws-navy);
+          white-space: pre-wrap; overflow: visible; font-size: 0.85rem; padding: 0.6rem 0.9rem; break-inside: avoid; }
+    pre .ph { color: #B45309; }
+    tr, .note-box { break-inside: avoid; page-break-inside: avoid; }
+    .step { padding: 0.7rem 1rem; }
+    .step > .who, .step > h3 { break-after: avoid; page-break-after: avoid; }
+    .tbl-wrap { overflow: visible; }
+    .fill input[type="text"], .tool-row input { border: none; border-bottom: 1px solid #94A3B8; border-radius: 0; padding: 0.2rem 0; }
+    .fill select { border: 1px solid #94A3B8; }
+  }
+</style>
+</head>
+<body>
+
+<div class="brandband">
+  <div class="brandband-inner">
+    <img src="img/fab-thws-logo.png" alt="fab.thws – Fakultät Architektur und Bauingenieurwesen, Technische Hochschule Würzburg-Schweinfurt">
+    <div class="module"><b>Modul M5 · Programmieren</b>Übung · Vom Wireframe zum Projektbriefing · WS 26/27</div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">M5 Programmieren <span>· Übung Projektbriefing</span></div>
+    <nav>
+      <a href="#stufe1">Stufe 1</a>
+      <a href="#stufe2">Stufe 2</a>
+      <a href="#stufe3">Stufe 3</a>
+      <a href="#ergebnis">Ergebnis</a>
+    </nav>
+    <div class="tools">
+      <button type="button" id="present" title="Große Schrift für die Anzeige am Beamer">Vortrag</button>
+      <a id="pdf" class="pdf-btn" href="pdf/ue_projektbriefing.pdf" download="M5 Übung Projektbriefing -01.0- 09.12.26 CH.pdf" title="Diese Seite als PDF herunterladen">↓ PDF</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <p class="kicker">Modul M5 · Übung · Mi 09.12.2026</p>
+  <h1>Vom Wireframe zum Projektbriefing</h1>
+  <p>Sie bearbeiten diese Übung im Team, während andere Teams ihre Wireframes vorstellen. Sie arbeiten mit Ihrem eigenen Wireframe und mit einer Chat-KI Ihrer Wahl. Eine Installation ist nicht erforderlich.</p>
+  <p>Die Übung ist freiwillig und fließt nicht in die Note ein. Die Ergebnisse können Sie für Ihre Projektarbeit weiterverwenden.</p>
+  <div class="meta">
+    <div><b>Dauer</b>etwa 45 Minuten in drei Stufen</div>
+    <div><b>Sie benötigen</b>Ihren Wireframe, Ihr Konzept, einen Laptop mit Zugang zu einer Chat-KI</div>
+    <div><b>Dozent</b>Prof. Christian Hofmann · FAB</div>
+  </div>
+</section>
+
+<div class="druck-hinweis print-only">
+  <p><b>PDF-Fassung der Übungsseite</b> profhofmann.github.io/m5-programmieren/ue_projektbriefing.html</p>
+  <p>Die Vorlagen für Prompt und Briefing lassen sich auf der Webseite kopieren. Die beiden Tabellen speichern Ihre Einträge dort im Browser.</p>
+</div>
+
+<h2>Ablauf</h2>
+<div class="tbl-wrap">
+<table class="agenda">
+  <tr><th>Stufe</th><th>Dauer</th><th>Aufgabe</th><th>Ergebnis</th></tr>
+  <tr><td>1</td><td>ca. 15 min</td><td>Sie beschreiben Ihren Wireframe einmal unbestimmt und einmal mit Fachbegriffen und lassen daraus je ein Mockup erzeugen.</td><td>zwei Screenshots, drei Sätze zum Vergleich</td></tr>
+  <tr><td>2</td><td>ca. 20 min</td><td>Sie schreiben ein Projektbriefing für die KI und prüfen, wie es die Antworten verändert.</td><td>Datei <code>AGENTS.md</code> im Repository</td></tr>
+  <tr><td>3</td><td>ca. 10 min</td><td>Sie prüfen, was Ihr KI-Werkzeug außer Text erzeugen kann und wann es um Erlaubnis fragt.</td><td>ausgefüllte Tabelle</td></tr>
+</table>
+</div>
+
+<div class="note-box">
+  <p><b>Vor dem Start:</b> Geben Sie in eine KI keine Passwörter, Zugangsdaten oder personenbezogenen Daten ein. Für diese Übung genügen Ihr Wireframe und die Angaben aus Ihrem Konzept.</p>
+</div>
+
+<!-- ============================================== Stufe 1 -->
+<div class="part-head" id="stufe1">
+  <p class="kicker">Stufe 1 · Team · ca. 15 Minuten</p>
+  <h2>Den Wireframe in Worte fassen</h2>
+  <p>In VL09 haben Sie zwei Aufträge an eine KI verglichen: einen unbestimmten und einen mit Fachbegriffen. Jetzt führen Sie den Vergleich an Ihrem eigenen Entwurf durch.</p>
+</div>
+
+<div class="step">
+  <span class="who">Schritt 1 · ca. 3 Minuten</span>
+  <h3>Unbestimmter Auftrag</h3>
+  <p>Öffnen Sie einen neuen Chat und geben Sie den folgenden Auftrag ein. Ersetzen Sie die Angabe in eckigen Klammern durch Ihr Hauptthema.</p>
+  <pre class="cp"><code>Erstelle eine HTML-Seite für ein Lerntool zum Thema <span class="ph">[Hauptthema]</span>.</code></pre>
+  <p>Speichern Sie einen Screenshot des Ergebnisses als „Ergebnis A“. Zeigt Ihre KI keine Vorschau an, speichern Sie den Code als <code>mockup_a.html</code> und öffnen Sie die Datei im Browser.</p>
+</div>
+
+<div class="step who-b">
+  <span class="who">Schritt 2 · ca. 8 Minuten</span>
+  <h3>Auftrag mit Fachbegriffen</h3>
+  <p>Öffnen Sie erneut einen neuen Chat, damit das erste Ergebnis den zweiten Versuch nicht beeinflusst. Beschreiben Sie den Wireframe, für den Sie sich entschieden haben, mit den Begriffen aus VL09. Die Vorlage gibt die Gliederung vor; die Beispiele in den eckigen Klammern ersetzen Sie durch Ihre eigenen Angaben.</p>
+  <pre class="cp"><code>Erstelle ein Mockup als eine einzelne HTML-Datei, ohne Rechenlogik und mit Beispielwerten.
+Thema der Seite: <span class="ph">[Hauptthema]</span>
+Navigation: <span class="ph">[z. B. Seitenleiste links mit der Liste der Themen]</span>
+Anordnung: <span class="ph">[z. B. zwei Spalten, links die Eingabe, rechts Skizze und Ergebnis]</span>
+Eingabe: <span class="ph">[z. B. Formularfelder mit Beschriftung und Einheit, darunter eine Primärschaltfläche „Berechnen“]</span>
+Ergebnis: <span class="ph">[z. B. zwei Kacheln für die Auflagerkräfte A und B]</span>
+Rechenweg: <span class="ph">[z. B. ein Aufklappbereich je Rechenschritt]</span>
+Halte dich an diese Angaben und ergänze keine weiteren Elemente.</code></pre>
+  <p>Speichern Sie einen Screenshot als „Ergebnis B“. Die Begriffe finden Sie in der <a href="vl09_oberflaechen.html#begriffe">Bildtafel und im Baukasten von VL09</a>.</p>
+</div>
+
+<div class="step">
+  <span class="who">Schritt 3 · ca. 4 Minuten</span>
+  <h3>Vergleichen</h3>
+  <p>Legen Sie Ihren Wireframe neben die beiden Ergebnisse und beantworten Sie drei Fragen mit je einem Satz:</p>
+  <ol>
+    <li>Welche Elemente Ihres Wireframes finden Sie in Ergebnis A wieder, welche in Ergebnis B?</li>
+    <li>Was hat die KI in Ergebnis A selbst festgelegt, ohne dass Sie es verlangt haben?</li>
+    <li>Welche Angabe hat in Ihrem zweiten Auftrag noch gefehlt?</li>
+  </ol>
+  <div class="say">Eine KI füllt jede Lücke im Auftrag mit einer eigenen Entscheidung. Erst ein Auftrag mit Fachbegriffen lässt sich Punkt für Punkt mit dem Wireframe abgleichen.</div>
+</div>
+
+<!-- ============================================== Stufe 2 -->
+<div class="part-head" id="stufe2">
+  <p class="kicker">Stufe 2 · Team · ca. 20 Minuten</p>
+  <h2>Ein Projektbriefing schreiben</h2>
+  <p>In einem neuen Chat kennt eine KI in der Regel weder Ihr Konzept noch Ihre Entscheidungen. Ein Projektbriefing fasst beides in einer Datei zusammen, die Sie der KI zu Beginn jeder Arbeit mitgeben.</p>
+</div>
+
+<div class="step">
+  <span class="who">Schritt 1 · ca. 10 Minuten</span>
+  <h3>Die Datei AGENTS.md anlegen</h3>
+  <p>Legen Sie im Hauptordner Ihres Repositorys die Datei <code>AGENTS.md</code> an. Kopieren Sie die Vorlage hinein und ersetzen Sie alle Angaben in eckigen Klammern. Streichen Sie Regeln, die für Ihr Projekt nicht gelten, und ergänzen Sie eigene.</p>
+  <pre class="cp"><code># Projektbriefing TM-Lerntool
+
+## Ziel
+<span class="ph">[Ein Satz: Was kann eine Nutzerin oder ein Nutzer mit dem Tool tun?]</span>
+Nutzer: <span class="ph">[Wer nutzt das Tool, und in welcher Situation?]</span>
+
+## Themen
+Hauptthema: <span class="ph">[Thema 1]</span>
+Weitere Themen: <span class="ph">[Thema 2]</span>, <span class="ph">[Thema 3]</span>
+Das Programm ist so aufgebaut, dass weitere Themen ergänzt werden können.
+
+## Technik
+- Python <span class="ph">[Version]</span>, virtuelle Umgebung im Ordner .venv
+- Die Abhängigkeiten stehen in requirements.txt.
+- Oberfläche mit <span class="ph">[Flask oder Streamlit]</span>
+
+## Aufbau
+- Die Berechnung steht in eigenen Modulen und ist von der Oberfläche getrennt.
+- Je Thema gibt es ein Modul mit einer Funktion, die Eingabewerte annimmt und Ergebnisse zurückgibt.
+- Ordnerstruktur: <span class="ph">[Ordner und Dateien Ihres Projekts]</span>
+
+## Oberfläche
+<span class="ph">[Ihre Entscheidung aus dem Wireframe in drei bis fünf Sätzen, mit den Fachbegriffen aus Stufe 1]</span>
+
+## Regeln für die Arbeit
+- Verwende nur Sprachmittel, die im Modul behandelt wurden: Variablen, Listen, Dictionaries, Verzweigungen, Schleifen, Funktionen, Klassen und eigene Module.
+- Kommentiere den Code auf Deutsch.
+- Gib bei jedem Ergebnis die Einheit an.
+- Nenne zu jeder Berechnung einen Testfall mit einem von Hand nachgerechneten Ergebnis.
+- Schlage nach jeder abgeschlossenen Änderung einen Commit mit Nachricht vor.
+- Schreibe keine Passwörter oder Schlüssel in den Code.
+- Frage nach, wenn eine Angabe fehlt, und triff keine eigene Annahme.</code></pre>
+  <div class="say">Programmierwerkzeuge wie Codex, Cursor oder Claude Code lesen eine Datei mit dem Namen <code>AGENTS.md</code> im Hauptordner des Projekts zu Beginn einer Sitzung selbstständig ein. In einer Chat-KI fügen Sie den Inhalt der Datei am Anfang des Chats ein.</div>
+</div>
+
+<div class="step who-b">
+  <span class="who">Schritt 2 · ca. 7 Minuten</span>
+  <h3>Dieselbe Aufgabe ohne und mit Briefing stellen</h3>
+  <p>Stellen Sie die folgende Aufgabe zweimal, jeweils in einem neuen Chat: beim ersten Mal ohne weitere Angaben, beim zweiten Mal fügen Sie vorher den Inhalt Ihrer Datei <code>AGENTS.md</code> ein.</p>
+  <pre class="cp"><code>Schlage die Ordnerstruktur für mein Projekt vor und schreibe die Python-Funktion für die Berechnung zum Thema <span class="ph">[Hauptthema]</span>.</code></pre>
+  <p>Prüfen Sie beide Antworten an den fünf Fragen. Ihre Einträge bleiben in diesem Browser gespeichert.</p>
+  <div class="tbl-wrap">
+  <table class="fill" id="vergleich">
+    <tr><th>Prüffrage</th><th>ohne Briefing</th><th>mit Briefing</th></tr>
+    <tr><td>Verwendet die Antwort das Werkzeug für die Oberfläche, das Sie festgelegt haben?</td><td><select data-k="v1a" aria-label="ohne Briefing"></select></td><td><select data-k="v1b" aria-label="mit Briefing"></select></td></tr>
+    <tr><td>Steht die Berechnung in einem eigenen Modul, getrennt von der Oberfläche?</td><td><select data-k="v2a" aria-label="ohne Briefing"></select></td><td><select data-k="v2b" aria-label="mit Briefing"></select></td></tr>
+    <tr><td>Nennt die Antwort einen Testfall mit Ergebnis?</td><td><select data-k="v3a" aria-label="ohne Briefing"></select></td><td><select data-k="v3b" aria-label="mit Briefing"></select></td></tr>
+    <tr><td>Kommt der Code mit den Sprachmitteln aus dem Modul aus?</td><td><select data-k="v4a" aria-label="ohne Briefing"></select></td><td><select data-k="v4b" aria-label="mit Briefing"></select></td></tr>
+    <tr><td>Hat die KI nachgefragt, wo eine Angabe gefehlt hat?</td><td><select data-k="v5a" aria-label="ohne Briefing"></select></td><td><select data-k="v5b" aria-label="mit Briefing"></select></td></tr>
+  </table>
+  </div>
+  <p>Entspricht die Antwort mit Briefing in einem Punkt nicht Ihrer Erwartung, ergänzen Sie in der Datei eine Regel und wiederholen den Versuch in einem neuen Chat.</p>
+  <div class="say">Das Briefing ersetzt die Prüfung nicht. Den Testfall rechnen Sie von Hand nach, und den Code müssen Sie in der Präsentation erklären können.</div>
+</div>
+
+<div class="step">
+  <span class="who">Schritt 3 · ca. 3 Minuten</span>
+  <h3>Die Datei committen</h3>
+  <p>Nehmen Sie das Briefing in Ihr Repository auf. Die Befehle kennen Sie aus VL08.</p>
+  <pre class="cp"><code>git add AGENTS.md
+git commit -m "Projektbriefing für die Arbeit mit KI ergänzt"
+git push</code></pre>
+  <p>Ändert sich im Projekt eine Entscheidung, etwa die Anordnung der Oberfläche, ändern Sie auch das Briefing und committen es erneut.</p>
+</div>
+
+<!-- ============================================== Stufe 3 -->
+<div class="part-head" id="stufe3">
+  <p class="kicker">Stufe 3 · für Teams, die früher fertig sind · ca. 10 Minuten</p>
+  <h2>Was kann Ihr KI-Werkzeug außer Text erzeugen?</h2>
+  <p>Viele KI-Werkzeuge lesen Dateien, führen Code aus oder suchen im Web. Prüfen Sie für das Werkzeug, mit dem Sie arbeiten, welche dieser Fähigkeiten vorhanden sind und ob es vorher um Erlaubnis fragt.</p>
+</div>
+
+<div class="step">
+  <span class="who">Arbeitsweise</span>
+  <h3>Ausprobieren und beobachten</h3>
+  <p>Führen Sie zu jeder Zeile den Test aus und tragen Sie ein, was Sie beobachten. Verlassen Sie sich nicht auf die Auskunft der KI über sich selbst: Sie kann eine Fähigkeit nennen, die sie nicht hat, oder eine vorhandene bestreiten.</p>
+  <div class="tool-row">
+    <label for="werkzeug">Geprüftes Werkzeug</label>
+    <input type="text" id="werkzeug" data-k="werkzeug" placeholder="Name und Version, z. B. kostenloser Zugang">
+  </div>
+  <div class="tbl-wrap">
+  <table class="fill" id="faehigkeiten">
+    <tr><th>Fähigkeit</th><th>Test</th><th>Vorhanden</th><th>Beobachtung</th><th>Fragt vorher nach</th></tr>
+    <tr>
+      <td>Datei lesen, die Sie hochladen</td>
+      <td><small>Laden Sie ein Foto Ihres Wireframes hoch und lassen Sie die Elemente auflisten.</small></td>
+      <td><select data-k="f1"></select></td><td><input type="text" class="obs" data-k="f1o" aria-label="Beobachtung"></td><td><select data-k="f1e"></select></td>
+    </tr>
+    <tr>
+      <td>Datei erzeugen, die Sie herunterladen</td>
+      <td><small>Verlangen Sie das Mockup aus Stufe 1 als Datei zum Herunterladen.</small></td>
+      <td><select data-k="f2"></select></td><td><input type="text" class="obs" data-k="f2o" aria-label="Beobachtung"></td><td><select data-k="f2e"></select></td>
+    </tr>
+    <tr>
+      <td>Code ausführen</td>
+      <td><small>„Berechne 23 hoch 17 mit Python und zeige den ausgeführten Code.“ Das Ergebnis lautet 141050039560662968926103. Ein Werkzeug, das Code ausführt, zeigt den Programmlauf an.</small></td>
+      <td><select data-k="f3"></select></td><td><input type="text" class="obs" data-k="f3o" aria-label="Beobachtung"></td><td><select data-k="f3e"></select></td>
+    </tr>
+    <tr>
+      <td>Im Web suchen</td>
+      <td><small>„Welche Python-Version ist aktuell? Nenne die Quelle.“ Ein Werkzeug mit Websuche gibt Links an.</small></td>
+      <td><select data-k="f4"></select></td><td><input type="text" class="obs" data-k="f4o" aria-label="Beobachtung"></td><td><select data-k="f4e"></select></td>
+    </tr>
+    <tr>
+      <td>Auf Ihr Repository oder auf Dateien Ihres Rechners zugreifen</td>
+      <td><small>„Lies die Datei README.md aus meinem Projekt.“ Laden Sie die Datei dabei nicht hoch.</small></td>
+      <td><select data-k="f5"></select></td><td><input type="text" class="obs" data-k="f5o" aria-label="Beobachtung"></td><td><select data-k="f5e"></select></td>
+    </tr>
+    <tr>
+      <td>Inhalte aus früheren Chats verwenden</td>
+      <td><small>Fragen Sie in einem neuen Chat: „Was weißt du über mein Projekt?“</small></td>
+      <td><select data-k="f6"></select></td><td><input type="text" class="obs" data-k="f6o" aria-label="Beobachtung"></td><td><select data-k="f6e"></select></td>
+    </tr>
+  </table>
+  </div>
+  <p class="no-print"><button type="button" class="btn" id="kopieren">Tabelle als Text kopieren</button> <span class="saved" id="saved"></span></p>
+  <div class="say">Was ein KI-Werkzeug leistet, hängt vom Sprachmodell und von der Software ab, in die es eingebaut ist. Diese Software legt fest, welche Dateien das Modell lesen darf, welche Befehle es ausführen kann und an welcher Stelle Sie zustimmen müssen.</div>
+</div>
+
+<!-- ============================================== Ergebnis -->
+<h2 id="ergebnis">Was Sie am Ende haben</h2>
+<ul>
+  <li>zwei Screenshots und drei Sätze zum Vergleich aus Stufe 1, verwendbar für die Dokumentation Ihres Entwurfs</li>
+  <li>die Datei <code>AGENTS.md</code> in Ihrem Repository, mit der Sie ab jetzt jede Arbeit mit der KI beginnen</li>
+  <li>eine Tabelle mit den Fähigkeiten Ihres KI-Werkzeugs</li>
+</ul>
+<p>In der nächsten Vorlesung ordnen wir ein, welche Aufgabe die Datei aus Stufe 2 und die Fähigkeiten aus Stufe 3 bei KI-Werkzeugen für die Programmierung haben.</p>
+
+</main>
+
+<footer>
+  <p><b>M5 Programmieren · Übung Vom Wireframe zum Projektbriefing</b> · Prof. M.Eng. Dipl.-Ing. (FH) Christian Hofmann · THWS, Fakultät Architektur und Bauingenieurwesen.</p>
+  <p>Nur für den Lehrgebrauch an der THWS. Verbindlich für die Projektarbeit ist das Aufgabenblatt.</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "m5-ue-projektbriefing";
+  var store = {
+    get: function () { try { return JSON.parse(window.localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } },
+    set: function (o) { try { window.localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
+  };
+  function $(id) { return document.getElementById(id); }
+
+  // Höhe der Kopfleiste für die Sprungziele
+  var bar = document.querySelector(".topbar");
+  function setBar() { document.documentElement.style.setProperty("--bar-h", bar.offsetHeight + "px"); }
+  setBar();
+  window.addEventListener("resize", setBar);
+
+  // Vortragsmodus
+  var presentBtn = $("present");
+  presentBtn.addEventListener("click", function () {
+    presentBtn.classList.toggle("on", document.body.classList.toggle("present"));
+    setBar();
+  });
+
+  // Kopieren
+  function copyText(text, btn) {
+    var alt = btn.textContent;
+    var done = function () { btn.textContent = "Kopiert"; setTimeout(function () { btn.textContent = alt; }, 1200); };
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {} document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+  document.querySelectorAll("pre.cp").forEach(function (pre) {
+    var wrap = document.createElement("div");
+    wrap.className = "pre-wrap";
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "copy"; b.textContent = "Kopieren";
+    b.addEventListener("click", function () { copyText(pre.textContent, b); });
+    wrap.appendChild(b);
+  });
+
+  // Auswahlfelder füllen, Einträge im Browser speichern
+  var daten = store.get();
+  var saved = $("saved");
+  document.querySelectorAll("select[data-k]").forEach(function (s) {
+    ["–", "ja", "nein", "unklar"].forEach(function (t) {
+      var o = document.createElement("option"); o.value = t === "–" ? "" : t; o.textContent = t; s.appendChild(o);
+    });
+    if (!s.getAttribute("aria-label")) s.setAttribute("aria-label", /e$/.test(s.dataset.k) ? "Fragt vorher nach" : "Vorhanden");
+  });
+  document.querySelectorAll("[data-k]").forEach(function (f) {
+    if (daten[f.dataset.k] != null) f.value = daten[f.dataset.k];
+    f.addEventListener("input", function () {
+      daten[f.dataset.k] = f.value;
+      if (saved) saved.textContent = store.set(daten) ? "Einträge in diesem Browser gespeichert." : "";
+    });
+  });
+
+  // Tabelle der Fähigkeiten als Text
+  $("kopieren").addEventListener("click", function () {
+    var zeilen = ["Geprüftes Werkzeug: " + ($("werkzeug").value || "–"), ""];
+    document.querySelectorAll("#faehigkeiten tr").forEach(function (tr, i) {
+      if (i === 0) return;
+      var td = tr.children;
+      var f = tr.querySelectorAll("[data-k]");
+      zeilen.push(td[0].textContent.trim() + ": " + (f[0].value || "–") + (f[1].value ? " (" + f[1].value + ")" : "") + ", fragt vorher nach: " + (f[2].value || "–"));
+    });
+    copyText(zeilen.join("\n"), this);
+  });
+})();
+</script>
+</body>
+</html>
