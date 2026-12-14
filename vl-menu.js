@@ -10,7 +10,11 @@
     ["vl02_quiz.html", "VL02 / 02.1", "Lernzielkontrolle: Datentypen, Verzweigungen, Schleifen", ""],
     ["vl08_repository.html", "VL08", "Vom Konzept zum Repository", "30.11.2026"],
     ["vl09_oberflaechen.html", "VL09", "Oberflächen entwerfen", "07.12.2026"],
-    ["ue_projektbriefing.html", "Übung", "Vom Wireframe zum Projektbriefing", "09.12.2026"]
+    ["ue_projektbriefing.html", "Übung", "Vom Wireframe zum Projektbriefing", "09.12.2026"],
+    ["vl10_ki_grundlagen.html", "VL10 · KI 1", "KI-Grundlagen", "14.12.2026"],
+    ["ki_labor.html", "KI-Labor", "Neuron, Training und Netz", ""],
+    ["anleitung_ki_werkzeuge.html", "Anleitung", "KI-Werkzeuge in der Projektarbeit", ""],
+    ["ki2_sprachmodelle.html", "KI 2", "Sprachmodelle und Werkzeuge", ""]
   ];
 
   var css = [

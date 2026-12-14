@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Labor: Neuron, Training und Netz · Programmieren</title>
+<meta name="claude:search" content="Interaktive Lernseite zur Funktionsweise künstlicher Intelligenz für das Modul Programmieren. Ein künstliches Neuron steuert ein Auto in eine Garage, ein Netz mit Gewichten auf jeder Verbindung rechnet sichtbar mit, Lernschritte des Gradientenabstiegs werden mit Zahlen gezeigt, ein kleines Sprachmodell sagt das nächste Token voraus. Folienartige Boards mit Schiebereglern, Simulationen, Heatmaps und Kontrollfragen im Hochschuldesign.">
+<meta name="description" content="KI-Labor im Modul M5 Programmieren, THWS: zwölf interaktive Boards zu künstlichem Neuron, Einparksimulation, Rastersuche, Gewichten im Netz, Gradientenabstieg, Netz-Labor, Blackbox, Tokens und Ausgabeschicht eines Sprachmodells.">
+<link rel="stylesheet" href="vl-kern.css">
+<script src="vl-menu.js" defer></script>
+<script src="vl-kern.js" defer></script>
+<style>
+/* Ergänzungen für die Boards dieser Seite */
+.cv { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.park-cv { aspect-ratio: 900 / 200; }
+.park-cv.weit { aspect-ratio: 900 / 170; }
+.raster-cv { aspect-ratio: 620 / 372; cursor: crosshair; }
+.netz-cv { aspect-ratio: 1 / 1; max-width: 430px; }
+.verlauf-cv { aspect-ratio: 430 / 70; max-width: 430px; margin-top: 0.4rem; }
+.anzeigen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin: 0.6rem 0; }
+@media (max-width: 700px) { .anzeigen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.anz { background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 0.3rem 0.6rem; min-width: 0; }
+.anz small { display: block; color: var(--muted); font-size: 0.74rem; }
+.anz b { font-family: var(--mono); font-size: 1.12rem; color: var(--thws-navy); white-space: nowrap; }
+.pedal { position: relative; height: 12px; background: #E2E8F0; border-radius: 6px; overflow: hidden; margin-top: 0.35rem; }
+.pedal i { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; background: var(--thws-orange); }
+.pedal i.br { background: var(--error); }
+.pedal::after { content: ""; position: absolute; left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; background: var(--thws-navy); }
+.fahren { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-top: 0.4rem; }
+.fahren .btn { min-height: 46px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.fahren .halten { min-width: 130px; touch-action: none; }
+.btn.bremse { background: var(--error); color: #fff; }
+.btn.aktiv-taste { box-shadow: inset 0 0 0 3px rgba(0,0,0,0.25); }
+.formel { font-family: var(--mono); background: #fff; border: 1px solid var(--border); border-left: 5px solid var(--thws-orange); border-radius: 8px; padding: 0.45rem 0.8rem; margin: 0.5rem 0; }
+.formel.gross { font-size: 1.7rem; text-align: center; color: var(--thws-navy); font-weight: 700; padding: 0.7rem; }
+.kette { font-family: var(--mono); font-size: 0.92rem; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 0.35rem 0.7rem; margin-top: 0.5rem; line-height: 1.6; }
+.kette b { color: var(--thws-orange-hover); }
+.symbole { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.8rem; font-size: 0.93rem; margin: 0.4rem 0; }
+.symbole dt { font-family: var(--mono); font-weight: 700; color: var(--thws-orange-hover); }
+.symbole dd { margin: 0; }
+.boxrel { position: relative; }
+.tipp { position: absolute; pointer-events: none; background: var(--thws-navy); color: #fff; font-size: 0.78rem; line-height: 1.35; padding: 0.3rem 0.55rem; border-radius: 6px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); display: none; z-index: 5; }
+.legende { display: flex; gap: 0.4rem 1rem; flex-wrap: wrap; font-size: 0.78rem; color: var(--muted); align-items: center; margin-top: 0.35rem; }
+.legende i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -3px; margin-right: 0.3rem; border: 1px solid rgba(0,43,73,0.15); }
+.legende .lauf { width: 90px; background: linear-gradient(90deg, #FFF7F0, #FFC59E, #FF6A00, #6B2600); }
+.versuche { list-style: none; padding: 0; margin: 0.4rem 0 0; font-size: 0.85rem; display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.versuche li { background: #F1F5F9; border-radius: 999px; padding: 0.1rem 0.6rem; margin: 0; }
+.versuche li.gut { background: var(--success-bg); color: var(--success-text); font-weight: 600; }
+.versuche li.crash { background: var(--error-bg); color: var(--error-text); }
+.werte-zeile { font-family: var(--mono); font-size: 0.88rem; margin: 0.4rem 0 0; }
+.testtab td, .testtab th { font-size: 0.88rem; }
+.testtab td.gut { color: var(--success-text); font-weight: 700; }
+.testtab td.schlecht { color: var(--error-text); font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.3rem 0 0.6rem; }
+.chips span { font-family: var(--mono); font-size: 0.8rem; background: #F1F5F9; border-radius: 6px; padding: 0.05rem 0.4rem; }
+.chips span.pos { background: #FFE8D6; color: #7A2E00; }
+.chips span.neg { background: #DCE7F2; color: var(--thws-navy); }
+.chip-titel { font-size: 0.8rem; font-weight: 700; color: var(--thws-navy); margin: 0.3rem 0 0; }
+.rechner-zahl { font-size: 1.9rem; font-weight: 800; color: var(--thws-orange); line-height: 1.15; display: block; overflow-wrap: anywhere; }
+.rechner-zahl sup { font-size: 0.6em; }
+.netzbild svg { display: block; width: 100%; height: auto; max-height: 230px; }
+body.present .park-cv { width: min(100%, calc(24vh * 900 / 200)); margin-inline: auto; }
+body.present #neuronfahrt .park-cv { width: min(100%, calc(21vh * 900 / 200)); }
+body.present #n1-plot { max-height: 42vh; }
+body.present #neuronfahrt figure svg { max-height: 27vh; }
+body.present .netzbild svg { max-height: 25vh; }
+body.present .park-cv.weit { width: min(100%, calc(23vh * 900 / 170)); }
+body.present .raster-cv { width: min(100%, calc(44vh * 620 / 372)); }
+body.present #t-cv2 { width: min(100%, calc(13vh * 900 / 200)); }
+body.present .folie .auftrag, body.present .folie .merke, body.present .folie .karte { padding: 0.5rem 0.9rem; margin-top: 0.55rem; }
+body.present #blackbox p, body.present #grenzen p, body.present #netzlabor .auftrag, body.present #hand .auftrag, body.present #training .auftrag { font-size: 0.93rem; }
+body.present .netz-cv { width: min(100%, 31vh); }
+body.present .verlauf-cv { width: min(100%, 31vh); }
+body.present #g-cv { width: min(100%, calc(11vh * 900 / 170)); }
+body.present :is(#gewichte, #lernschritt, #ausgabe, #uebersicht) :is(p, .kette, .merke, .auftrag, td, th, label) { font-size: 0.8rem; }
+body.present :is(#gewichte, #ausgabe) figcaption { display: none; }
+body.present :is(#gewichte, #lernschritt, #ausgabe) .btn { padding-top: 0.3rem; padding-bottom: 0.3rem; min-height: 0; }
+body.present #g-svg { max-height: 36vh; }
+body.present .gd-cv { width: min(100%, calc(31vh * 560 / 380)); }
+body.present #l-cv2 { width: min(100%, calc(10vh * 900 / 200)); }
+body.present table.beispiele th, body.present table.beispiele td { font-size: 0.7rem; padding: 0.1rem 0.25rem; }
+body.present #a-svg { max-height: 46vh; }
+body.present #uebersicht svg { max-height: 44vh; }
+body.present #ziele .goal ul { font-size: 0.8rem; }
+body.present #ziele .goal { padding: 0.5rem 0.8rem; }
+@media (max-width: 820px) { .formel.gross { font-size: 1.25rem; } }
+.gd-cv { aspect-ratio: 560 / 380; }
+.zwei > * { min-width: 0; }
+.scroll { overflow-x: auto; }
+table.beispiele { margin: 0.4rem 0; }
+table.beispiele th, table.beispiele td { padding: 0.2rem 0.35rem; font-size: 0.8rem; text-align: center; font-family: var(--mono); }
+table.beispiele th { text-align: left; font-family: inherit; white-space: nowrap; }
+table.beispiele td.gut { color: var(--success-text); font-weight: 700; }
+table.beispiele td.schlecht { color: var(--error-text); font-weight: 700; }
+.tk-fluss { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 0.45rem 0.6rem; align-items: center; margin: 0.7rem 0 0.4rem; }
+.tk-l { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+.tk-v { text-align: center; }
+.tk-chip { display: inline-block; background: var(--thws-navy); color: #fff; border-radius: 6px; padding: 0.15rem 0.6rem; font-weight: 600; }
+.tk-mono { font-family: var(--mono); font-size: 0.9rem; }
+.tk-vek { display: flex; flex-direction: column; gap: 3px; align-items: center; }
+.tk-vek.tk-quer { flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 4px; }
+.tk-zelle { display: inline-block; min-width: 3.4em; font-family: var(--mono); font-size: 0.82rem; padding: 0.1rem 0.3rem; border-radius: 4px; border: 1px solid rgba(0,43,73,0.12); }
+.tk-x { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); margin-left: 0.5rem; }
+table.formeln td { vertical-align: top; }
+table.formeln td:first-child { font-weight: 600; color: var(--thws-navy); width: 32%; }
+table.formeln td:last-child { font-family: var(--mono); font-size: 0.84rem; }
+@media (min-width: 821px) { #ziele .goals { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media print {
+  .fahren, .tipp { display: none !important; }
+  .cv { break-inside: avoid; }
+  .netz-cv { max-width: 300px; } .verlauf-cv { max-width: 300px; }
+  .rechner-zahl { font-size: 1.3rem; }
+  .zwei { grid-template-columns: 1.25fr 1fr !important; }
+  .zwei.textlinks { grid-template-columns: 1fr 1.25fr !important; }
+  .zwei.gleich { grid-template-columns: 1fr 1fr !important; }
+  .anzeigen { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  #final-score { display: none; }
+  #ziele .goals { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .netzbild svg { max-height: 150px; }
+}
+</style>
+</head>
+<body>
+
+<div class="brandband">
+  <div class="brandband-inner">
+    <img src="img/fab-thws-logo.png" alt="fab.thws – Fakultät Architektur und Bauingenieurwesen, Technische Hochschule Würzburg-Schweinfurt">
+    <div class="module"><b>Modul M5 · Programmieren</b>KI-Labor · Neuron, Training und Netz · WS 26/27</div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">M5 Programmieren <span>· KI-Labor</span></div>
+    <nav>
+      <a href="#einstieg">Einstieg</a>
+      <a href="#m1">1 Neuron</a>
+      <a href="#m2">2 Einparken</a>
+      <a href="#m3">3 Training</a>
+      <a href="#m4">4 Netz</a>
+      <a href="#m5">5 Token</a>
+      <a href="#check">Check</a>
+    </nav>
+    <div class="tools">
+      <button type="button" id="present" title="Eine Folie je Bildschirm; blättern mit den Pfeiltasten">Vortrag</button>
+      <a id="pdf" class="pdf-btn" href="pdf/ki_labor.pdf" download="M5 KI-Labor -03.0- 14.12.26 CH.pdf" title="Diese Seite als PDF herunterladen, mit eingetragenen Lösungen">↓ PDF</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="folie titel" id="start">
+  <p class="kicker">Modul M5 · KI-Reihe · Labor zu VL10</p>
+  <h1>KI-Labor: Neuron, Training und Netz</h1>
+  <p>In zwölf Boards erproben Sie, wie ein künstliches Neuron, ein neuronales Netz und ein kleines Sprachmodell lernen. Ein einzelnes Neuron steuert ein Auto in eine Garage, ein Netz berücksichtigt zusätzlich die Geschwindigkeit, ein Sprachmodell sagt das nächste Token voraus.</p>
+  <div class="meta">
+    <div><b>Dauer</b>100 Minuten, zwölf Boards, auch einzeln nutzbar</div>
+    <div><b>Mitbringen</b>Laptop oder Smartphone</div>
+    <div><b>Dozent</b>Prof. Christian Hofmann · FAB</div>
+  </div>
+</section>
+
+<div class="druck-hinweis print-only">
+  <p><b>PDF-Fassung der interaktiven Seite</b> profhofmann.github.io/m5-programmieren/ki_labor.html</p>
+  <p>Die Boards sind auf der Webseite interaktiv nutzbar. In dieser Fassung sind die Lösungen eingetragen; die Grafiken zeigen jeweils einen trainierten Zustand.</p>
+</div>
+
+<section class="folie" id="ziele">
+  <p class="kicker">Überblick</p>
+  <h2>Lernziele und Ablauf</h2>
+  <div class="goals">
+    <div class="goal"><h4>Das Neuron</h4><ul>
+      <li>den Rechenweg a = tanh(w · x + b) mit eigenen Zahlen nachvollziehen</li>
+      <li>die Wirkung von Gewicht und Schwellwert beschreiben</li></ul></div>
+    <div class="goal"><h4>Training und Test</h4><ul>
+      <li>den Fehler (Loss) als Maß für die Abweichung vom Ziel verwenden</li>
+      <li>erklären, warum ein trainiertes Modell nur unter den geprüften Bedingungen zuverlässig arbeitet</li></ul></div>
+    <div class="goal"><h4>Das Netz</h4><ul>
+      <li>die Gewichte eines Netzes den Verbindungen zwischen Neuronen zuordnen</li>
+      <li>einen Lernschritt w<sub>neu</sub> = w − η · ∂E/∂w mit Zahlen nachrechnen</li>
+      <li>erklären, warum für gekrümmte Grenzen mehrere Neuronen nötig sind</li>
+      <li>begründen, warum ein trainiertes Netz durch Tests geprüft wird</li></ul></div>
+    <div class="goal"><h4>Das Sprachmodell</h4><ul>
+      <li>den Weg vom Text über Tokens und Vektoren zu den Eingabewerten beschreiben</li>
+      <li>erklären, wie die Ausgabeschicht mit einem Neuron je Token das nächste Token bestimmt</li></ul></div>
+  </div>
+  <div class="module-liste">
+    <a href="#m1"><b>1 · Das künstliche Neuron</b><small>Board 1 · 10 min</small></a>
+    <a href="#m2"><b>2 · Einparken</b><small>Boards 2 und 3 · 15 min</small></a>
+    <a href="#m3"><b>3 · Training und Test</b><small>Boards 4 und 5 · 15 min</small></a>
+    <a href="#m4"><b>4 · Vom Neuron zum Netz</b><small>Boards 6 bis 10 · 35 min</small></a>
+    <a href="#m5"><b>5 · Vom Neuron zum Token</b><small>Boards 11 und 12 · 20 min</small></a>
+    <a href="#check"><b>✓ · Selbstkontrolle</b><small>5 min</small></a>
+  </div>
+</section>
+
+<section class="folie" id="einstieg">
+  <p class="kicker">Einstieg · alle · 5 min</p>
+  <h2>Nervenzelle und künstliches Neuron</h2>
+  <div class="zwei">
+    <figure class="bild">
+      <svg viewBox="0 0 560 250" role="img" aria-label="Oben eine Nervenzelle: Reize kommen über verzweigte Fortsätze an, ein Impuls verlässt die Zelle. Unten das künstliche Neuron: Eingang x wird mit w multipliziert, b wird addiert, tanh begrenzt das Ergebnis zur Ausgabe a.">
+        <g fill="none" stroke="#94A3B8" stroke-width="3" stroke-linecap="round">
+          <path d="M30,30 L95,62"/><path d="M28,70 L92,72"/><path d="M34,112 L96,84"/><path d="M60,20 L80,48"/>
+          <path d="M156,72 L340,72"/><path d="M340,72 l18,-14 M340,72 l18,14 M340,72 l22,0"/>
+        </g>
+        <circle cx="122" cy="72" r="34" fill="#E2E8F0" stroke="#94A3B8" stroke-width="3"/>
+        <circle cx="122" cy="72" r="11" fill="#94A3B8"/>
+        <text x="20" y="140" font-size="13" fill="#475569">Reize</text>
+        <text x="122" y="128" font-size="13" fill="#475569" text-anchor="middle">Nervenzelle</text>
+        <text x="250" y="62" font-size="13" fill="#475569" text-anchor="middle">Impuls</text>
+        <g font-size="15" font-weight="700">
+          <rect x="10" y="168" width="60" height="44" rx="8" fill="#fff" stroke="#002B49" stroke-width="2"/><text x="40" y="196" text-anchor="middle" fill="#002B49">x</text>
+          <rect x="104" y="168" width="78" height="44" rx="8" fill="#FFF4EC" stroke="#FF6A00" stroke-width="2"/><text x="143" y="196" text-anchor="middle" fill="#D95A00">· w</text>
+          <rect x="216" y="168" width="78" height="44" rx="8" fill="#FFF4EC" stroke="#FF6A00" stroke-width="2"/><text x="255" y="196" text-anchor="middle" fill="#D95A00">+ b</text>
+          <rect x="328" y="168" width="96" height="44" rx="8" fill="#002B49"/><text x="376" y="196" text-anchor="middle" fill="#fff">tanh</text>
+          <rect x="458" y="168" width="60" height="44" rx="8" fill="#fff" stroke="#002B49" stroke-width="2"/><text x="488" y="196" text-anchor="middle" fill="#002B49">a</text>
+        </g>
+        <g stroke="#002B49" stroke-width="2.5" fill="#002B49">
+          <line x1="70" y1="190" x2="98" y2="190"/><path d="M104,190 l-8,-5 v10 z"/>
+          <line x1="182" y1="190" x2="210" y2="190"/><path d="M216,190 l-8,-5 v10 z"/>
+          <line x1="294" y1="190" x2="322" y2="190"/><path d="M328,190 l-8,-5 v10 z"/>
+          <line x1="424" y1="190" x2="452" y2="190"/><path d="M458,190 l-8,-5 v10 z"/>
+        </g>
+        <text x="264" y="240" font-size="13" fill="#475569" text-anchor="middle">künstliches Neuron</text>
+      </svg>
+    </figure>
+    <div>
+      <p>Eine Nervenzelle erhält Reize und gibt einen Impuls weiter, wenn der Reiz stark genug ist. Das künstliche Neuron bildet dieses Verhalten stark vereinfacht mit einer einzigen Formel nach.</p>
+      <div class="formel gross">a = tanh(w · x + b)</div>
+      <dl class="symbole">
+        <dt>x</dt><dd>Eingabewert, zum Beispiel ein Messwert</dd>
+        <dt>w</dt><dd>Gewicht (englisch weight): verstärkt oder schwächt den Eingabewert</dd>
+        <dt>b</dt><dd>Schwellwert (englisch bias): verschiebt den Eingabewert, ab dem das Neuron ein positives Signal ausgibt</dd>
+        <dt>tanh</dt><dd>Aktivierungsfunktion (Tangens hyperbolicus): begrenzt das Ergebnis auf Werte zwischen −1 und +1</dd>
+        <dt>a</dt><dd>Ausgabewert, auch Aktivierung genannt</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= Modul 1 -->
+<section class="folie modul" id="m1">
+  <div class="mnr">1</div>
+  <p class="kicker">Modul 1 <span class="dauer">10 min</span></p>
+  <h2>Das künstliche Neuron</h2>
+  <p>Gewicht und Schwellwert bestimmen, wie das Neuron auf einen Eingabewert reagiert.</p>
+</section>
+
+<section class="folie" id="neuron">
+  <p class="kicker">Board 1 · einzeln · 5 min</p>
+  <h2>Gewicht und Schwellwert</h2>
+  <div class="zwei">
+    <figure class="bild">
+      <svg id="n1-plot" viewBox="0 0 540 310" role="img" aria-label="Diagramm: Ausgabe a des Neurons über dem Eingang x von 0 bis 14."></svg>
+      <figcaption>Orange: Ausgabewert a mit Aktivierungsfunktion. Grau gestrichelt: w · x + b ohne Aktivierungsfunktion. Orange gestrichelt: Vorzeichenwechsel bei x = −b/w. Der Punkt markiert den eingestellten Eingabewert.</figcaption>
+      <div class="merke" data-schritt><b>Merke:</b> Das Gewicht bestimmt die Steigung der Kurve; ein negatives Gewicht kehrt sie um. Der Schwellwert verschiebt die Stelle, an der der Ausgabewert das Vorzeichen wechselt. Ohne Aktivierungsfunktion wächst der Ausgabewert unbegrenzt.</div>
+    </figure>
+    <div>
+      <div class="werkzeug no-print">
+        <label>Eingabewert x <span id="n1-xv"></span><input type="range" id="n1-x" min="0" max="14" step="0.1" value="5"></label>
+        <label>Gewicht w <span id="n1-wv"></span><input type="range" id="n1-w" min="-3" max="3" step="0.1" value="1"></label>
+        <label>Schwellwert b <span id="n1-bv"></span><input type="range" id="n1-b" min="-10" max="10" step="0.5" value="0"></label>
+        <div class="zeile schalter"><button type="button" id="n1-tanh" aria-pressed="true">Aktivierungsfunktion tanh</button></div>
+      </div>
+      <div class="kette" id="n1-kette"></div>
+      <div class="auftrag"><b>Aufgabe:</b> Stellen Sie w und b so ein, dass der Ausgabewert bei x = 3 höchstens 0 und bei x = 5 mindestens 0,9 beträgt.
+        <div class="zeile no-print" style="margin-top:0.4rem"><button type="button" class="btn primary" id="n1-check">Prüfen</button></div></div>
+      <div class="fb" id="n1-fb"></div>
+      <div class="loesung"><p><b>Eine Lösung:</b> w = 1, b = −3. Bei x = 3 ergibt sich tanh(0) = 0, bei x = 5 tanh(2) = 0,96. Ebenso möglich ist w = 2, b = −6. Der Ausgabewert wechselt bei x = −b/w das Vorzeichen.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= Modul 2 -->
+<section class="folie modul" id="m2">
+  <div class="mnr">2</div>
+  <p class="kicker">Modul 2 <span class="dauer">15 min</span></p>
+  <h2>Einparken</h2>
+  <p>Ein Auto soll 1,0 m vor der Garagenwand anhalten. Zuerst steuern Sie das Auto selbst, danach steuert es ein Neuron.</p>
+</section>
+
+<section class="folie" id="hand">
+  <p class="kicker">Board 2 · einzeln · 5 min</p>
+  <h2>Einparken von Hand</h2>
+  <canvas class="cv park-cv" id="h-cv" aria-label="Simulation: Auto vor einer Garage, grüner Zielstreifen 1,0 m vor der Wand."></canvas>
+  <div class="anzeigen">
+    <div class="anz"><small>Abstand zur Wand</small><b id="h-d">14,00 m</b></div>
+    <div class="anz"><small>Geschwindigkeit</small><b id="h-v">0 km/h</b></div>
+    <div class="anz"><small>Zeit</small><b id="h-t">0,0 s</b></div>
+    <div class="anz"><small>Pedal</small><b id="h-u">0 %</b><div class="pedal"><i id="h-pedal"></i></div></div>
+  </div>
+  <div class="zwei gleich">
+    <div>
+      <div class="fahren no-print">
+        <button type="button" class="btn primary halten" id="h-gas">Gas ↑</button>
+        <button type="button" class="btn bremse halten" id="h-bremse">Bremse ↓</button>
+        <button type="button" class="btn outline" id="h-neu">Zurücksetzen</button>
+      </div>
+      <ul class="versuche no-print" id="h-liste"></ul>
+      <div class="fb" id="h-fb"></div>
+    </div>
+    <div>
+      <div class="auftrag"><b>Aufgabe:</b> Bringen Sie das Auto im grünen Streifen 1,0 m vor der Wand zum Stehen. Halten Sie dazu die Schaltflächen Gas und Bremse gedrückt oder verwenden Sie die Pfeiltasten ↑ (Gas) und ↓ (Bremse).</div>
+      <p class="leise">Ohne Gas und Bremse rollt das Auto weiter und verliert nur langsam an Geschwindigkeit. Der Fehler (englisch Loss) ist der Abstand zwischen Fahrzeugfront und Ziellinie in Zentimetern; ein Aufprall wird mit 1&nbsp;000 cm gewertet.</p>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="neuronfahrt">
+  <p class="kicker">Board 3 · einzeln · 10 min</p>
+  <h2>Einparken mit einem Neuron</h2>
+  <canvas class="cv park-cv" id="f-cv" aria-label="Simulation: Das Neuron steuert das Auto. Orange gestrichelt der Umschaltpunkt."></canvas>
+  <div class="zwei textlinks" style="margin-top:0.6rem">
+    <div>
+      <div class="werkzeug no-print">
+        <label>Gewicht w <span id="f-wv"></span><input type="range" id="f-w" min="-0.5" max="2.5" step="0.1" value="0"></label>
+        <label>Schwellwert b <span id="f-bv"></span><input type="range" id="f-b" min="-12" max="2" step="0.25" value="0"></label>
+        <div class="zeile">
+          <button type="button" class="btn primary" id="f-start">Start</button>
+          <button type="button" class="btn outline" id="f-neu">Zurücksetzen</button>
+          <span class="schalter"><button type="button" id="f-zeitlupe" aria-pressed="false">Zeitlupe</button></span>
+        </div>
+      </div>
+      <p class="werte-zeile" id="f-us"></p>
+      <div class="fb" id="f-fb"></div>
+    </div>
+    <div>
+      <figure class="bild">
+        <svg viewBox="0 0 540 214" role="img" aria-label="Regelkreis: Abstandssensor, Neuron, Pedal und Fahrzeug, im Kreis verbunden.">
+          <defs><marker id="pf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#002B49"/></marker></defs>
+          <g stroke="#002B49" stroke-width="2.5" fill="none" marker-end="url(#pf)">
+            <line x1="236" y1="48" x2="298" y2="48"/><line x1="420" y1="88" x2="420" y2="124"/><line x1="302" y1="166" x2="240" y2="166"/><line x1="120" y1="126" x2="120" y2="90"/>
+          </g>
+          <g>
+            <rect x="6" y="8" width="228" height="80" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+            <text x="20" y="32" font-size="13" fill="#475569">Abstandssensor</text>
+            <text x="20" y="64" font-size="20" font-weight="700" fill="#002B49" id="rk-d">d = 14,00 m</text>
+            <rect x="302" y="8" width="232" height="80" rx="10" fill="#FFF4EC" stroke="#FF6A00"/>
+            <text x="316" y="32" font-size="13" fill="#475569">Neuron</text>
+            <text x="316" y="56" font-size="14" fill="#D95A00" font-family="ui-monospace, Menlo, monospace" id="rk-f">tanh(0,0 · 14,0 + 0,00)</text>
+            <text x="316" y="78" font-size="17" font-weight="700" fill="#002B49" id="rk-a">a = 0,00</text>
+            <rect x="302" y="126" width="232" height="80" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+            <text x="316" y="150" font-size="13" fill="#475569">Pedal</text>
+            <text x="316" y="182" font-size="20" font-weight="700" fill="#002B49" id="rk-u">0 %</text>
+            <rect x="6" y="126" width="228" height="80" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+            <text x="20" y="150" font-size="13" fill="#475569">Fahrzeug</text>
+            <text x="20" y="182" font-size="20" font-weight="700" fill="#002B49" id="rk-v">v = 0 km/h</text>
+          </g>
+        </svg>
+        <figcaption>Eingabewert des Neurons ist der gemessene Abstand d zur Wand. Der Regelkreis wird 50-mal je Sekunde durchlaufen: Der Sensor misst den Abstand, das Neuron berechnet a, das Pedal setzt a um. a = +1 bedeutet Vollgas, a = −1 Vollbremsung.</figcaption>
+      </figure>
+    </div>
+  </div>
+  <div class="auftrag"><b>Aufgabe:</b> Starten Sie die Fahrt zuerst mit w = 0 und b = 0. Bestimmen Sie danach Werte für w und b, mit denen das Auto weniger als 30 cm von der Ziellinie entfernt anhält.</div>
+  <div class="loesung"><p><b>Ergebnis:</b> Mit w = 0 und b = 0 ist a = 0, das Auto fährt nicht los. Geeignet sind zum Beispiel w = 0,7 und b = −3,5 (Fehler unter 1 cm) oder w = 1,3 und b = −6,25. Das Neuron gibt Gas, solange der Abstand größer als −b/w ist, und bremst danach.</p></div>
+</section>
+
+<!-- ======================================================= Modul 3 -->
+<section class="folie modul" id="m3">
+  <div class="mnr">3</div>
+  <p class="kicker">Modul 3 <span class="dauer">15 min</span></p>
+  <h2>Training und Test</h2>
+  <p>Ein Trainingsprogramm sucht die Parameter mit dem kleinsten Fehler. Ein Test unter neuen Bedingungen zeigt, was das Neuron dabei gelernt hat.</p>
+</section>
+
+<section class="folie" id="training">
+  <p class="kicker">Board 4 · zu zweit · 10 min</p>
+  <h2>Training durch Rastersuche</h2>
+  <div class="zwei">
+    <div>
+      <div class="boxrel">
+        <canvas class="cv raster-cv" id="t-cv" aria-label="Raster: Gewicht w senkrecht, Schwellwert b waagerecht. Jedes Feld zeigt den Fehler der Fahrt mit diesen Parametern."></canvas>
+        <div class="tipp" id="t-tipp"></div>
+      </div>
+      <div class="legende">
+        <span>Fehler groß <i class="lauf"></i> klein</span>
+        <span><i style="background:#FCA5A5"></i>Aufprall</span>
+        <span><i style="background:#E2E8F0"></i>fährt nicht los</span>
+        <span><i style="background:#FFFFFF"></i>noch nicht getestet</span>
+      </div>
+    <div class="auftrag"><b>Aufgabe:</b> 1. Starten Sie das Training. 2. Wählen Sie eines der dunkelsten Felder und beobachten Sie die Fahrt. 3. Berechnen Sie für zwei dunkle Felder den Umschaltpunkt −b/w und vergleichen Sie die Ergebnisse.</div>
+    </div>
+    <div>
+      <p>Das Trainingsprogramm testet jedes Paar aus Gewicht und Schwellwert in einer Fahrt und trägt den Fehler in das Raster ein. Dieses Verfahren heißt Rastersuche (englisch grid search). 31 Gewichte und 57 Schwellwerte ergeben 1&nbsp;767 Fahrten.</p>
+      <div class="werkzeug no-print">
+        <p style="margin:0"><b>Fahrt</b> <span id="t-n" style="font-family:var(--mono)">0</span> von 1&nbsp;767 · <b>bester Fehler</b> <span id="t-best" style="font-family:var(--mono)">–</span></p>
+        <div class="zeile">
+          <button type="button" class="btn primary" id="t-start">Training starten</button>
+          <button type="button" class="btn outline" id="t-sofort">Sofort berechnen</button>
+          <button type="button" class="btn outline" id="t-reset">Zurücksetzen</button>
+        </div>
+        <div class="zeile"><button type="button" class="btn secondary" id="t-bester" disabled>Beste Parameter testen</button></div>
+      </div>
+      <canvas class="cv park-cv" id="t-cv2" style="margin-top:0.5rem" aria-label="Testfahrt mit den gewählten Parametern."></canvas>
+      <p class="werte-zeile" id="t-info">Ein Klick auf ein Feld startet eine Fahrt mit diesen Parametern.</p>
+    </div>
+  </div>
+  <div class="fb" id="t-fb"></div>
+  <div class="loesung"><p><b>Ergebnis:</b> Alle dunklen Felder ergeben einen Umschaltpunkt zwischen 4,7 und 5,0 m, zum Beispiel w = 0,7 und b = −3,5 mit −b/w = 5,0 m. Das Neuron hat damit eine einzige Größe gelernt: den Abstand, bei dem es von Gas auf Bremse wechselt. Diese Bedeutung ist im Programm nicht festgelegt; sie zeigt sich erst bei der Auswertung der Parameter.</p></div>
+</section>
+
+<section class="folie" id="test">
+  <p class="kicker">Board 5 · zu zweit · 5 min</p>
+  <h2>Test unter neuen Bedingungen</h2>
+  <canvas class="cv park-cv weit" id="p-cv" aria-label="Testfahrt aus verschiedenen Startabständen."></canvas>
+  <div class="zwei" style="margin-top:0.6rem">
+    <div>
+      <p>Das Training verwendete ausschließlich den Startabstand 14 m. Im Test fährt das Auto aus anderen Abständen los. Das Neuron verwendet dabei <span id="p-par" style="font-family:var(--mono)"></span>.</p>
+      <div class="zeile no-print fahren">
+        <button type="button" class="btn outline" data-d0="10">aus 10 m</button>
+        <button type="button" class="btn outline" data-d0="14">aus 14 m</button>
+        <button type="button" class="btn outline" data-d0="17">aus 17 m</button>
+        <button type="button" class="btn outline" data-d0="20">aus 20 m</button>
+        <button type="button" class="btn primary" id="p-alle">Alle testen</button>
+      </div>
+      <div class="auftrag"><b>Aufgabe:</b> Testen Sie das trainierte Neuron aus allen vier Abständen. Erklären Sie das Ergebnis mit dem Umschaltpunkt.</div>
+    </div>
+    <div>
+      <table class="testtab"><thead><tr><th>Start</th><th>Ergebnis</th><th>Fehler</th></tr></thead><tbody id="p-tab"></tbody></table>
+      <div class="fb" id="p-fb"></div>
+    </div>
+  </div>
+  <div class="loesung"><p><b>Ergebnis:</b> Aus 14 m hält das Auto genau an der Ziellinie. Aus 10 m hält es 1,57 m vor der Ziellinie an, aus 17 m und 20 m prallt es gegen die Wand. Das Neuron kennt nur den Abstand, nicht die Geschwindigkeit. Sein Umschaltpunkt passt nur zu der Geschwindigkeit, die das Auto nach 9 m Anlauf erreicht.</p></div>
+  <div class="merke" data-schritt><b>Merke:</b> Ein Modell ist nur für die Situationen geprüft, die im Training und in den Tests vorkamen. Abhilfe schaffen Trainingsfahrten aus vielen Startabständen und ein zweiter Eingabewert für die Geschwindigkeit. Dafür sind mehr Parameter nötig, also ein Netz aus mehreren Neuronen. Board 6 zeigt ein solches Netz.</div>
+</section>
+
+<!-- ======================================================= Modul 4 -->
+<section class="folie modul" id="m4">
+  <div class="mnr">4</div>
+  <p class="kicker">Modul 4 <span class="dauer">35 min</span></p>
+  <h2>Vom Neuron zum Netz</h2>
+  <p>Ein Netz verbindet mehrere Neuronen. Jede Verbindung trägt ein Gewicht. Trainiert wird das Netz mit dem Gradientenabstieg, der alle Gewichte in kleinen Lernschritten verändert.</p>
+</section>
+
+<section class="folie" id="gewichte">
+  <p class="kicker">Board 6 · alle · 10 min</p>
+  <h2>Gewichte im Netz</h2>
+  <div class="zwei">
+    <div>
+      <figure class="bild">
+        <svg id="g-svg" viewBox="0 0 560 300" role="img" aria-label="Netz mit den Eingabewerten Abstand und Geschwindigkeit, drei Neuronen in der verdeckten Schicht und dem Ausgabeneuron Pedal. Jede Verbindung ist mit ihrem Gewicht beschriftet."></svg>
+        <figcaption>Jede Linie ist eine Verbindung mit genau einem Gewicht. Orange: positives Gewicht, blau: negatives Gewicht, Linienstärke: Betrag. Im Kreis steht der aktuelle Wert des Neurons, darunter sein Schwellwert b.</figcaption>
+      </figure>
+      <div class="merke" data-schritt><b>Merke:</b> Ein Gewicht gehört zu einer Verbindung zwischen zwei Neuronen, ein Schwellwert gehört zu einem Neuron. Dieses Netz hat 2 · 3 + 3 · 1 = 9 Gewichte und 3 + 1 = 4 Schwellwerte, zusammen 13 Parameter. Im Einparkbeispiel aus Board 3 gab es eine einzige Verbindung, vom Sensor zum Neuron, mit dem Gewicht w.</div>
+      <div class="auftrag"><b>Aufgabe:</b> 1. Wählen Sie das oberste Neuron der verdeckten Schicht und rechnen Sie seinen Wert mit den angezeigten Gewichten nach. 2. Starten Sie Fahrten aus 10 m, 14 m und 20 m und vergleichen Sie die Ergebnisse mit Board 5.</div>
+    </div>
+    <div>
+      <p>Das Netz erhält zwei Eingabewerte: den Abstand d und die Geschwindigkeit v. Jedes Neuron der verdeckten Schicht verrechnet beide Werte mit seinen eigenen Gewichten. Das Ausgabeneuron verrechnet die drei Ergebnisse zur Pedalstellung a.</p>
+      <div class="werkzeug no-print">
+        <label>Abstand d <span id="g-dv"></span><input type="range" id="g-d" min="0" max="20" step="0.1" value="8"></label>
+        <label>Geschwindigkeit v <span id="g-vv"></span><input type="range" id="g-v" min="0" max="12" step="0.1" value="6"></label>
+      </div>
+      <div class="kette" id="g-kette"></div>
+      <p class="leise no-print">Ein Klick auf ein Neuron zeigt seine Rechnung.</p>
+      <canvas class="cv park-cv weit" id="g-cv" aria-label="Fahrt mit dem Netz aus verschiedenen Startabständen."></canvas>
+      <div class="zeile no-print fahren">
+        <button type="button" class="btn outline" data-g0="10">aus 10 m</button>
+        <button type="button" class="btn outline" data-g0="14">aus 14 m</button>
+        <button type="button" class="btn outline" data-g0="20">aus 20 m</button>
+      </div>
+      <div class="fb" id="g-fb"></div>
+    </div>
+  </div>
+  <div class="loesung"><p><b>Ergebnis:</b> Bei d = 8 m und v = 6 m/s gilt für das oberste Neuron h₁ = tanh(0,44 · 8 + (−0,84) · 6 + 3,13) = tanh(1,61) = 0,92. Aus allen drei Startabständen hält das Auto weniger als 5 cm von der Ziellinie entfernt an, weil das Netz neben dem Abstand auch die Geschwindigkeit verrechnet. Das oberste Neuron hat das größte negative Gewicht zur Geschwindigkeit (−0,84) und das größte Gewicht zum Ausgang (5,17). Sein Wert sinkt, wenn das Auto für den verbleibenden Abstand zu schnell ist; dann bremst das Netz. Die Gewichte wurden mit Beispielfahrten trainiert; Board 8 zeigt, wie ein Gewicht dabei entsteht.</p></div>
+</section>
+
+<section class="folie" id="grenzen">
+  <p class="kicker">Board 7 · alle · 5 min</p>
+  <h2>Grenzen der Rastersuche</h2>
+  <div class="zwei gleich">
+    <div>
+    <div class="werkzeug">
+      <p style="margin:0 0 0.3rem"><b>Anzahl der Parameter</b></p>
+      <div class="schalter no-print" id="r-presets">
+        <button type="button" data-n="2" aria-pressed="true">Einparken · 2</button>
+        <button type="button" data-n="13" aria-pressed="false">Board 6 · 13</button>
+        <button type="button" data-n="33" aria-pressed="false">Board 9 · 33</button>
+        <button type="button" data-n="86" aria-pressed="false">VL10 · 86</button>
+        <button type="button" data-n="175e9" aria-pressed="false">GPT-3 · 175 Mrd.</button>
+      </div>
+      <label class="no-print">Werte je Parameter <span id="r-kv">10</span><input type="range" id="r-k" min="2" max="50" step="1" value="10"></label>
+      <p style="margin:0.6rem 0 0" class="leise" id="r-formel"></p>
+      <span class="rechner-zahl" id="r-versuche"></span>
+      <p style="margin:0.5rem 0 0" class="leise">Rechendauer bei einer Million Versuchen je Sekunde</p>
+      <span class="rechner-zahl" id="r-dauer"></span>
+      <p style="margin:0.4rem 0 0" class="leise" id="r-vergleich"></p>
+    </div>
+    <div class="merke" data-schritt><b>Vergleich:</b> Eine Person im Nebel sieht nur den Boden unter ihren Füßen. Sie wählt bei jedem Schritt die Richtung, in der das Gelände abfällt, und erreicht so ein Tal, ohne die Landschaft zu kennen. Ob es das tiefste Tal ist, weiß sie nicht.</div>
+    </div>
+    <div>
+      <p>Die Rastersuche benötigt k<sup>n</sup> Versuche, mit k Werten je Parameter und n Parametern. Jeder zusätzliche Parameter vervielfacht diese Zahl. Beim Einparken genügen 1&nbsp;767 Fahrten. Für das Netz aus Board 9 mit 33 Parametern dauert die Suche schon bei zehn Werten je Parameter länger, als das Universum alt ist.</p>
+      <div class="karte o"><h4>Gradientenabstieg</h4>
+        <p>Das Training berechnet für jeden Parameter, ob der Fehler steigt oder fällt, wenn der Parameter ein wenig größer wird. Danach werden alle Parameter gleichzeitig ein kleines Stück in die Richtung verschoben, in der der Fehler sinkt. Dieser Schritt wird tausendfach wiederholt.</p>
+        <p>Das Verfahren Backpropagation berechnet diese Richtungen für alle Gewichte eines Netzes in einem Rechendurchgang. Board 8 zeigt die Lernschritte mit Zahlen, das Netz in Board 9 wird auf dieselbe Weise trainiert.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="lernschritt">
+  <p class="kicker">Board 8 · zu zweit · 10 min</p>
+  <h2>Lernschritte im Gradientenabstieg</h2>
+  <div class="zwei">
+    <div>
+      <div class="boxrel">
+        <canvas class="cv gd-cv" id="l-cv" aria-label="Fehlerlandschaft über Gewicht w und Schwellwert b mit dem Weg der Lernschritte."></canvas>
+      </div>
+      <div class="legende">
+        <span>Fehler groß <i class="lauf"></i> klein</span>
+        <span><i style="background:#002B49"></i>Weg der Lernschritte</span>
+      </div>
+      <div class="merke" data-schritt><b>Merke:</b> Die Steigung ∂E/∂w gibt an, um wie viel der Fehler wächst, wenn w um eine kleine Einheit wächst. Ein Lernschritt verschiebt jeden Parameter entgegen seiner Steigung: w<sub>neu</sub> = w − η · ∂E/∂w. Die Lernrate η legt die Schrittweite fest.</div>
+      <div class="auftrag"><b>Aufgabe:</b> 1. Führen Sie einen Lernschritt aus und rechnen Sie den neuen Wert von w mit der angezeigten Formel nach. 2. Trainieren Sie weiter, bis der Fehler unter 0,01 liegt. 3. Starten Sie danach eine Testfahrt aus 14 m.</div>
+    </div>
+    <div>
+      <p>Ein Fahrlehrer gibt für acht Abstände d die richtige Pedalstellung y vor. Das Neuron a = tanh(w · d + b) startet mit w = 0 und b = 0 und lernt aus diesen Beispielen.</p>
+      <div class="scroll"><table class="beispiele" id="l-tab"></table></div>
+      <div class="kette" id="l-kette"></div>
+      <div class="zeile no-print fahren">
+        <button type="button" class="btn primary" data-n="1">1 Lernschritt</button>
+        <button type="button" class="btn outline" data-n="10">10</button>
+        <button type="button" class="btn outline" data-n="100">100</button>
+        <button type="button" class="btn outline" id="l-reset">Zurücksetzen</button>
+        <button type="button" class="btn secondary" id="l-test">Testfahrt aus 14 m</button>
+      </div>
+      <canvas class="cv park-cv" id="l-cv2" style="margin-top:0.5rem" aria-label="Testfahrt mit den gelernten Werten."></canvas>
+      <div class="fb" id="l-fb"></div>
+    </div>
+  </div>
+  <div class="loesung"><p><b>Ergebnis:</b> 1. Beim Start gilt ∂E/∂w = −6,95, also w<sub>neu</sub> = 0 − 0,03 · (−6,95) = 0,21. Der Fehler steigt dabei kurz von 0,678 auf 0,727, weil dieser erste Schritt für w zu groß ist; danach sinkt er. 2. Nach rund 820 Lernschritten liegt der Fehler unter 0,01, mit w ≈ 0,42 und b ≈ −2,11. 3. Die Testfahrt endet etwa 28 cm hinter der Ziellinie; mit weiteren Lernschritten wird der Abstand kleiner. Der Umschaltpunkt −b/w liegt wie in Board 4 bei rund 5 m.</p></div>
+</section>
+
+<section class="folie" id="netzlabor">
+  <p class="kicker">Board 9 · zu zweit · 10 min</p>
+  <h2>Netz-Labor: Klassifikation</h2>
+  <div class="zwei textlinks">
+    <figure class="bild">
+      <canvas class="cv netz-cv" id="nz-cv" aria-label="Punkte zweier Klassen in Orange und Blau. Die Hintergrundfarbe zeigt die Einordnung durch das Netz."></canvas>
+      <canvas class="cv verlauf-cv" id="nz-verlauf" aria-label="Verlauf des Fehlers über die Epochen."></canvas>
+      <figcaption>Erfundene Beispieldaten: 160 Punkte mit den Merkmalen x₁ und x₂ in zwei Klassen (orange und blau). Die Hintergrundfarbe zeigt, welcher Klasse das Netz jede Stelle zuordnet. Das untere Diagramm zeigt den Fehler je Epoche; eine Epoche ist ein Durchgang durch alle 160 Punkte.</figcaption>
+      <div class="auftrag"><b>Aufgabe:</b> 1. Trainieren Sie den Datensatz „Gerade“ ohne verdeckte Schicht. 2. Ermitteln Sie für den Datensatz „Kreis“ die kleinste Anzahl an Neuronen in der verdeckten Schicht, mit der das Netz eine Trefferquote von mindestens 95 % erreicht. 3. Ermitteln Sie dieselbe Anzahl für „Vier Felder“.</div>
+    </figure>
+    <div>
+      <div class="werkzeug no-print">
+        <p style="margin:0 0 0.25rem"><b>Datensatz</b></p>
+        <div class="schalter" id="nz-daten">
+          <button type="button" data-art="gerade" aria-pressed="true">Gerade</button>
+          <button type="button" data-art="kreis" aria-pressed="false">Kreis</button>
+          <button type="button" data-art="vier" aria-pressed="false">Vier Felder</button>
+        </div>
+        <p style="margin:0.5rem 0 0.25rem"><b>Neuronen in der verdeckten Schicht</b></p>
+        <div class="schalter" id="nz-h">
+          <button type="button" data-h="0" aria-pressed="true">keine</button>
+          <button type="button" data-h="1" aria-pressed="false">1</button>
+          <button type="button" data-h="2" aria-pressed="false">2</button>
+          <button type="button" data-h="3" aria-pressed="false">3</button>
+          <button type="button" data-h="4" aria-pressed="false">4</button>
+          <button type="button" data-h="8" aria-pressed="false">8</button>
+        </div>
+        <div class="zeile">
+          <button type="button" class="btn primary" id="nz-start">Training starten</button>
+          <button type="button" class="btn outline" id="nz-schritt">Eine Epoche</button>
+          <button type="button" class="btn outline" id="nz-neu">Neue Startgewichte</button>
+        </div>
+      </div>
+      <div class="anzeigen">
+        <div class="anz"><small>Epoche</small><b id="nz-ep">0</b></div>
+        <div class="anz"><small>Fehler</small><b id="nz-loss">–</b></div>
+        <div class="anz"><small>Trefferquote</small><b id="nz-quote">–</b></div>
+        <div class="anz"><small>Parameter</small><b id="nz-par">3</b></div>
+      </div>
+      <div class="netzbild"><svg id="nz-svg" viewBox="0 0 420 212" role="img" aria-label="Aufbau des Netzes. Orange Linien: positive Gewichte, blaue Linien: negative Gewichte. Die Linienstärke zeigt den Betrag."></svg></div>
+      <div class="fb" id="nz-fb"></div>
+    </div>
+  </div>
+  <div class="loesung"><p><b>Ergebnis:</b> 1. Ein einzelnes Neuron ordnet nahezu alle Punkte richtig zu. 2. Kreis: 3 Neuronen. Jedes Neuron der verdeckten Schicht steuert eine gerade Kante zur Grenze bei; drei Kanten umschließen die Mitte. 3. Vier Felder: 4 Neuronen; mit 2 oder 3 Neuronen gelingt die Trennung nur bei günstigen Startgewichten.</p></div>
+</section>
+
+<section class="folie" id="blackbox">
+  <p class="kicker">Board 10 · Diskussion · 5 min</p>
+  <h2>Blackbox</h2>
+  <div class="zwei">
+    <div>
+      <p class="chip-titel" id="bb-titel"></p>
+      <div id="bb-chips"></div>
+      <p class="leise">Die Werte stammen aus Board 9 und ändern sich mit jedem Training. Orange: positive Werte, Blau: negative Werte.</p>
+      <div class="auftrag" data-schritt><b>Diskussion zu zweit:</b> Würden Sie einem trainierten Neuron das Einparken Ihres Autos überlassen, wenn es 1&nbsp;000 Testfahrten ohne Fehler bestanden hat? Welche Fälle müsste ein Test zusätzlich enthalten?</div>
+    </div>
+    <div>
+      <p>Diese Zahlen enthalten alles, was das Netz gelernt hat. Aus den einzelnen Werten lässt sich nicht ablesen, warum das Netz einen Punkt einer Klasse zuordnet. Beim Einparken mit zwei Parametern gelingt die Deutung noch: Der Quotient −b/w ergibt den Umschaltpunkt. Bei 33 Parametern ist eine solche Deutung kaum noch möglich, bei Milliarden Parametern gar nicht. Ein System, dessen Ergebnisse sich beobachten, aber nicht aus seinem Inneren erklären lassen, heißt Blackbox.</p>
+      <div class="karte" data-schritt><h4>Prüfung durch Tests</h4><p>Ein Modell wird an Testfällen gemessen, deren richtiges Ergebnis bekannt ist. Board 5 hat gezeigt, dass ein Test nur die geprüften Situationen abdeckt.</p></div>
+      <div class="karte o" data-schritt style="margin-top:0.6rem"><h4>Bezug zu Ihrem Projekt</h4><p>Ein Sprachmodell, das für Sie Code erzeugt, ist ein solches Netz mit Milliarden Parametern. Prüfen Sie den erzeugten Code wie jedes andere Ergebnis: Lesen Sie ihn, rechnen Sie Beispiele nach und testen Sie ihn.</p></div>
+    </div>
+  </div>
+  <div class="loesung"><p><b>Erwartung:</b> Die 1&nbsp;000 Fahrten sagen nur etwas über die geprüften Fälle. Zu ergänzen sind andere Startabstände und Geschwindigkeiten, nasse Fahrbahn, Gefälle, ein Hindernis vor der Wand und ein Ausfall des Sensors. Das Forschungsgebiet erklärbare KI (Explainable AI) entwickelt Verfahren, die zeigen, welche Eingaben eine Entscheidung beeinflusst haben.</p></div>
+</section>
+
+<!-- ======================================================= Modul 5 -->
+<section class="folie modul" id="m5">
+  <div class="mnr">5</div>
+  <p class="kicker">Modul 5 <span class="dauer">20 min</span></p>
+  <h2>Vom Neuron zum Token</h2>
+  <p>Ein Sprachmodell besteht aus denselben Bausteinen: Neuronen, Gewichten und Schwellwerten. Hinzu kommen die Umwandlung von Text in Zahlen und eine Ausgabeschicht mit einem Neuron je Token.</p>
+</section>
+
+<section class="folie" id="token">
+  <p class="kicker">Board 11 · alle · 5 min</p>
+  <h2>Token als Zahlen</h2>
+  <div class="zwei">
+    <div>
+      <div class="schalter no-print" id="tk-satz">
+        <button type="button" data-s="0" aria-pressed="true">Der Beton muss</button>
+        <button type="button" data-s="1" aria-pressed="false">Die Fliesen müssen</button>
+        <button type="button" data-s="2" aria-pressed="false">Die Statik muss</button>
+      </div>
+      <div class="tk-fluss" id="tk-fluss"></div>
+      <p class="leise">Beispielwerte. Die Nummern und Zahlen sind für diese Seite festgelegt, echte Tokenizer und Modelle verwenden andere Werte.</p>
+    </div>
+    <div>
+      <p>Ein Sprachmodell rechnet nicht mit Buchstaben. Der Tokenizer zerlegt den Text in Tokens, also Wörter oder Wortteile. Jedes Token hat eine feste Nummer im Vokabular. Zu jeder Nummer gehört ein Vektor, eine Liste von Zahlen. Diese Zahlen sind die Eingabewerte x für die erste Schicht des Netzes.</p>
+      <p>Die Zahlen der Vektoren sind ebenfalls Parameter. Sie entstehen im Training wie die Gewichte; Tokens mit ähnlicher Verwendung erhalten dabei ähnliche Vektoren.</p>
+      <div class="karte o"><h4>Größenordnung bei GPT-3 (2020)</h4><p>Vokabular mit 50&nbsp;257 Tokens, je Token ein Vektor mit 12&nbsp;288 Zahlen, 96 Schichten. Auf dieser Seite hat jeder Vektor vier Zahlen.</p></div>
+    </div>
+  </div>
+  <div class="merke" data-schritt><b>Vereinfachung:</b> Das Modell auf dieser Seite bildet den Mittelwert der Vektoren aller Tokens im Satz. Echte Sprachmodelle verknüpfen die Tokens über ein Verfahren namens Attention, das für jedes Token gewichtet, welche anderen Tokens des Kontexts für es wichtig sind.</div>
+</section>
+
+<section class="folie" id="ausgabe">
+  <p class="kicker">Board 12 · zu zweit · 15 min</p>
+  <h2>Ausgabeschicht: ein Neuron je Token</h2>
+  <div class="zwei">
+    <figure class="bild">
+      <svg id="a-svg" viewBox="0 0 620 330" role="img" aria-label="Netz eines kleinen Sprachmodells: vier Eingabewerte, vier Neuronen in der verdeckten Schicht und sechs Ausgabeneuronen, eines je Token, mit Balken für die Wahrscheinlichkeit."></svg>
+      <figcaption>Links die Eingabewerte x aus Board 11, in der Mitte die verdeckte Schicht, rechts ein Neuron je Token mit der Wahrscheinlichkeit, dass dieses Token als nächstes folgt. Ein Klick auf ein Token zeigt seine Gewichte und seine Rechnung.</figcaption>
+    </figure>
+    <div>
+      <div class="schalter no-print" id="a-satz">
+        <button type="button" data-s="0" aria-pressed="true">Der Beton muss …</button>
+        <button type="button" data-s="1" aria-pressed="false">Die Fliesen müssen …</button>
+        <button type="button" data-s="2" aria-pressed="false">Die Statik muss …</button>
+      </div>
+      <p class="werte-zeile" id="a-ziel"></p>
+      <div class="kette" id="a-kette"></div>
+      <div class="zeile no-print fahren">
+        <button type="button" class="btn primary" id="a-schritt">Lernschritt</button>
+        <button type="button" class="btn outline" id="a-zehn">10 Runden, alle Sätze</button>
+        <button type="button" class="btn outline" id="a-reset">Zurücksetzen</button>
+      </div>
+      <div class="fb" id="a-fb"></div>
+    </div>
+  </div>
+  <div class="merke" data-schritt><b>Merke:</b> Jedes Ausgabeneuron steht für ein Token des Vokabulars und ist über eigene Gewichte mit allen Neuronen der Schicht davor verbunden. Softmax rechnet die Werte z aller Ausgabeneuronen in Wahrscheinlichkeiten um, die zusammen 100 % ergeben. Ein Lernschritt verschiebt die Gewichte so, dass der Wert des richtigen Tokens steigt und die Werte der übrigen Tokens sinken.</div>
+  <div class="auftrag"><b>Aufgabe:</b> 1. Lesen Sie für „Der Beton muss“ die Wahrscheinlichkeit von „aushärten“ vor dem Training ab. 2. Trainieren Sie zehn Runden mit allen Sätzen und lesen Sie den Wert erneut ab. 3. Begründen Sie, warum dieselben Gewichte für „Die Fliesen müssen“ ein anderes Token vorhersagen.</div>
+  <div class="loesung"><p><b>Ergebnis:</b> 1. Vor dem Training liegen alle sechs Tokens zwischen 12 und 20 %, „aushärten“ bei 19 %. 2. Nach zehn Runden erreicht „aushärten“ rund 65 %. 3. Die Gewichte sind für alle Sätze dieselben. Verschieden sind die Eingabewerte, also die Vektoren der Tokens. Sie erzeugen in der verdeckten Schicht andere Werte und damit eine andere Vorhersage.</p></div>
+</section>
+
+<section class="folie" id="uebersicht">
+  <p class="kicker">Übersicht</p>
+  <h2>Gewichte und Rechenweg</h2>
+  <div class="zwei textlinks">
+    <figure class="bild">
+      <svg viewBox="0 0 440 300" role="img" aria-label="Ein Neuron mit drei Eingängen. Jede Verbindung trägt ein Gewicht w, das Neuron hat den Schwellwert b, die Aktivierungsfunktion f liefert die Ausgabe a.">
+        <defs><marker id="pu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#002B49"/></marker></defs>
+        <g stroke-width="3" fill="none">
+          <line x1="66" y1="60" x2="232" y2="140" stroke="#FF6A00"/>
+          <line x1="66" y1="150" x2="230" y2="150" stroke="#0B5CAD"/>
+          <line x1="66" y1="240" x2="232" y2="160" stroke="#FF6A00"/>
+          <line x1="300" y1="150" x2="380" y2="150" stroke="#002B49" marker-end="url(#pu)"/>
+        </g>
+        <g font-size="15" font-weight="700" text-anchor="middle">
+          <circle cx="44" cy="60" r="22" fill="#fff" stroke="#002B49" stroke-width="2"/><text x="44" y="65" fill="#002B49">x₁</text>
+          <circle cx="44" cy="150" r="22" fill="#fff" stroke="#002B49" stroke-width="2"/><text x="44" y="155" fill="#002B49">x₂</text>
+          <circle cx="44" cy="240" r="22" fill="#fff" stroke="#002B49" stroke-width="2"/><text x="44" y="245" fill="#002B49">x₃</text>
+          <circle cx="265" cy="150" r="36" fill="#002B49"/><text x="265" y="146" fill="#fff">Σ + b</text><text x="265" y="166" fill="#FFB27A" font-size="13">f</text>
+          <text x="410" y="155" fill="#002B49">a</text>
+        </g>
+        <g font-size="14" font-weight="700" text-anchor="middle">
+          <rect x="128" y="88" width="40" height="22" rx="4" fill="#fff"/><text x="148" y="104" fill="#D95A00">w₁</text>
+          <rect x="128" y="139" width="40" height="22" rx="4" fill="#fff"/><text x="148" y="155" fill="#0B5CAD">w₂</text>
+          <rect x="128" y="189" width="40" height="22" rx="4" fill="#fff"/><text x="148" y="205" fill="#D95A00">w₃</text>
+        </g>
+        <text x="300" y="214" font-size="13" fill="#475569" text-anchor="middle">Schwellwert b gehört zum Neuron</text>
+        <text x="148" y="282" font-size="13" fill="#475569" text-anchor="middle">Gewicht w gehört zur Verbindung</text>
+      </svg>
+    </figure>
+    <div>
+      <table class="formeln">
+        <thead><tr><th>Schritt</th><th>Formel</th></tr></thead>
+        <tbody>
+          <tr><td>Rechnung eines Neurons</td><td>z = w₁·x₁ + w₂·x₂ + … + wₙ·xₙ + b, &nbsp;a = f(z)</td></tr>
+          <tr><td>Aktivierungsfunktion f</td><td>tanh in den verdeckten Schichten, Softmax in der Ausgabeschicht eines Sprachmodells: p<sub>k</sub> = e<sup>z<sub>k</sub></sup> / Σ e<sup>z</sup></td></tr>
+          <tr><td>Anzahl der Parameter zwischen zwei Schichten</td><td>Gewichte = Neuronen davor × Neuronen danach, Schwellwerte = Neuronen danach</td></tr>
+          <tr><td>Fehler E</td><td>Mittelwert von (a − y)² bei Zahlenwerten, −ln p<sub>richtig</sub> beim nächsten Token</td></tr>
+          <tr><td>Lernschritt</td><td>w<sub>neu</sub> = w − η · ∂E/∂w &nbsp;(η Lernrate, ∂E/∂w Steigung des Fehlers nach w)</td></tr>
+          <tr><td>Steigung bei einem tanh-Neuron</td><td>∂E/∂w = Mittelwert von 2 · (a − y) · (1 − a²) · x</td></tr>
+          <tr><td>Training</td><td>zufällige Startwerte, viele Lernschritte über alle Beispiele, danach feste Parameter für die Anwendung (Inferenz)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= Check -->
+<section class="folie modul" id="check">
+  <div class="mnr">✓</div>
+  <p class="kicker">Abschluss <span class="dauer">5 min</span></p>
+  <h2>Selbstkontrolle</h2>
+  <p>Je Frage ist genau eine Antwort richtig. Nach dem Klick erscheint eine Erklärung.</p>
+</section>
+
+<section class="folie" id="quiz1">
+  <p class="kicker">Selbstkontrolle · 1 von 3</p>
+  <h2>Neuron und Training</h2>
+  <div class="zwei gleich">
+    <div class="qc" data-correct="b" data-fb="Nach dem Training besteht das Wissen des Neurons aus den beiden Zahlen w und b. Die Formel, die Simulation und das Programm bleiben unverändert.">
+      <p class="q"><small>Gelernt</small>Was hat das Neuron a = tanh(w · d + b) nach dem Training gelernt?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>eine neue Formel für das Bremsen</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>zwei Zahlen: das Gewicht w und den Schwellwert b</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>die Physik des Autos</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>ein Python-Programm zum Einparken</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+    <div class="qc" data-correct="c" data-fb="Das Neuron kennt nur den Abstand. Sein Umschaltpunkt passt zu der Geschwindigkeit, die das Auto nach 14 m Startabstand erreicht. Aus 20 m ist das Auto beim Umschalten schneller, der Bremsweg reicht nicht.">
+      <p class="q"><small>Test</small>Das trainierte Neuron parkt aus 14 m genau und prallt aus 20 m gegen die Wand. Was ist die Ursache?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>Die Simulation rechnet bei 20 m ungenau.</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>Das Training war zu kurz.</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>Trainiert wurde nur aus 14 m, und das Neuron kennt die Geschwindigkeit nicht.</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>Die Aktivierungsfunktion begrenzt die Bremskraft auf die Hälfte.</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="quiz2">
+  <p class="kicker">Selbstkontrolle · 2 von 3</p>
+  <h2>Netz und Gradientenabstieg</h2>
+  <div class="zwei gleich">
+    <div class="qc" data-correct="a" data-fb="Die Zahl der Kombinationen ist Werte hoch Parameter. Sie wächst mit jedem Parameter um ein Vielfaches. Der Gradientenabstieg verändert stattdessen alle Parameter gleichzeitig in die Richtung, in der der Fehler sinkt.">
+      <p class="q"><small>Training</small>Warum werden große Netze nicht durch Ausprobieren aller Kombinationen trainiert?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>Die Zahl der Kombinationen wächst mit jedem Parameter um ein Vielfaches.</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>Ausprobieren liefert ungenauere Parameter als der Gradientenabstieg.</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>Große Netze haben keinen Fehler, den man messen könnte.</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>Ausprobieren ist bei neuronalen Netzen verboten.</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+    <div class="qc" data-correct="d" data-fb="Ein einzelnes Neuron mit zwei Eingabewerten teilt die Ebene entlang einer Geraden. Ein Kreis lässt sich so nicht umschließen. Mehrere Neuronen in einer verdeckten Schicht setzen die Grenze aus mehreren Kanten zusammen.">
+      <p class="q"><small>Netz</small>Ein Netz ohne verdeckte Schicht trennt den Datensatz „Kreis“ nicht. Warum?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>Das Netz wurde zu wenige Epochen lang trainiert.</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>Die Startgewichte waren ungünstig.</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>Die Daten enthalten Fehler.</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>Ein einzelnes Neuron trennt nur entlang einer Geraden.</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="quiz3">
+  <p class="kicker">Selbstkontrolle · 3 von 3</p>
+  <h2>Gewichte und Token</h2>
+  <div class="zwei gleich">
+    <div class="qc" data-correct="b" data-fb="Jede Verbindung zwischen zwei Neuronen trägt genau ein Gewicht. Zum Neuron selbst gehört der Schwellwert b.">
+      <p class="q"><small>Gewicht</small>Wozu gehört ein Gewicht in einem neuronalen Netz?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>zu einem einzelnen Neuron</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>zu einer Verbindung zwischen zwei Neuronen</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>zu einem Trainingsbeispiel</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>zur Aktivierungsfunktion</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+    <div class="qc" data-correct="c" data-fb="Die Ausgabeschicht hat ein Neuron je Token des Vokabulars. Softmax rechnet die Werte aller Ausgabeneuronen in Wahrscheinlichkeiten für das nächste Token um.">
+      <p class="q"><small>Token</small>Was stellt ein Neuron der Ausgabeschicht eines Sprachmodells dar?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>ein Wort des eingegebenen Textes</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>eine Schicht des Netzes</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>ein Token des Vokabulars, dessen Wahrscheinlichkeit als nächstes Token berechnet wird</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>die vollständige Antwort auf eine Frage</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="mitnehmen">
+  <p class="kicker">Abschluss</p>
+  <h2>Fünf Sätze zum Mitnehmen</h2>
+  <ol class="kern" style="font-weight:500">
+    <li>Ein künstliches Neuron bildet die Summe seiner Eingabewerte mal Gewicht, addiert den Schwellwert und begrenzt das Ergebnis mit einer Aktivierungsfunktion.</li>
+    <li>Jede Verbindung zwischen zwei Neuronen trägt ein Gewicht; Gewichte und Schwellwerte zusammen sind die Parameter eines Netzes.</li>
+    <li>Das Training beginnt mit zufälligen Parametern und verschiebt sie in vielen Lernschritten in die Richtung, in der der Fehler sinkt.</li>
+    <li>Ein Sprachmodell wandelt Tokens in Zahlenvektoren um und hat in der Ausgabeschicht ein Neuron je Token; Softmax macht daraus Wahrscheinlichkeiten für das nächste Token.</li>
+    <li>Ein trainiertes Modell wird an Testfällen geprüft, weil sich seine Entscheidungen aus den Parametern nicht ablesen lassen.</li>
+  </ol>
+  <div class="merke"><b>Weiter in der Reihe:</b> Ein Sprachmodell ist ein solches Netz mit Milliarden Parametern. Es sagt das nächste Textstück vorher. Teil 2 der KI-Reihe, <a href="ki2_sprachmodelle.html">Sprachmodelle und Werkzeuge</a>, erklärt das Verfahren.</div>
+  <p class="leise" id="final-score"></p>
+</section>
+
+<section class="folie" id="quellen">
+  <p class="kicker">Anhang</p>
+  <h2>Quellen</h2>
+  <p class="leise">Am 13.12.2026 online geprüft.</p>
+  <ul>
+    <li>Clevermato: KI verstehen in 15 Minuten – mit nur EINER Formel! YouTube, veröffentlicht am 10.10.2023, 15:30 min. <a href="https://www.youtube.com/watch?v=p0Da1bSaZYA" target="_blank" rel="noopener">youtube.com/watch?v=p0Da1bSaZYA</a> (Idee des Einparkbeispiels).</li>
+    <li>Brown, T. B. et al. (2020): Language Models are Few-Shot Learners. arXiv:2005.14165. <a href="https://arxiv.org/abs/2005.14165" target="_blank" rel="noopener">arxiv.org/abs/2005.14165</a> (GPT-3 mit 175 Milliarden Parametern, 96 Schichten und Vektoren mit 12&nbsp;288 Zahlen je Token; Vokabular mit 50&nbsp;257 Tokens wie bei GPT-2).</li>
+    <li>ESA: Planck science highlights. <a href="https://www.esa.int/Science_Exploration/Space_Science/Planck/Planck_science_highlights" target="_blank" rel="noopener">esa.int</a> (Alter des Universums 13,8 Milliarden Jahre).</li>
+  </ul>
+  <p class="leise">Physik der Simulation: Beschleunigung bis 2,5 m/s², Bremsverzögerung bis 6 m/s², Rollwiderstand 0,15 m/s², Zeitschritt 0,02 s. Board 6: Netz mit 13 Parametern, trainiert an Beispielen einer Fahrweise, die abhängig von der Geschwindigkeit bremst. Board 8: Gradientenabstieg ohne Zusatzverfahren, Lernrate 0,03. Netz-Labor: tanh in der verdeckten Schicht, Sigmoid am Ausgang, Kreuzentropie als Fehler, Optimierer Adam. Board 12: nur die Gewichte der Ausgabeschicht werden trainiert, Lernrate 0,5.</p>
+</section>
+
+</main>
+
+<footer>
+  <p>Modul M5 Programmieren · Fakultät Architektur und Bauingenieurwesen · Technische Hochschule Würzburg-Schweinfurt</p>
+  <p>KI-Labor · Stand 14.12.2026 · Prof. Christian Hofmann</p>
+</footer>
+
+<script>
+// Rechenkern des KI-Labors: Einparksimulation, Rastersuche, kleines neuronales Netz.
+// Wird in ki_labor.html eingebettet und hier mit node getestet.
+var Park = (function () {
+  var P = { D0: 14, ZIEL: 1, DT: 0.02, TMAX: 15, AG: 2.5, AB: 6, FR: 0.15 };
+  // Raster der Parameter, identisch mit den Schiebereglern
+  P.WS = []; for (var i = 0; i <= 30; i++) P.WS.push(Math.round((-0.5 + 0.1 * i) * 10) / 10);
+  P.BS = []; for (var j = 0; j <= 56; j++) P.BS.push(-12 + 0.25 * j);
+  P.neu = function (d0) { d0 = d0 || P.D0; return { d: d0, d0: d0, v: 0, t: 0, still: 0, u: 0, bewegt: false, ende: null }; };
+  P.neuron = function (w, b, d) { return Math.tanh(w * d + b); };
+  // ein Zeitschritt; u = Pedal von -1 (Vollbremsung) bis +1 (Vollgas)
+  P.schritt = function (s, u, vonHand) {
+    if (s.ende) return s;
+    s.u = u;
+    var a = u >= 0 ? P.AG * u : P.AB * u;
+    if (s.v > 0) a -= P.FR;
+    if (s.v <= 0 && a <= 0) { s.v = 0; s.still += P.DT; }
+    else { s.still = 0; s.v = Math.max(0, s.v + a * P.DT); if (s.v > 0) s.bewegt = true; }
+    s.d -= s.v * P.DT; s.t += P.DT;
+    if (s.d <= 0) { s.d = 0; s.ende = "aufprall"; }
+    else if (s.still >= (vonHand ? 2 : 0.3) && (s.bewegt || !vonHand)) s.ende = s.bewegt ? "steht" : "startet nicht";
+    else if (s.t >= (vonHand ? 30 : P.TMAX) - 1e-9) s.ende = "zeit";
+    return s;
+  };
+  // Fehler (Loss) in Zentimetern; Aufprall zählt 1000
+  P.fehler = function (s) { return s.ende === "aufprall" ? 1000 : Math.round(Math.abs(s.d - P.ZIEL) * 100); };
+  P.lauf = function (w, b, d0) {
+    var s = P.neu(d0);
+    while (!s.ende) P.schritt(s, P.neuron(w, b, s.d), false);
+    return s;
+  };
+  return P;
+})();
+
+var Netz = (function () {
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function daten(art) {
+    var r = rng(art === "gerade" ? 11 : art === "kreis" ? 23 : 37), pts = [];
+    if (art === "kreis") {
+      for (var i = 0; i < 160; i++) {
+        var innen = i % 2 === 0, phi = r() * 2 * Math.PI;
+        var rad = innen ? Math.sqrt(r()) * 0.42 : 0.62 + r() * 0.33;
+        pts.push([rad * Math.cos(phi), rad * Math.sin(phi), innen ? 1 : 0]);
+      }
+    } else {
+      while (pts.length < 160) {
+        var x = r() * 2 - 1, y = r() * 2 - 1, k;
+        if (art === "gerade") { var g = y - (0.55 * x + 0.1); if (Math.abs(g) < 0.1) continue; k = g > 0 ? 1 : 0; }
+        else { if (Math.abs(x) < 0.1 || Math.abs(y) < 0.1) continue; k = x * y > 0 ? 1 : 0; }
+        pts.push([x, y, k]);
+      }
+    }
+    return pts;
+  }
+  function sig(z) { return 1 / (1 + Math.exp(-z)); }
+  function Modell(H, zufall) {
+    var R = zufall || Math.random;
+    var m = { H: H, W1: [], b1: [], W2: [], b2: 0 };
+    function u(n) { return (R() * 2 - 1) * Math.sqrt(6 / (n + 1)); }
+    for (var h = 0; h < H; h++) { m.W1.push([u(2) * 1.5, u(2) * 1.5]); m.b1.push(u(2) * 0.5); m.W2.push(u(H)); }
+    if (H === 0) m.W2 = [u(2), u(2)];
+    m.b2 = 0;
+    m.anzahl = H === 0 ? 3 : 4 * H + 1;
+    // Adam
+    var flach = function () { var p = []; m.W1.forEach(function (w) { p.push(w[0], w[1]); }); p = p.concat(m.b1, m.W2, [m.b2]); return p; };
+    var M = flach().map(function () { return 0; }), V = M.slice(), schrittNr = 0;
+    m.vor = function (x, y) {
+      if (H === 0) return { o: sig(m.W2[0] * x + m.W2[1] * y + m.b2), a: [] };
+      var a = [], z = m.b2;
+      for (var h = 0; h < H; h++) { a.push(Math.tanh(m.W1[h][0] * x + m.W1[h][1] * y + m.b1[h])); z += m.W2[h] * a[h]; }
+      return { o: sig(z), a: a };
+    };
+    m.bewerten = function (pts) {
+      var L = 0, ok = 0;
+      pts.forEach(function (p) { var o = Math.min(Math.max(m.vor(p[0], p[1]).o, 1e-7), 1 - 1e-7); L -= p[2] ? Math.log(o) : Math.log(1 - o); if ((o > 0.5) === (p[2] === 1)) ok++; });
+      return { loss: L / pts.length, quote: ok / pts.length };
+    };
+    m.trainiere = function (pts, lr) {
+      var gW1 = m.W1.map(function () { return [0, 0]; }), gb1 = m.b1.map(function () { return 0; }), gW2 = m.W2.map(function () { return 0; }), gb2 = 0;
+      pts.forEach(function (p) {
+        var f = m.vor(p[0], p[1]), d = f.o - p[2];
+        gb2 += d;
+        if (H === 0) { gW2[0] += d * p[0]; gW2[1] += d * p[1]; return; }
+        for (var h = 0; h < H; h++) {
+          gW2[h] += d * f.a[h];
+          var dh = d * m.W2[h] * (1 - f.a[h] * f.a[h]);
+          gW1[h][0] += dh * p[0]; gW1[h][1] += dh * p[1]; gb1[h] += dh;
+        }
+      });
+      var n = pts.length, g = [];
+      gW1.forEach(function (w) { g.push(w[0] / n, w[1] / n); });
+      g = g.concat(gb1.map(function (v) { return v / n; }), gW2.map(function (v) { return v / n; }), [gb2 / n]);
+      schrittNr++;
+      var p = flach(), b1 = 0.9, b2 = 0.999;
+      for (var i = 0; i < p.length; i++) {
+        M[i] = b1 * M[i] + (1 - b1) * g[i]; V[i] = b2 * V[i] + (1 - b2) * g[i] * g[i];
+        var mh = M[i] / (1 - Math.pow(b1, schrittNr)), vh = V[i] / (1 - Math.pow(b2, schrittNr));
+        p[i] -= lr * mh / (Math.sqrt(vh) + 1e-8);
+      }
+      var k = 0;
+      for (var h = 0; h < H; h++) { m.W1[h][0] = p[k++]; m.W1[h][1] = p[k++]; }
+      for (h = 0; h < H; h++) m.b1[h] = p[k++];
+      for (h = 0; h < m.W2.length; h++) m.W2[h] = p[k++];
+      m.b2 = p[k];
+    };
+    return m;
+  }
+  return { daten: daten, Modell: Modell, rng: rng };
+})();
+
+window.VL_KONFIG = { id: "kilabor", stufen: [[0, "Fahrschule"], [25, "Einparkhilfe"], [50, "Neuron"], [75, "Netz"], [92, "Trainer"]] };
+window.VL_SEITE = function (K) {
+  "use strict";
+  var $ = K.$, alle = K.alle, Score = K.Score;
+  var NS = "http://www.w3.org/2000/svg";
+  function s(tag, attrs, text) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  function f(x, n) { var t = (Math.abs(x) < 0.5 * Math.pow(10, -n) ? 0 : x).toFixed(n).replace(".", ","); return t.charAt(0) === "-" ? "−" + t.slice(1) : t; }
+  function tsd(x) { return Math.round(x).toLocaleString("de-DE").replace(/\./g, "\u00A0"); }
+  function cm(fe, ende) { return ende === "aufprall" ? "1\u00A0000 cm (Aufprall)" : tsd(fe) + " cm"; }
+  function sichtbar(el) {
+    if (document.body.classList.contains("present")) return !!el.closest(".folie.aktiv");
+    var r = el.getBoundingClientRect(); return r.bottom > 60 && r.top < window.innerHeight - 40;
+  }
+
+  // ---------- Leinwand mit scharfer Darstellung ----------
+  function Leinwand(cv, zeichne) {
+    var c = { cv: cv, ctx: cv.getContext("2d"), W: 0, H: 0 };
+    function messen() {
+      var w = cv.clientWidth, h = cv.clientHeight;
+      if (!w || !h) return false;
+      var r = Math.max(2, window.devicePixelRatio || 1);
+      if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+      c.W = w; c.H = h; c.ctx.setTransform(r, 0, 0, r, 0, 0);
+      return true;
+    }
+    c.neu = function () { if (messen()) zeichne(c); };
+    var ro = new ResizeObserver(function () { c.neu(); });
+    ro.observe(cv);
+    return c;
+  }
+
+  // =====================================================================
+  // Szene: Auto vor der Garage
+  // =====================================================================
+  var WAND = 15.5;
+  function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function szene(c, st, o) {
+    var ctx = c.ctx, W = c.W, H = c.H;
+    var dmax = o.dmax || 14, xmin = WAND - dmax - 5.2, xmax = WAND + 0.9;
+    var k = W / (xmax - xmin), boden = H - 30;
+    function X(m) { return (m - xmin) * k; }
+    function Y(m) { return boden - m * k; }
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, W, H);
+    // Garage
+    var gx = WAND - 5.6, gh = 2.7;
+    ctx.fillStyle = "#F1F5F9"; ctx.fillRect(X(gx), Y(gh), X(WAND) - X(gx), Y(0) - Y(gh));
+    ctx.fillStyle = "#002B49"; ctx.fillRect(X(gx - 0.25), Y(gh + 0.16), X(WAND + 0.45) - X(gx - 0.25), 0.16 * k);
+    ctx.fillRect(X(gx - 0.25), Y(gh), 0.12 * k, 0.35 * k);
+    ctx.fillStyle = "#94A3B8"; ctx.fillRect(X(WAND), Y(gh), 0.45 * k, Y(0) - Y(gh));
+    ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 1;
+    for (var hy = 0.3; hy < gh; hy += 0.3) { ctx.beginPath(); ctx.moveTo(X(WAND), Y(hy)); ctx.lineTo(X(WAND + 0.45), Y(hy)); ctx.stroke(); }
+    // Fahrbahn und Skala
+    ctx.fillStyle = "#E2E8F0"; ctx.fillRect(0, boden, W, H - boden);
+    ctx.fillStyle = "#94A3B8"; ctx.fillRect(0, boden, W, 2);
+    ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = "#475569";
+    var schritt = W < 560 ? 4 : 2;
+    for (var m = 0; m <= dmax + 0.01; m += schritt) {
+      var tx = X(WAND - m); ctx.fillRect(tx - 0.5, boden, 1, 6);
+      ctx.fillText(m + " m", tx, boden + 9);
+    }
+    ctx.textAlign = "left"; if (X(WAND - dmax) > 135) ctx.fillText("Abstand zur Wand", 6, boden + 9);
+    // Ziel
+    ctx.fillStyle = "rgba(16,185,129,0.18)"; ctx.fillRect(X(WAND - 1.1), Y(1.7), 0.2 * k, Y(0) - Y(1.7));
+    ctx.fillStyle = "#10B981"; ctx.fillRect(X(WAND - 1) - 1, Y(1.7), 2, Y(0) - Y(1.7));
+    ctx.font = "bold 11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillStyle = "#065F46";
+    ctx.fillText("Ziel 1,0 m", X(WAND - 1), Y(1.75));
+    // Umschaltpunkt
+    if (o.umschalt != null && o.umschalt > 0 && o.umschalt < dmax + 0.5) {
+      var ux = X(WAND - o.umschalt);
+      ctx.strokeStyle = "#FF6A00"; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.moveTo(ux, boden); ctx.lineTo(ux, 18); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#D95A00"; ctx.font = "bold 11px system-ui, sans-serif"; ctx.textBaseline = "top";
+      ctx.textAlign = ux > W - 140 ? "right" : "left";
+      ctx.fillText("Umschaltpunkt " + f(o.umschalt, 2) + " m", ux + (ux > W - 140 ? -5 : 5), 6);
+    }
+    // frühere Fahrten
+    (o.geister || []).forEach(function (g) {
+      var gx2 = X(WAND - g.d);
+      ctx.fillStyle = g.f <= 30 ? "#10B981" : g.ende === "aufprall" ? "#EF4444" : "#64748B";
+      ctx.beginPath(); ctx.moveTo(gx2, boden - 1); ctx.lineTo(gx2 - 5, boden - 10); ctx.lineTo(gx2 + 5, boden - 10); ctx.closePath(); ctx.fill();
+    });
+    if (!st) return;
+    // Radar
+    var xf = WAND - st.d;
+    if (st.ende !== "aufprall") {
+      ctx.strokeStyle = "rgba(255,106,0,0.7)"; ctx.lineWidth = 1.5; ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(X(xf) + 2, Y(0.62)); ctx.lineTo(X(WAND), Y(0.62)); ctx.stroke(); ctx.setLineDash([]);
+      if (X(WAND) - X(xf) > 70) {
+        ctx.fillStyle = "#D95A00"; ctx.font = "bold 12px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+        ctx.fillText("d = " + f(st.d, 2) + " m", (X(xf) + X(WAND)) / 2, Y(0.7));
+      }
+    }
+    // Auto
+    var L = 4.2, xr = xf - L, rad = (st.d0 - st.d) / 0.34;
+    ctx.fillStyle = "rgba(15,23,42,0.12)"; ctx.beginPath(); ctx.ellipse(X(xr + L / 2), Y(0) - 1, L * k * 0.5, 3, 0, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = "#0B3A5E";
+    ctx.beginPath(); ctx.moveTo(X(xr + 0.95), Y(0.95)); ctx.lineTo(X(xr + 1.45), Y(1.48)); ctx.lineTo(X(xf - 1.75), Y(1.48)); ctx.lineTo(X(xf - 1.05), Y(0.95)); ctx.closePath(); ctx.fill();
+    rrect(ctx, X(xr), Y(0.98), L * k, 0.7 * k, 0.2 * k); ctx.fill();
+    ctx.fillStyle = "#BAE6FD";
+    ctx.beginPath(); ctx.moveTo(X(xr + 1.15), Y(1.0)); ctx.lineTo(X(xr + 1.55), Y(1.4)); ctx.lineTo(X(xr + 2.1), Y(1.4)); ctx.lineTo(X(xr + 2.1), Y(1.0)); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(X(xr + 2.22), Y(1.0)); ctx.lineTo(X(xr + 2.22), Y(1.4)); ctx.lineTo(X(xf - 1.8), Y(1.4)); ctx.lineTo(X(xf - 1.2), Y(1.0)); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#FF6A00"; ctx.fillRect(X(xr + 0.2), Y(0.62), (L - 0.4) * k, 0.07 * k);
+    ctx.fillStyle = "#FDE68A"; ctx.fillRect(X(xf) - 0.12 * k, Y(0.82), 0.12 * k, 0.14 * k);
+    ctx.fillStyle = st.u < -0.05 ? "#EF4444" : "#7F1D1D"; ctx.fillRect(X(xr), Y(0.85), 0.12 * k, 0.16 * k);
+    if (st.u < -0.05) { ctx.fillStyle = "rgba(239,68,68,0.25)"; ctx.beginPath(); ctx.arc(X(xr), Y(0.77), 0.35 * k * Math.min(1, -st.u + 0.3), 0, 2 * Math.PI); ctx.fill(); }
+    [xr + 0.85, xf - 0.85].forEach(function (wx) {
+      var cx = X(wx), cy = Y(0.34), r = 0.34 * k;
+      ctx.fillStyle = "#1E293B"; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = "#CBD5E1"; ctx.beginPath(); ctx.arc(cx, cy, r * 0.5, 0, 2 * Math.PI); ctx.fill();
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.5;
+      for (var sp = 0; sp < 3; sp++) { var a = rad + sp * Math.PI / 1.5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * r * 0.5, cy + Math.sin(a) * r * 0.5); ctx.stroke(); }
+    });
+    if (st.ende === "aufprall") {
+      ctx.fillStyle = "#EF4444"; ctx.beginPath();
+      for (var i = 0; i < 16; i++) { var aa = i * Math.PI / 8, rr = i % 2 ? 0.35 * k : 0.8 * k; ctx.lineTo(X(WAND) + Math.cos(aa) * rr, Y(0.9) + Math.sin(aa) * rr); }
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#991B1B"; ctx.font = "bold 14px system-ui, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+      ctx.fillText("Aufprall", X(WAND - 2.0), Y(1.6));
+    }
+  }
+
+  function bewertung(st) {
+    var fe = Park.fehler(st);
+    if (st.ende === "aufprall") return { f: fe, text: "Aufprall an der Garagenwand.", kurz: "Aufprall" };
+    if (st.ende === "startet nicht") return { f: fe, text: "Das Auto fährt nicht los.", kurz: "fährt nicht los" };
+    var lage = st.d > Park.ZIEL ? "vor" : "hinter";
+    var zeit = st.ende === "zeit" ? " Die Zeit ist abgelaufen." : "";
+    if (fe === 0) return { f: 0, text: "Das Auto steht genau auf der Ziellinie." + zeit, kurz: "genau im Ziel" };
+    return { f: fe, text: "Das Auto steht " + lage + " der Ziellinie." + zeit, kurz: tsd(fe) + " cm " + lage + " dem Ziel" };
+  }
+
+  // =====================================================================
+  // Board 1: Neuron
+  // =====================================================================
+  (function () {
+    var svg = $("n1-plot"), px0 = 52, px1 = 520, py0 = 18, py1 = 262;
+    function PX(x) { return px0 + (px1 - px0) * x / 14; }
+    function PY(a) { return py0 + (py1 - py0) * (1.25 - a) / 2.5; }
+    var defs = s("defs", {}); var cp = s("clipPath", { id: "n1-clip" }); cp.appendChild(s("rect", { x: px0, y: py0, width: px1 - px0, height: py1 - py0 })); defs.appendChild(cp); svg.appendChild(defs);
+    [-1, -0.5, 0, 0.5, 1].forEach(function (a) {
+      svg.appendChild(s("line", { x1: px0, x2: px1, y1: PY(a), y2: PY(a), stroke: a === 0 ? "#94A3B8" : "#E2E8F0", "stroke-width": a === 0 ? 1.5 : 1 }));
+      svg.appendChild(s("text", { x: px0 - 8, y: PY(a) + 4, "text-anchor": "end", "font-size": 12, fill: "#475569" }, f(a, a % 1 ? 1 : 0)));
+    });
+    for (var x = 0; x <= 14; x += 2) svg.appendChild(s("text", { x: PX(x), y: py1 + 18, "text-anchor": "middle", "font-size": 12, fill: "#475569" }, x));
+    svg.appendChild(s("text", { x: (px0 + px1) / 2, y: 304, "text-anchor": "middle", "font-size": 13, fill: "#002B49", "font-weight": 700 }, "Eingabewert x"));
+    svg.appendChild(s("text", { x: 14, y: (py0 + py1) / 2, "text-anchor": "middle", "font-size": 13, fill: "#002B49", "font-weight": 700, transform: "rotate(-90 14 " + (py0 + py1) / 2 + ")" }, "Ausgabewert a"));
+    var g = s("g", { "clip-path": "url(#n1-clip)" }); svg.appendChild(g);
+    var us = s("line", { y1: py0, y2: py1, stroke: "#FF6A00", "stroke-width": 1.5, "stroke-dasharray": "5 5" }); g.appendChild(us);
+    var lin = s("path", { fill: "none", stroke: "#94A3B8", "stroke-width": 2, "stroke-dasharray": "6 5" }); g.appendChild(lin);
+    var kurve = s("path", { fill: "none", stroke: "#FF6A00", "stroke-width": 3.5 }); g.appendChild(kurve);
+    var pkt = s("circle", { r: 7, fill: "#002B49", stroke: "#fff", "stroke-width": 2.5 }); svg.appendChild(pkt);
+    var ustext = s("text", { "font-size": 12, fill: "#D95A00", "font-weight": 700, y: py0 + 14 }); svg.appendChild(ustext);
+    var mitTanh = true;
+    function akt(z) { return mitTanh ? Math.tanh(z) : z; }
+    function upd() {
+      var xv = +$("n1-x").value, w = +$("n1-w").value, b = +$("n1-b").value;
+      $("n1-xv").textContent = f(xv, 1); $("n1-wv").textContent = f(w, 1); $("n1-bv").textContent = f(b, 1);
+      var dk = "", dl = "";
+      for (var i = 0; i <= 280; i++) { var xx = 14 * i / 280; dk += (i ? "L" : "M") + PX(xx).toFixed(1) + "," + PY(Math.max(-3, Math.min(3, akt(w * xx + b)))).toFixed(1); }
+      dl = "M" + PX(0) + "," + PY(Math.max(-40, Math.min(40, b))) + "L" + PX(14) + "," + PY(Math.max(-40, Math.min(40, w * 14 + b)));
+      kurve.setAttribute("d", dk); lin.setAttribute("d", dl);
+      lin.style.display = mitTanh ? "" : "none";
+      var z = w * xv + b, a = akt(z);
+      pkt.setAttribute("cx", PX(xv)); pkt.setAttribute("cy", PY(Math.max(-1.25, Math.min(1.25, a))));
+      var u = w !== 0 ? -b / w : NaN;
+      if (isFinite(u) && u >= 0 && u <= 14) { us.style.display = ""; us.setAttribute("x1", PX(u)); us.setAttribute("x2", PX(u)); ustext.textContent = "x = −b/w = " + f(u, 2); ustext.setAttribute("x", Math.min(PX(u) + 6, px1 - 110)); }
+      else { us.style.display = "none"; ustext.textContent = ""; }
+      $("n1-kette").innerHTML = "w · x = " + f(w, 1) + " · " + f(xv, 1) + " = " + f(w * xv, 2) + "<br>+ b: " + f(w * xv, 2) + " + (" + f(b, 1) + ") = " + f(z, 2) + "<br>" +
+        (mitTanh ? "tanh(" + f(z, 2) + ") = <b>a = " + f(a, 2) + "</b>" : "ohne Aktivierungsfunktion: <b>a = " + f(a, 2) + "</b>");
+    }
+    ["n1-x", "n1-w", "n1-b"].forEach(function (id) { $(id).addEventListener("input", upd); });
+    $("n1-tanh").addEventListener("click", function () { mitTanh = !mitTanh; this.setAttribute("aria-pressed", mitTanh); upd(); });
+    Score.reg(1);
+    $("n1-check").addEventListener("click", function () {
+      var w = +$("n1-w").value, b = +$("n1-b").value, a3 = akt(3 * w + b), a5 = akt(5 * w + b), fb = $("n1-fb");
+      if (a3 <= 0.001 && a5 >= 0.9) {
+        fb.className = "fb ok"; fb.textContent = "Richtig. Bei x = 3 ist a = " + f(a3, 2) + ", bei x = 5 ist a = " + f(a5, 2) + ". Das Neuron gibt ab x = " + f(-b / w, 2) + " ein positives Signal aus.";
+        Score.award("n1", 1);
+      } else {
+        fb.className = "fb no";
+        fb.textContent = "Noch nicht: Bei x = 3 ist a = " + f(a3, 2) + (a3 > 0.001 ? " (soll höchstens 0 sein)" : "") + ", bei x = 5 ist a = " + f(a5, 2) + (a5 < 0.9 ? " (soll mindestens 0,9 sein)" : "") + ". Hinweis: Der Ausgabewert wechselt bei x = −b/w das Vorzeichen.";
+      }
+    });
+    upd();
+  })();
+
+  // =====================================================================
+  // Board 2: von Hand
+  // =====================================================================
+  var Hand = (function () {
+    var st = Park.neu(), gas = false, bremse = false, lauf = false, acc = 0, last = 0, geister = [], liste = [];
+    var c = Leinwand($("h-cv"), function (c) { szene(c, st, { geister: geister }); });
+    function pedal() { return bremse ? -1 : gas ? 1 : 0; }
+    function anzeigen() {
+      $("h-d").textContent = f(st.d, 2) + " m"; $("h-v").textContent = tsd(st.v * 3.6) + " km/h"; $("h-t").textContent = f(st.t, 1) + " s";
+      var u = lauf ? pedal() : 0; $("h-u").textContent = u > 0 ? "Gas 100 %" : u < 0 ? "Bremse 100 %" : "0 %";
+      var p = $("h-pedal"); p.className = u < 0 ? "br" : ""; p.style.width = Math.abs(u) * 50 + "%"; p.style.left = u < 0 ? (50 - Math.abs(u) * 50) + "%" : "50%";
+      c.neu();
+    }
+    function ende() {
+      lauf = false;
+      var bw = bewertung(st), fb = $("h-fb");
+      geister.push({ d: st.d, f: bw.f, ende: st.ende }); if (geister.length > 6) geister.shift();
+      liste.unshift(bw); if (liste.length > 6) liste.pop();
+      $("h-liste").innerHTML = liste.map(function (x) { return "<li class='" + (x.f <= 30 ? "gut" : x.f >= 1000 ? "crash" : "") + "'>" + x.kurz + "</li>"; }).join("");
+      var urteil = bw.f <= 10 ? "Sehr genau eingeparkt." : bw.f <= 30 ? "Ziel erreicht." : "";
+      fb.className = "fb " + (bw.f <= 30 ? "ok" : "no");
+      fb.textContent = "Fehler: " + cm(bw.f, st.ende) + ". " + bw.text + (urteil ? " " + urteil : "") + (bw.f > 30 ? " Setzen Sie das Auto zurück und versuchen Sie es erneut." : "");
+      if (bw.f <= 30) Score.award("hand", 1);
+      anzeigen();
+    }
+    function frame(ts) {
+      if (!lauf) return;
+      if (!last) last = ts;
+      acc += Math.min(0.1, (ts - last) / 1000); last = ts;
+      while (acc >= Park.DT && !st.ende) { Park.schritt(st, pedal(), true); acc -= Park.DT; }
+      anzeigen();
+      if (st.ende) { ende(); return; }
+      requestAnimationFrame(frame);
+    }
+    function starten() { if (lauf) return; if (st.ende) neu(); lauf = true; last = 0; acc = 0; requestAnimationFrame(frame); }
+    function neu() { lauf = false; st = Park.neu(); $("h-fb").className = "fb"; anzeigen(); }
+    function setze(art, an) {
+      if (art === "gas") { gas = an; $("h-gas").classList.toggle("aktiv-taste", an); if (an) starten(); }
+      else { bremse = an; $("h-bremse").classList.toggle("aktiv-taste", an); }
+      if (!lauf) anzeigen();
+    }
+    [["h-gas", "gas"], ["h-bremse", "bremse"]].forEach(function (p) {
+      var b = $(p[0]);
+      b.addEventListener("pointerdown", function (e) { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} setze(p[1], true); });
+      ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (ev) { b.addEventListener(ev, function () { setze(p[1], false); }); });
+      b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setze(p[1], true); } });
+      b.addEventListener("keyup", function (e) { if (e.key === "Enter" || e.key === " ") setze(p[1], false); });
+    });
+    $("h-neu").addEventListener("click", neu);
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+      var t = e.target.tagName; if (t === "INPUT" || t === "TEXTAREA" || t === "SELECT") return;
+      if (!sichtbar($("h-cv"))) return;
+      e.preventDefault(); if (!e.repeat) setze(e.key === "ArrowUp" ? "gas" : "bremse", true);
+    });
+    document.addEventListener("keyup", function (e) {
+      if (e.key === "ArrowUp") setze("gas", false); else if (e.key === "ArrowDown") setze("bremse", false);
+    });
+    Score.reg(1);
+    anzeigen();
+    return { neu: neu };
+  })();
+
+  // =====================================================================
+  // Board 3: Neuron fährt
+  // =====================================================================
+  var Fahrt = (function () {
+    var st = Park.neu(), lauf = false, acc = 0, last = 0, geister = [], tempo = 1;
+    function w() { return +$("f-w").value; } function b() { return +$("f-b").value; }
+    function umschalt() { var u = w() > 0 ? -b() / w() : null; return u; }
+    var c = Leinwand($("f-cv"), function (c) { szene(c, st, { umschalt: umschalt(), geister: geister }); });
+    function regelkreis() {
+      var z = w() * st.d + b(), a = Math.tanh(z);
+      $("rk-d").textContent = "d = " + f(st.d, 2) + " m";
+      $("rk-f").textContent = "tanh(" + f(w(), 1) + " · " + f(st.d, 2) + " + (" + f(b(), 2) + "))";
+      $("rk-a").textContent = "a = " + f(a, 2);
+      $("rk-u").textContent = a > 0.005 ? "Gas " + Math.round(a * 100) + " %" : a < -0.005 ? "Bremse " + Math.round(-a * 100) + " %" : "0 %";
+      $("rk-v").textContent = "v = " + tsd(st.v * 3.6) + " km/h";
+    }
+    function anzeigen() {
+      $("f-wv").textContent = f(w(), 1); $("f-bv").textContent = f(b(), 2);
+      var u = umschalt();
+      $("f-us").textContent = u == null ? "Kein Umschaltpunkt, da w ≤ 0." : "Umschaltpunkt −b/w = " + f(u, 2) + " m: Bei größerem Abstand gibt das Neuron Gas, bei kleinerem bremst es.";
+      regelkreis(); c.neu();
+    }
+    function ende() {
+      lauf = false; $("f-start").disabled = false; $("f-w").disabled = false; $("f-b").disabled = false;
+      var bw = bewertung(st), fb = $("f-fb"), u = umschalt(), tipp = "";
+      geister.push({ d: st.d, f: bw.f, ende: st.ende }); if (geister.length > 6) geister.shift();
+      if (st.ende === "startet nicht") tipp = " Der Ausgabewert a ist schon beim Start null oder negativ. Erhöhen Sie w oder b.";
+      else if (st.ende === "aufprall") tipp = " Das Neuron bremst zu spät. Verschieben Sie den Umschaltpunkt von der Wand weg, indem Sie b verringern.";
+      else if (bw.f > 30 && st.d > Park.ZIEL) tipp = " Das Neuron bremst zu früh. Verschieben Sie den Umschaltpunkt zur Wand hin, indem Sie b erhöhen.";
+      else if (bw.f > 30) tipp = " Das Neuron bremst zu spät. Verringern Sie b geringfügig.";
+      fb.className = "fb " + (bw.f <= 30 ? "ok" : "no");
+      fb.textContent = "Fehler: " + cm(bw.f, st.ende) + ". " + bw.text + (bw.f <= 30 ? " Ziel erreicht mit w = " + f(w(), 1) + " und b = " + f(b(), 2) + "." : "") + tipp;
+      if (bw.f <= 30) Score.award("fahrt", 1);
+      anzeigen();
+    }
+    function frame(ts) {
+      if (!lauf) return;
+      if (!last) last = ts;
+      acc += Math.min(0.1, (ts - last) / 1000) * tempo; last = ts;
+      while (acc >= Park.DT && !st.ende) { Park.schritt(st, Park.neuron(w(), b(), st.d), false); acc -= Park.DT; }
+      anzeigen();
+      if (st.ende) { ende(); return; }
+      requestAnimationFrame(frame);
+    }
+    function start() {
+      st = Park.neu(); lauf = true; last = 0; acc = 0; $("f-fb").className = "fb";
+      $("f-start").disabled = true; $("f-w").disabled = true; $("f-b").disabled = true;
+      requestAnimationFrame(frame);
+    }
+    function neu() { lauf = false; st = Park.neu(); $("f-start").disabled = false; $("f-w").disabled = false; $("f-b").disabled = false; $("f-fb").className = "fb"; anzeigen(); }
+    $("f-start").addEventListener("click", start);
+    $("f-neu").addEventListener("click", neu);
+    ["f-w", "f-b"].forEach(function (id) { $(id).addEventListener("input", function () { if (!lauf) { st = Park.neu(); anzeigen(); } }); });
+    $("f-zeitlupe").addEventListener("click", function () { tempo = tempo === 1 ? 0.25 : 1; this.setAttribute("aria-pressed", tempo < 1); });
+    Score.reg(1);
+    anzeigen();
+    return {
+      setze: function (wv, bv) { if (lauf) return; $("f-w").value = wv; $("f-b").value = bv; st = Park.neu(); anzeigen(); },
+      druck: function () { neu(); $("f-w").value = 1.3; $("f-b").value = -6.25; st = Park.lauf(1.3, -6.25); geister = []; anzeigen(); }
+    };
+  })();
+
+  // =====================================================================
+  // Board 4: Training durch Ausprobieren
+  // =====================================================================
+  var NW = Park.WS.length, NB = Park.BS.length, N = NW * NB;
+  var Training = (function () {
+    var werte = new Array(N), n = 0, lauf = false, best = -1, sel = -1, hover = -1, fahrt = Park.neu(), fahrtLauf = false, last = 0, acc = 0;
+    var ML = 50, MB = 40, MT = 10, MR = 10;
+    function farbe(v) {
+      if (!v) return "#FFFFFF";
+      if (v.ende === "aufprall") return "#FCA5A5";
+      if (v.ende === "startet nicht") return "#E2E8F0";
+      var q = 1 - Math.min(1, Math.log10(1 + v.f) / Math.log10(1301));
+      var stops = [[0, [255, 247, 240]], [0.4, [255, 197, 158]], [0.72, [255, 106, 0]], [1, [107, 38, 0]]];
+      for (var i = 1; i < stops.length; i++) if (q <= stops[i][0]) {
+        var a = stops[i - 1], z = stops[i], t = (q - a[0]) / (z[0] - a[0]);
+        return "rgb(" + [0, 1, 2].map(function (j) { return Math.round(a[1][j] + (z[1][j] - a[1][j]) * t); }).join(",") + ")";
+      }
+      return "rgb(107,38,0)";
+    }
+    var c = Leinwand($("t-cv"), function (c) {
+      var ctx = c.ctx, W = c.W, H = c.H, cw = (W - ML - MR) / NB, ch = (H - MT - MB) / NW;
+      ctx.clearRect(0, 0, W, H); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+      for (var iw = 0; iw < NW; iw++) for (var ib = 0; ib < NB; ib++) {
+        ctx.fillStyle = farbe(werte[iw * NB + ib]);
+        ctx.fillRect(ML + ib * cw, MT + (NW - 1 - iw) * ch, cw + 0.6, ch + 0.6);
+      }
+      ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 1; ctx.strokeRect(ML, MT, W - ML - MR, H - MT - MB);
+      ctx.fillStyle = "#475569"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+      for (var ib2 = 0; ib2 < NB; ib2 += 8) ctx.fillText(f(Park.BS[ib2], 0), ML + (ib2 + 0.5) * cw, H - MB + 5);
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      for (var iw2 = 0; iw2 < NW; iw2 += 5) ctx.fillText(f(Park.WS[iw2], 1), ML - 6, MT + (NW - 1 - iw2 + 0.5) * ch);
+      ctx.fillStyle = "#002B49"; ctx.font = "bold 12px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.fillText("Schwellwert b", ML + (W - ML - MR) / 2, H - 2);
+      ctx.save(); ctx.translate(12, MT + (H - MT - MB) / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = "middle"; ctx.fillText("Gewicht w", 0, 0); ctx.restore();
+      function rahmen(i, farbe1, breite) {
+        if (i < 0) return; var iw = Math.floor(i / NB), ib = i % NB;
+        ctx.strokeStyle = farbe1; ctx.lineWidth = breite; ctx.strokeRect(ML + ib * cw - 1, MT + (NW - 1 - iw) * ch - 1, cw + 2, ch + 2);
+      }
+      rahmen(hover, "#475569", 1.5); rahmen(best, "#10B981", 2.5); rahmen(sel, "#002B49", 2.5);
+    });
+    var c2 = Leinwand($("t-cv2"), function (c) { szene(c, fahrt, { umschalt: sel >= 0 && Park.WS[Math.floor(sel / NB)] > 0 ? -Park.BS[sel % NB] / Park.WS[Math.floor(sel / NB)] : null }); });
+    function rechne(i) {
+      if (werte[i]) return werte[i];
+      var w = Park.WS[Math.floor(i / NB)], b = Park.BS[i % NB], st = Park.lauf(w, b);
+      werte[i] = { f: Park.fehler(st), ende: st.ende, w: w, b: b };
+      if (werte[i].ende === "steht" && (best < 0 || werte[i].f < werte[best].f)) best = i;
+      return werte[i];
+    }
+    function status() {
+      $("t-n").textContent = tsd(n);
+      $("t-best").textContent = best >= 0 ? tsd(werte[best].f) + " cm bei w = " + f(werte[best].w, 1) + ", b = " + f(werte[best].b, 2) : "–";
+      $("t-bester").disabled = best < 0;
+    }
+    // Reihenfolge wie in einer Tabelle: oben links beginnen, zeilenweise
+    function index(k) { var zeile = Math.floor(k / NB); return (NW - 1 - zeile) * NB + (k % NB); }
+    function frame() {
+      if (!lauf) return;
+      for (var j = 0; j < 9 && n < N; j++) { rechne(index(n)); n++; }
+      status(); c.neu();
+      if (n >= N) { lauf = false; fertig(); return; }
+      requestAnimationFrame(frame);
+    }
+    function fertig() {
+      $("t-start").disabled = false; $("t-start").textContent = "Training starten";
+      var fb = $("t-fb"); fb.className = "fb info";
+      fb.textContent = "Training beendet: 1\u00A0767 Fahrten. Bester Fehler " + tsd(werte[best].f) + " cm mit w = " + f(werte[best].w, 1) + " und b = " + f(werte[best].b, 2) + ". Klicken Sie auf „Beste Parameter testen“ oder auf ein Feld.";
+      status(); c.neu();
+    }
+    function sofort() { lauf = false; while (n < N) { rechne(index(n)); n++; } fertig(); }
+    function reset() { lauf = false; werte = new Array(N); n = 0; best = -1; sel = -1; fahrt = Park.neu(); fahrtLauf = false; $("t-fb").className = "fb"; $("t-start").disabled = false; $("t-info").textContent = "Ein Klick auf ein Feld startet eine Fahrt mit diesen Parametern."; status(); c.neu(); c2.neu(); }
+    function info() {
+      if (sel < 0) return;
+      var v = rechne(sel), us = v.w > 0 ? f(-v.b / v.w, 2) + " m" : "keiner";
+      $("t-info").textContent = "w = " + f(v.w, 1) + " · b = " + f(v.b, 2) + " · Umschaltpunkt " + us + " · " + (fahrt && fahrt.ende ? bewertung(fahrt).kurz : "Simulation aktiv");
+    }
+    function fahrFrame(ts) {
+      if (!fahrtLauf) return;
+      if (!last) last = ts;
+      acc += Math.min(0.1, (ts - last) / 1000) * 1.5; last = ts;
+      var w = werte[sel].w, b = werte[sel].b;
+      while (acc >= Park.DT && !fahrt.ende) { Park.schritt(fahrt, Park.neuron(w, b, fahrt.d), false); acc -= Park.DT; }
+      c2.neu();
+      if (fahrt.ende) {
+        fahrtLauf = false; info();
+        if (Park.fehler(fahrt) <= 5) { Score.award("training", 1); var fb = $("t-fb"); fb.className = "fb ok"; fb.textContent = "Ziel erreicht mit w = " + f(w, 1) + " und b = " + f(b, 2) + ". Umschaltpunkt −b/w = " + f(-b / w, 2) + " m."; }
+        return;
+      }
+      requestAnimationFrame(fahrFrame);
+    }
+    function waehle(i) {
+      sel = i; rechne(i); fahrt = Park.neu(); fahrtLauf = true; last = 0; acc = 0; info(); c.neu();
+      Fahrt.setze(werte[i].w, werte[i].b);
+      requestAnimationFrame(fahrFrame);
+    }
+    function zelle(e) {
+      var r = c.cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      var cw = (c.W - ML - MR) / NB, ch = (c.H - MT - MB) / NW;
+      var ib = Math.floor((x - ML) / cw), row = Math.floor((y - MT) / ch);
+      if (ib < 0 || ib >= NB || row < 0 || row >= NW) return { i: -1 };
+      return { i: (NW - 1 - row) * NB + ib, x: ML + (ib + 0.5) * cw, y: MT + row * ch };
+    }
+    c.cv.addEventListener("mousemove", function (e) {
+      var z = zelle(e), tipp = $("t-tipp");
+      if (z.i !== hover) { hover = z.i; c.neu(); }
+      if (z.i < 0) { tipp.style.display = "none"; return; }
+      var v = werte[z.i], w = Park.WS[Math.floor(z.i / NB)], b = Park.BS[z.i % NB];
+      tipp.innerHTML = "w = " + f(w, 1) + ", b = " + f(b, 2) + "<br>" + (v ? (v.ende === "aufprall" ? "Aufprall" : v.ende === "startet nicht" ? "fährt nicht los" : "Fehler " + tsd(v.f) + " cm") : "noch nicht getestet");
+      tipp.style.left = z.x + "px"; tipp.style.top = z.y + "px"; tipp.style.display = "block";
+    });
+    c.cv.addEventListener("mouseleave", function () { hover = -1; $("t-tipp").style.display = "none"; c.neu(); });
+    c.cv.addEventListener("click", function (e) { var z = zelle(e); if (z.i >= 0) waehle(z.i); });
+    $("t-start").addEventListener("click", function () {
+      if (n >= N) reset();
+      lauf = true; this.disabled = true; this.textContent = "Training aktiv"; $("t-fb").className = "fb"; requestAnimationFrame(frame);
+    });
+    $("t-sofort").addEventListener("click", sofort);
+    $("t-reset").addEventListener("click", reset);
+    $("t-bester").addEventListener("click", function () { if (best >= 0) waehle(best); });
+    Score.reg(1);
+    status();
+    return {
+      bester: function () { return best >= 0 ? werte[best] : null; },
+      druck: function () { sofort(); sel = best; fahrt = Park.lauf(werte[best].w, werte[best].b); fahrtLauf = false; info(); c.neu(); c2.neu(); }
+    };
+  })();
+
+  // =====================================================================
+  // Board 5: Test unter neuen Bedingungen
+  // =====================================================================
+  (function () {
+    var st = null, lauf = false, last = 0, acc = 0, ergebnisse = {}, warteschlange = [], par = { w: 0.7, b: -3.5 };
+    var c = Leinwand($("p-cv"), function (c) { szene(c, st, { dmax: 20, umschalt: -par.b / par.w }); });
+    function parameter() {
+      var bt = Training.bester(); par = bt ? { w: bt.w, b: bt.b } : { w: 0.7, b: -3.5 };
+      $("p-par").textContent = "w = " + f(par.w, 1) + " und b = " + f(par.b, 2) + (bt ? " aus Board 4" : " (Ergebnis des Trainings in Board 4)");
+    }
+    function tabelle() {
+      $("p-tab").innerHTML = [10, 14, 17, 20].map(function (d0) {
+        var e = ergebnisse[d0];
+        return "<tr><td>" + d0 + " m" + (d0 === 14 ? " (Training)" : "") + "</td><td>" + (e ? e.kurz : "–") + "</td><td class='" + (e ? (e.f <= 30 ? "gut" : "schlecht") : "") + "'>" + (e ? tsd(e.f) + " cm" : "–") + "</td></tr>";
+      }).join("");
+    }
+    function frame(ts) {
+      if (!lauf) return;
+      if (!last) last = ts;
+      acc += Math.min(0.1, (ts - last) / 1000) * 2; last = ts;
+      while (acc >= Park.DT && !st.ende) { Park.schritt(st, Park.neuron(par.w, par.b, st.d), false); acc -= Park.DT; }
+      c.neu();
+      if (st.ende) {
+        lauf = false; ergebnisse[st.d0] = bewertung(st); tabelle();
+        if ([10, 14, 17, 20].every(function (d) { return ergebnisse[d]; })) {
+          Score.award("test", 1);
+          var fb = $("p-fb"); fb.className = "fb info";
+          fb.textContent = "Nur der Startabstand aus dem Training führt ins Ziel. Das Neuron wechselt unabhängig von der Geschwindigkeit immer bei " + f(-par.b / par.w, 2) + " m von Gas auf Bremse.";
+        }
+        if (warteschlange.length) setTimeout(function () { fahre(warteschlange.shift()); }, 500);
+        return;
+      }
+      requestAnimationFrame(frame);
+    }
+    function fahre(d0) { parameter(); st = Park.neu(d0); lauf = true; last = 0; acc = 0; requestAnimationFrame(frame); }
+    alle("#test [data-d0]").forEach(function (bt) { bt.addEventListener("click", function () { warteschlange = []; fahre(+bt.dataset.d0); }); });
+    $("p-alle").addEventListener("click", function () { warteschlange = [14, 17, 20]; fahre(10); });
+    Score.reg(1);
+    parameter(); st = Park.neu(14); tabelle();
+    new IntersectionObserver(function (e) { if (e[0].isIntersecting && !lauf) { parameter(); c.neu(); } }).observe($("p-cv"));
+    document.addEventListener("vl-druck", function (e) {
+      if (!e.detail) return;
+      parameter(); [10, 14, 17, 20].forEach(function (d0) { var x = Park.neu(d0); while (!x.ende) Park.schritt(x, Park.neuron(par.w, par.b, x.d), false); ergebnisse[d0] = bewertung(x); if (d0 === 20) st = x; });
+      tabelle(); c.neu();
+    });
+  })();
+
+  // =====================================================================
+  // Board 6: Grenzen des Ausprobierens
+  // =====================================================================
+  (function () {
+    var n = 2;
+    function hoch(l10) {
+      if (l10 < 6) return tsd(Math.pow(10, l10));
+      if (l10 >= 1e6) return "≈ 10<sup>" + (l10 >= 1e9 ? tsd(l10 / 1e9) + " Mrd." : tsd(l10)) + "</sup>";
+      var e = Math.floor(l10), m = Math.pow(10, l10 - e);
+      if (m >= 9.95) { m = 1; e++; }
+      return (m < 1.05 ? "" : f(m, 1) + " · ") + "10<sup>" + tsd(e) + "</sup>";
+    }
+    function dauer(l10s) {
+      if (l10s < Math.log10(60)) return f(Math.pow(10, l10s), Math.pow(10, l10s) < 1 ? 4 : 1) + " Sekunden";
+      if (l10s < Math.log10(3600)) return f(Math.pow(10, l10s) / 60, 1) + " Minuten";
+      if (l10s < Math.log10(86400)) return f(Math.pow(10, l10s) / 3600, 1) + " Stunden";
+      if (l10s < Math.log10(86400 * 365.25)) return f(Math.pow(10, l10s) / 86400, 1) + " Tage";
+      return hoch(l10s - Math.log10(31557600)) + " Jahre";
+    }
+    function upd() {
+      var k = +$("r-k").value; $("r-kv").textContent = k;
+      var l10 = n * Math.log10(k), l10s = l10 - 6, l10j = l10s - Math.log10(31557600);
+      var nText = n >= 1e9 ? tsd(n / 1e9) + " Milliarden" : tsd(n);
+      $("r-formel").innerHTML = "Versuche = " + k + "<sup>" + (n >= 1e9 ? "175 Mrd." : n) + "</sup> bei " + nText + " Parametern";
+      $("r-versuche").innerHTML = hoch(l10);
+      $("r-dauer").innerHTML = dauer(l10s);
+      var alter = Math.log10(1.38e10);
+      $("r-vergleich").innerHTML = l10j > alter + 1
+        ? "Das Universum ist etwa 13,8 Milliarden Jahre alt. Die Suche würde rund " + hoch(Math.floor(l10j - alter)).replace("≈ ", "") + "-mal so lange dauern."
+        : l10j > alter ? "Das ist länger als das Alter des Universums (13,8 Milliarden Jahre)."
+        : l10j > 2 ? "Das ist länger als ein Menschenleben, aber kürzer als das Alter des Universums (13,8 Milliarden Jahre)."
+        : "Die Suche ist in dieser Zeit abgeschlossen.";
+    }
+    alle("#r-presets button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        alle("#r-presets button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+        n = +b.dataset.n; upd();
+      });
+    });
+    $("r-k").addEventListener("input", upd);
+    upd();
+  })();
+
+  // =====================================================================
+  // Board 7: Netz-Labor
+  // =====================================================================
+  var Labor = (function () {
+    var art = "gerade", H = 0, pts = Netz.daten(art), m = null, ep = 0, lauf = false, verlauf = [], stand = { loss: NaN, quote: NaN }, bild = 0, druckt = false;
+    var ORANGE = [255, 106, 0], NAVY = [0, 43, 73];
+    var c = Leinwand($("nz-cv"), function (c) {
+      var ctx = c.ctx, W = c.W, R = 64, z = W / R;
+      for (var i = 0; i < R; i++) for (var j = 0; j < R; j++) {
+        var x = (i + 0.5) / R * 2.3 - 1.15, y = 1.15 - (j + 0.5) / R * 2.3, p = m.vor(x, y).o, t = Math.pow(Math.abs(2 * p - 1), 0.7);
+        var base = p > 0.5 ? [255, 222, 199] : [207, 223, 238];
+        ctx.fillStyle = "rgb(" + [0, 1, 2].map(function (q) { return Math.round(255 + (base[q] - 255) * t); }).join(",") + ")";
+        ctx.fillRect(i * z, j * z, z + 0.6, z + 0.6);
+      }
+      pts.forEach(function (p) {
+        ctx.beginPath(); ctx.arc((p[0] + 1.15) / 2.3 * W, (1.15 - p[1]) / 2.3 * W, Math.max(3.5, W / 85), 0, 2 * Math.PI);
+        ctx.fillStyle = p[2] ? "rgb(" + ORANGE + ")" : "rgb(" + NAVY + ")"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "#fff"; ctx.stroke();
+      });
+    });
+    var cv2 = Leinwand($("nz-verlauf"), function (c) {
+      var ctx = c.ctx, W = c.W, Hh = c.H;
+      ctx.clearRect(0, 0, W, Hh); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, Hh);
+      ctx.fillStyle = "#475569"; ctx.font = "11px system-ui, sans-serif"; ctx.textBaseline = "top"; ctx.fillText("Fehler je Epoche", 6, 4);
+      if (verlauf.length < 2) return;
+      var max = Math.max(0.8, verlauf[0]);
+      ctx.strokeStyle = "#002B49"; ctx.lineWidth = 2; ctx.beginPath();
+      verlauf.forEach(function (v, i) { var x = 6 + (W - 12) * i / Math.max(300, verlauf.length - 1), y = Hh - 6 - (Hh - 22) * Math.min(1, v / max); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      ctx.stroke();
+    });
+    function netzbild() {
+      var svg = $("nz-svg"); while (svg.firstChild) svg.removeChild(svg.firstChild);
+      var ein = [[40, 65], [40, 135]], aus = [380, 100], ver = [];
+      for (var h = 0; h < H; h++) ver.push([210, H === 1 ? 100 : 22 + 146 * h / (H - 1)]);
+      function linie(a, b, w) { svg.appendChild(s("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: w >= 0 ? "#FF6A00" : "#0B5CAD", "stroke-width": (0.6 + Math.min(6, Math.abs(w) * 1.3)).toFixed(1), "stroke-opacity": 0.85 })); }
+      if (H === 0) { linie(ein[0], aus, m.W2[0]); linie(ein[1], aus, m.W2[1]); }
+      else { ver.forEach(function (v, h) { linie(ein[0], v, m.W1[h][0]); linie(ein[1], v, m.W1[h][1]); linie(v, aus, m.W2[h]); }); }
+      function knoten(p, t, dunkel) { svg.appendChild(s("circle", { cx: p[0], cy: p[1], r: 14, fill: dunkel ? "#002B49" : "#fff", stroke: "#002B49", "stroke-width": 2 })); if (t) svg.appendChild(s("text", { x: p[0], y: p[1] + 5, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: dunkel ? "#fff" : "#002B49" }, t)); }
+      knoten(ein[0], "x₁"); knoten(ein[1], "x₂"); ver.forEach(function (v) { knoten(v, "", true); }); knoten(aus, "a");
+      svg.appendChild(s("text", { x: 40, y: 172, "text-anchor": "middle", "font-size": 11, fill: "#475569" }, "Eingänge"));
+      if (H) svg.appendChild(s("text", { x: 210, y: 207, "text-anchor": "middle", "font-size": 11, fill: "#475569" }, "verdeckte Schicht"));
+      svg.appendChild(s("text", { x: 380, y: 130, "text-anchor": "middle", "font-size": 11, fill: "#475569" }, "Ausgang"));
+    }
+    function blackbox() {
+      var g = function (arr) { return "<div class='chips'>" + arr.map(function (v) { return "<span class='" + (v >= 0 ? "pos" : "neg") + "'>" + f(v, 2) + "</span>"; }).join("") + "</div>"; };
+      var html = "";
+      if (H === 0) html = "<p class='chip-titel'>Gewichte Eingang → Ausgang</p>" + g(m.W2) + "<p class='chip-titel'>Schwellwert Ausgang</p>" + g([m.b2]);
+      else {
+        var w1 = []; m.W1.forEach(function (w) { w1.push(w[0], w[1]); });
+        html = "<p class='chip-titel'>Gewichte Eingänge → verdeckte Schicht</p>" + g(w1) + "<p class='chip-titel'>Schwellwerte der verdeckten Schicht</p>" + g(m.b1) +
+          "<p class='chip-titel'>Gewichte verdeckte Schicht → Ausgang</p>" + g(m.W2) + "<p class='chip-titel'>Schwellwert Ausgang</p>" + g([m.b2]);
+      }
+      $("bb-chips").innerHTML = html;
+      var namen = { gerade: "Gerade", kreis: "Kreis", vier: "Vier Felder" };
+      $("bb-titel").textContent = m.anzahl + " Parameter · Datensatz " + namen[art] + " · " + (H ? H + " Neuronen in der verdeckten Schicht" : "ein einzelnes Neuron") + " · Epoche " + ep + (isNaN(stand.quote) ? "" : " · Trefferquote " + Math.round(stand.quote * 100) + " %");
+    }
+    function anzeigen(alles) {
+      stand = m.bewerten(pts);
+      $("nz-ep").textContent = tsd(ep); $("nz-loss").textContent = f(stand.loss, 3); $("nz-quote").textContent = Math.round(stand.quote * 100) + " %"; $("nz-par").textContent = m.anzahl;
+      c.neu(); cv2.neu();
+      if (alles || bild % 6 === 0) { netzbild(); blackbox(); }
+      bild++;
+      if (!druckt && stand.quote >= 0.95 && (art === "kreis" || art === "vier")) {
+        var fb = $("nz-fb");
+        if (!Score.has("netz-" + art)) { fb.className = "fb ok"; fb.textContent = "Ziel erreicht: Das Netz mit " + (H ? H + " Neuronen in der verdeckten Schicht" : "einem einzelnen Neuron") + " (" + m.anzahl + " Parameter) ordnet im Datensatz „" + (art === "kreis" ? "Kreis" : "Vier Felder") + "“ mindestens 95 % der Punkte richtig zu, erstmals in Epoche " + tsd(ep) + "."; }
+        Score.award("netz-" + art, 1);
+      }
+    }
+    function neu(zufall) {
+      lauf = false; $("nz-start").textContent = "Training starten";
+      m = Netz.Modell(H, zufall); ep = 0; verlauf = []; $("nz-fb").className = "fb";
+      anzeigen(true);
+    }
+    function epoche() { m.trainiere(pts, 0.03); ep++; if (ep % 2 === 0 || ep < 4) verlauf.push(m.bewerten(pts).loss); }
+    function frame() {
+      if (!lauf) return;
+      for (var i = 0; i < 2; i++) epoche();
+      anzeigen(false);
+      if (ep >= 3000) { lauf = false; $("nz-start").textContent = "Training fortsetzen"; anzeigen(true); hinweis(); return; }
+      requestAnimationFrame(frame);
+    }
+    function hinweis() {
+      if (stand.quote < 0.95 && art !== "gerade") {
+        var fb = $("nz-fb"); fb.className = "fb no";
+        fb.textContent = "Nach " + tsd(ep) + " Epochen ordnet das Netz " + Math.round(stand.quote * 100) + " % der Punkte richtig zu. " + (H ? "Mit " + H + (H === 1 ? " Neuron" : " Neuronen") + " gelingt diese Grenze nicht oder nur bei günstigen Startgewichten. Wählen Sie mehr Neuronen oder neue Startgewichte." : "Ein einzelnes Neuron bildet nur eine gerade Grenze. Wählen Sie Neuronen für die verdeckte Schicht.");
+      }
+    }
+    alle("#nz-daten button").forEach(function (b) { b.addEventListener("click", function () { alle("#nz-daten button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); art = b.dataset.art; pts = Netz.daten(art); neu(); }); });
+    alle("#nz-h button").forEach(function (b) { b.addEventListener("click", function () { alle("#nz-h button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); H = +b.dataset.h; neu(); }); });
+    $("nz-start").addEventListener("click", function () {
+      if (lauf) { lauf = false; this.textContent = "Training fortsetzen"; anzeigen(true); hinweis(); return; }
+      lauf = true; this.textContent = "Pause"; requestAnimationFrame(frame);
+    });
+    $("nz-schritt").addEventListener("click", function () { epoche(); anzeigen(true); });
+    $("nz-neu").addEventListener("click", function () { neu(); });
+    Score.reg(2);
+    neu();
+    return {
+      druck: function () {
+        art = "kreis"; H = 4; pts = Netz.daten(art);
+        alle("#nz-daten button").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.art === art); });
+        alle("#nz-h button").forEach(function (x) { x.setAttribute("aria-pressed", +x.dataset.h === H); });
+        druckt = true; neu(Netz.rng(7)); for (var i = 0; i < 600; i++) epoche(); anzeigen(true); druckt = false;
+      }
+    };
+  })();
+
+  // ---------- gemeinsame Hilfen für die Boards 6, 8, 11, 12 ----------
+  function fk(x, n) { return x < 0 ? "(" + f(x, n) + ")" : f(x, n); }
+  function mische(a, b, t) { return "rgb(" + [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * t); }).join(",") + ")"; }
+  var WEISS = [255, 255, 255], OR = [255, 106, 0], BL = [11, 92, 173];
+  function wertFarbe(v) { var t = Math.min(1, Math.abs(v)) * 0.85; return mische(WEISS, v >= 0 ? OR : BL, t); }
+  function textFarbe(v) { return Math.abs(v) > 0.55 ? "#fff" : "#002B49"; }
+  function gewichtLinie(w) { return { stroke: w >= 0 ? "#FF6A00" : "#0B5CAD", "stroke-width": (0.8 + Math.min(6, Math.abs(w) * 1.2)).toFixed(1) }; }
+
+  // =====================================================================
+  // Board 6: Gewichte im Netz (Abstand und Geschwindigkeit)
+  // =====================================================================
+  var Netz6 = (function () {
+    var P = { W1: [[0.44, -0.84], [1.13, -0.31], [0.71, -0.24]], b1: [3.13, -1.31, -2.14], W2: [5.17, 1.88, 2.50], b2: -3.10 };
+    function rechne(d, v) {
+      var h = P.W1.map(function (w, j) { return Math.tanh(w[0] * d + w[1] * v + P.b1[j]); });
+      var z = P.b2; h.forEach(function (x, j) { z += P.W2[j] * x; });
+      return { h: h, z: z, a: Math.tanh(z) };
+    }
+    var svg = $("g-svg"), IN = [[70, 90], [70, 210]], HID = [[285, 50], [285, 150], [285, 250]], OUT = [490, 150];
+    var knoten = {}, sel = "h0", st = null, lauf = false, last = 0, acc = 0;
+    function beschrift(p, q, t, w) {
+      var x = p[0] + (q[0] - p[0]) * t, y = p[1] + (q[1] - p[1]) * t;
+      svg.appendChild(s("rect", { x: x - 23, y: y - 10, width: 46, height: 20, rx: 4, fill: "#fff", stroke: "#E2E8F0" }));
+      svg.appendChild(s("text", { x: x, y: y + 4.5, "text-anchor": "middle", "font-size": 12.5, "font-weight": 700, fill: w >= 0 ? "#D95A00" : "#0B5CAD" }, f(w, 2)));
+    }
+    HID.forEach(function (hp, j) {
+      IN.forEach(function (ip, i) { var w = P.W1[j][i], l = gewichtLinie(w); svg.appendChild(s("line", { x1: ip[0], y1: ip[1], x2: hp[0], y2: hp[1], stroke: l.stroke, "stroke-width": l["stroke-width"], "stroke-opacity": 0.8 })); });
+      var l2 = gewichtLinie(P.W2[j]); svg.appendChild(s("line", { x1: hp[0], y1: hp[1], x2: OUT[0], y2: OUT[1], stroke: l2.stroke, "stroke-width": l2["stroke-width"], "stroke-opacity": 0.8 }));
+    });
+    HID.forEach(function (hp, j) { IN.forEach(function (ip, i) { beschrift(ip, hp, 0.3, P.W1[j][i]); }); beschrift(hp, OUT, 0.5, P.W2[j]); });
+    function knotenBauen(id, p, titel, bias) {
+      var g = s("g", { tabindex: 0, role: "button", "aria-label": titel, style: "cursor:pointer" });
+      var c = s("circle", { cx: p[0], cy: p[1], r: 27, fill: "#fff", stroke: "#002B49", "stroke-width": 2 });
+      var t = s("text", { x: p[0], y: p[1] + 4.5, "text-anchor": "middle", "font-size": 12.5, "font-weight": 700, fill: "#002B49" }, "");
+      g.appendChild(c); g.appendChild(t);
+      if (bias != null) g.appendChild(s("text", { x: p[0], y: p[1] + 43, "text-anchor": "middle", "font-size": 12, fill: "#475569" }, "b = " + f(bias, 2)));
+      svg.appendChild(g);
+      g.addEventListener("click", function () { sel = id; anzeigen(); });
+      g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sel = id; anzeigen(); } });
+      knoten[id] = { c: c, t: t };
+    }
+    knotenBauen("d", IN[0], "Eingabewert Abstand d"); knotenBauen("v", IN[1], "Eingabewert Geschwindigkeit v");
+    HID.forEach(function (hp, j) { knotenBauen("h" + j, hp, "Neuron h" + (j + 1), P.b1[j]); });
+    knotenBauen("a", OUT, "Ausgabeneuron a", P.b2);
+    svg.appendChild(s("text", { x: 70, y: 133, "text-anchor": "middle", "font-size": 12, fill: "#475569" }, "Abstand d"));
+    svg.appendChild(s("text", { x: 70, y: 253, "text-anchor": "middle", "font-size": 12, fill: "#475569" }, "Geschwindigkeit v"));
+    svg.appendChild(s("text", { x: 490, y: 118, "text-anchor": "middle", "font-size": 12, fill: "#475569" }, "Pedal a"));
+    svg.appendChild(s("text", { x: 285, y: 14, "text-anchor": "middle", "font-size": 12, fill: "#475569" }, "verdeckte Schicht"));
+    var c = Leinwand($("g-cv"), function (c) { szene(c, st, { dmax: 20 }); });
+    var IDX = ["₁", "₂", "₃"];
+    function anzeigen() {
+      var d = +$("g-d").value, v = +$("g-v").value, r = rechne(d, v);
+      $("g-dv").textContent = f(d, 1) + " m"; $("g-vv").textContent = f(v, 1) + " m/s (" + tsd(v * 3.6) + " km/h)";
+      knoten.d.t.textContent = f(d, 1); knoten.v.t.textContent = f(v, 1);
+      r.h.forEach(function (x, j) { var k = knoten["h" + j]; k.c.setAttribute("fill", wertFarbe(x)); k.t.setAttribute("fill", textFarbe(x)); k.t.textContent = f(x, 2); });
+      knoten.a.c.setAttribute("fill", wertFarbe(r.a)); knoten.a.t.setAttribute("fill", textFarbe(r.a)); knoten.a.t.textContent = f(r.a, 2);
+      Object.keys(knoten).forEach(function (id) { knoten[id].c.setAttribute("stroke-width", id === sel ? 5 : 2); knoten[id].c.setAttribute("stroke", id === sel ? "#FF6A00" : "#002B49"); });
+      var t;
+      if (sel === "d") t = "Eingabewert d = " + f(d, 1) + " m<br>Ein Eingang rechnet nicht; er gibt den Messwert des Abstandssensors weiter.";
+      else if (sel === "v") t = "Eingabewert v = " + f(v, 1) + " m/s<br>Ein Eingang rechnet nicht; er gibt die gemessene Geschwindigkeit weiter.";
+      else if (sel === "a") t = "a = tanh(w · h₁ + w · h₂ + w · h₃ + b)<br>= tanh(" + P.W2.map(function (w, j) { return fk(w, 2) + " · " + fk(r.h[j], 2); }).join(" + ") + " + " + fk(P.b2, 2) + ")<br>= tanh(" + f(r.z, 2) + ") = <b>" + f(r.a, 2) + "</b> → " + (r.a > 0.005 ? "Gas " + Math.round(r.a * 100) + " %" : r.a < -0.005 ? "Bremse " + Math.round(-r.a * 100) + " %" : "Pedal 0 %");
+      else {
+        var j = +sel.slice(1), w = P.W1[j];
+        t = "h" + IDX[j] + " = tanh(w · d + w · v + b)<br>= tanh(" + fk(w[0], 2) + " · " + f(d, 1) + " + " + fk(w[1], 2) + " · " + f(v, 1) + " + " + fk(P.b1[j], 2) + ")<br>= tanh(" + f(w[0] * d + w[1] * v + P.b1[j], 2) + ") = <b>" + f(r.h[j], 2) + "</b>";
+      }
+      $("g-kette").innerHTML = t;
+    }
+    function frame(ts) {
+      if (!lauf) return;
+      if (!last) last = ts;
+      acc += Math.min(0.1, (ts - last) / 1000) * 1.5; last = ts;
+      while (acc >= Park.DT && !st.ende) { Park.schritt(st, rechne(st.d, st.v).a, false); acc -= Park.DT; }
+      $("g-d").value = Math.max(0, st.d).toFixed(1); $("g-v").value = Math.min(12, st.v).toFixed(1);
+      anzeigen(); c.neu();
+      if (st.ende) {
+        lauf = false; $("g-d").disabled = false; $("g-v").disabled = false;
+        var bw = bewertung(st), fb = $("g-fb");
+        fb.className = "fb " + (bw.f <= 30 ? "ok" : "no");
+        fb.textContent = "Start aus " + st.d0 + " m: Fehler " + cm(bw.f, st.ende) + ". " + bw.text + (bw.f <= 30 ? " Das Netz bremst früher, wenn das Auto schneller ist." : "");
+        if (bw.f <= 30 && st.d0 === 20) Score.award("netz6", 1);
+        return;
+      }
+      requestAnimationFrame(frame);
+    }
+    alle("#gewichte [data-g0]").forEach(function (bt) {
+      bt.addEventListener("click", function () { st = Park.neu(+bt.dataset.g0); lauf = true; last = 0; acc = 0; $("g-d").disabled = true; $("g-v").disabled = true; $("g-fb").className = "fb"; requestAnimationFrame(frame); });
+    });
+    ["g-d", "g-v"].forEach(function (id) { $(id).addEventListener("input", anzeigen); });
+    Score.reg(1);
+    st = Park.neu(20); anzeigen();
+    return { druck: function () { st = Park.neu(20); while (!st.ende) Park.schritt(st, rechne(st.d, st.v).a, false); $("g-d").value = 8; $("g-v").value = 6; sel = "h0"; anzeigen(); c.neu(); } };
+  })();
+
+  // =====================================================================
+  // Board 8: Lernschritte im Gradientenabstieg
+  // =====================================================================
+  var Lern = (function () {
+    var X = [[13, 1], [10, 1], [8, 0.9], [6, 0.5], [5, 0], [4, -0.6], [2, -1], [1, -1]], ETA = 0.03;
+    var WMIN = -0.2, WMAX = 1.0, BMIN = -5, BMAX = 1;
+    var w = 0, b = 0, n = 0, pfad = [[0, 0]], fahrt = Park.neu(14), lauf = false, last = 0, acc = 0;
+    function E(w, b) { var L = 0; X.forEach(function (p) { var a = Math.tanh(w * p[0] + b); L += (a - p[1]) * (a - p[1]); }); return L / X.length; }
+    function G(w, b) { var gw = 0, gb = 0; X.forEach(function (p) { var a = Math.tanh(w * p[0] + b), k = 2 * (a - p[1]) * (1 - a * a); gw += k * p[0]; gb += k; }); return [gw / X.length, gb / X.length]; }
+    var ML = 46, MB = 36, MT = 8, MR = 8;
+    var c = Leinwand($("l-cv"), function (c) {
+      var ctx = c.ctx, W = c.W, H = c.H, pw = W - ML - MR, ph = H - MT - MB, z = 5;
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+      for (var px = 0; px < pw; px += z) for (var py = 0; py < ph; py += z) {
+        var bb = BMIN + (BMAX - BMIN) * (px + z / 2) / pw, ww = WMAX - (WMAX - WMIN) * (py + z / 2) / ph;
+        var q = 1 - Math.sqrt(Math.min(1, E(ww, bb) / 1.6));
+        var stops = [[0, [255, 247, 240]], [0.4, [255, 197, 158]], [0.72, [255, 106, 0]], [1, [107, 38, 0]]], col = "rgb(107,38,0)";
+        for (var i = 1; i < stops.length; i++) if (q <= stops[i][0]) { var t = (q - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]); col = mische(stops[i - 1][1], stops[i][1], t); break; }
+        ctx.fillStyle = col; ctx.fillRect(ML + px, MT + py, z + 0.5, z + 0.5);
+      }
+      function X0(bv) { return ML + (bv - BMIN) / (BMAX - BMIN) * pw; } function Y0(wv) { return MT + (WMAX - wv) / (WMAX - WMIN) * ph; }
+      ctx.strokeStyle = "#CBD5E1"; ctx.strokeRect(ML, MT, pw, ph);
+      ctx.fillStyle = "#475569"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+      for (var bt = BMIN; bt <= BMAX; bt += 1) ctx.fillText(f(bt, 0), X0(bt), MT + ph + 4);
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      for (var wt = 0; wt <= 1.001; wt += 0.25) ctx.fillText(f(wt, 2), ML - 5, Y0(wt));
+      ctx.fillStyle = "#002B49"; ctx.font = "bold 12px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.fillText("Schwellwert b", ML + pw / 2, H - 2);
+      ctx.save(); ctx.translate(12, MT + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = "middle"; ctx.fillText("Gewicht w", 0, 0); ctx.restore();
+      ctx.strokeStyle = "#002B49"; ctx.lineWidth = 2; ctx.beginPath();
+      pfad.forEach(function (p, i) { var x = X0(Math.max(BMIN, Math.min(BMAX, p[1]))), y = Y0(Math.max(WMIN, Math.min(WMAX, p[0]))); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(X0(0), Y0(0), 4, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#002B49"; ctx.font = "bold 11px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillText("Start", X0(0) + 6, Y0(0) - 4);
+      ctx.fillStyle = "#FF6A00"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X0(Math.max(BMIN, Math.min(BMAX, b))), Y0(Math.max(WMIN, Math.min(WMAX, w))), 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    });
+    var c2 = Leinwand($("l-cv2"), function (c) { szene(c, fahrt, { umschalt: w > 0 ? -b / w : null }); });
+    function anzeigen() {
+      var e = E(w, b), g = G(w, b), wn = w - ETA * g[0], bn = b - ETA * g[1];
+      $("l-tab").innerHTML = "<tr><th>Abstand d</th>" + X.map(function (p) { return "<td>" + p[0] + " m</td>"; }).join("") + "</tr>" +
+        "<tr><th>Soll y</th>" + X.map(function (p) { return "<td>" + f(p[1], 1) + "</td>"; }).join("") + "</tr>" +
+        "<tr><th>Ist a</th>" + X.map(function (p) { var a = Math.tanh(w * p[0] + b), d = Math.abs(a - p[1]); return "<td class='" + (d < 0.15 ? "gut" : d > 0.6 ? "schlecht" : "") + "'>" + f(a, 2) + "</td>"; }).join("") + "</tr>";
+      $("l-kette").innerHTML = "Lernschritt " + tsd(n) + ": w = " + f(w, 3) + ", b = " + f(b, 3) + ", Fehler E = <b>" + f(e, 4) + "</b><br>" +
+        "Steigung ∂E/∂w = " + f(g[0], 3) + ", ∂E/∂b = " + f(g[1], 3) + "<br>" +
+        "nächster Schritt: w = " + f(w, 3) + " − 0,03 · " + fk(g[0], 3) + " = " + f(wn, 3) + "<br>" +
+        "b = " + f(b, 3) + " − 0,03 · " + fk(g[1], 3) + " = " + f(bn, 3);
+      c.neu(); c2.neu();
+    }
+    function schritte(k) {
+      for (var i = 0; i < k; i++) { var g = G(w, b); w -= ETA * g[0]; b -= ETA * g[1]; n++; if (n < 30 || n % 5 === 0) pfad.push([w, b]); }
+      fahrt = Park.neu(14); anzeigen();
+      var e = E(w, b), fb = $("l-fb");
+      if (n === 1) { fb.className = "fb info"; fb.textContent = "Der Fehler ist von 0,678 auf " + f(e, 3) + " gestiegen: Der erste Schritt war für w zu groß. Führen Sie weitere Lernschritte aus."; }
+      else if (e < 0.01) { fb.className = "fb ok"; fb.textContent = "Fehler unter 0,01 nach " + tsd(n) + " Lernschritten. Starten Sie eine Testfahrt."; }
+      else fb.className = "fb";
+    }
+    function frame(ts) {
+      if (!lauf) return;
+      if (!last) last = ts;
+      acc += Math.min(0.1, (ts - last) / 1000) * 1.5; last = ts;
+      while (acc >= Park.DT && !fahrt.ende) { Park.schritt(fahrt, Park.neuron(w, b, fahrt.d), false); acc -= Park.DT; }
+      c2.neu();
+      if (fahrt.ende) {
+        lauf = false; var bw = bewertung(fahrt), fb = $("l-fb");
+        fb.className = "fb " + (bw.f <= 30 ? "ok" : "no");
+        fb.textContent = "Testfahrt nach " + tsd(n) + " Lernschritten: Fehler " + cm(bw.f, fahrt.ende) + ". " + bw.text + (bw.f > 30 ? " Führen Sie weitere Lernschritte aus." : " Das Neuron hat das Einparken aus den Beispielen gelernt.");
+        if (bw.f <= 30) Score.award("lernen", 1);
+        return;
+      }
+      requestAnimationFrame(frame);
+    }
+    alle("#lernschritt [data-n]").forEach(function (bt) { bt.addEventListener("click", function () { if (!lauf) schritte(+bt.dataset.n); }); });
+    $("l-reset").addEventListener("click", function () { lauf = false; w = 0; b = 0; n = 0; pfad = [[0, 0]]; fahrt = Park.neu(14); $("l-fb").className = "fb"; anzeigen(); });
+    $("l-test").addEventListener("click", function () { fahrt = Park.neu(14); lauf = true; last = 0; acc = 0; requestAnimationFrame(frame); });
+    Score.reg(1);
+    anzeigen();
+    return { druck: function () { lauf = false; w = 0; b = 0; n = 0; pfad = [[0, 0]]; schritte(1000); fahrt = Park.lauf(w, b, 14); $("l-fb").className = "fb"; anzeigen(); } };
+  })();
+
+  // =====================================================================
+  // Board 11 und 12: kleines Sprachmodell
+  // =====================================================================
+  var LM = { EMB: { "Der": [0.2, 0.1, -0.1, 0.0], "Die": [0.1, 0.2, 0.0, -0.1], "muss": [0.0, -0.1, 0.2, 0.1], "müssen": [-0.1, 0.0, 0.2, 0.2], "Beton": [0.9, -0.3, 0.1, 0.5], "Fliesen": [-0.4, 0.9, 0.2, -0.5], "Statik": [0.1, -0.5, 0.9, 0.4] },
+    ID: { "Der": 412, "Die": 389, "muss": 2207, "müssen": 4918, "Beton": 18733, "Fliesen": 27164, "Statik": 31902 },
+    SAETZE: [["Der", "Beton", "muss"], ["Die", "Fliesen", "müssen"], ["Die", "Statik", "muss"]],
+    VOK: ["aushärten", "verlegt", "geprüft", "werden", "schnell", "."], ZIEL: [0, 1, 2],
+    W1: [[0.6, 0.8, -0.8, 0.4], [-1.2, 0.3, 0.7, -0.1], [1.2, -0.8, 0.8, 0.7], [0.5, -1.5, -0.1, -0.6]], b1: [0.2, -0.1, 0.2, 0.1],
+    W2START: [[-0.15, -0.29, 0.18, -0.18], [-0.14, -0.23, -0.02, 0.29], [-0.15, -0.25, 0.21, -0.11], [-0.06, 0.29, -0.14, -0.07], [-0.17, 0.22, 0.13, 0.23], [0.01, 0.18, 0.09, -0.22]] };
+  LM.x = function (satz) { var v = [0, 0, 0, 0]; satz.forEach(function (t) { LM.EMB[t].forEach(function (e, i) { v[i] += e / satz.length; }); }); return v; };
+
+  (function () {
+    var s0 = 0;
+    function zelle(v) { return "<span class='tk-zelle' style='background:" + wertFarbe(v) + ";color:" + textFarbe(v) + "'>" + f(v, 2) + "</span>"; }
+    function zeigen() {
+      var satz = LM.SAETZE[s0], x = LM.x(satz);
+      var h = "<div class='tk-l'>Text</div><div class='tk-v' style='grid-column: span 3'>„" + satz.join(" ") + "“</div>";
+      h += "<div class='tk-l'>Tokens</div>" + satz.map(function (t) { return "<div class='tk-v'><span class='tk-chip'>" + t + "</span></div>"; }).join("");
+      h += "<div class='tk-l'>Nummer im Vokabular</div>" + satz.map(function (t) { return "<div class='tk-v tk-mono'>" + tsd(LM.ID[t]) + "</div>"; }).join("");
+      h += "<div class='tk-l'>Vektor</div>" + satz.map(function (t) { return "<div class='tk-v tk-vek'>" + LM.EMB[t].map(zelle).join("") + "</div>"; }).join("");
+      h += "<div class='tk-l'>Mittelwert = Eingabewerte x</div><div class='tk-v tk-vek tk-quer' style='grid-column: span 3'>" + x.map(function (v, i) { return "<span class='tk-x'>x" + "₁₂₃₄".charAt(i) + "</span>" + zelle(v); }).join("") + "</div>";
+      $("tk-fluss").innerHTML = h;
+    }
+    alle("#tk-satz button").forEach(function (b) { b.addEventListener("click", function () { alle("#tk-satz button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); s0 = +b.dataset.s; zeigen(); }); });
+    zeigen();
+  })();
+
+  var Ausgabe = (function () {
+    var W2, b2, satzNr = 0, sel = 0, ETA = 0.5;
+    function neu() { W2 = LM.W2START.map(function (r) { return r.slice(); }); b2 = LM.VOK.map(function () { return 0; }); }
+    function rechne(si) {
+      var x = LM.x(LM.SAETZE[si]);
+      var h = LM.W1.map(function (w, j) { return Math.tanh(w.reduce(function (a, wi, i) { return a + wi * x[i]; }, LM.b1[j])); });
+      var z = W2.map(function (w, k) { return w.reduce(function (a, wi, j) { return a + wi * h[j]; }, b2[k]); });
+      var m = Math.max.apply(null, z), e = z.map(function (v) { return Math.exp(v - m); }), S = e.reduce(function (a, v) { return a + v; }, 0);
+      return { x: x, h: h, z: z, p: e.map(function (v) { return v / S; }) };
+    }
+    function lerne(si) { var r = rechne(si); LM.VOK.forEach(function (_, k) { var d = r.p[k] - (k === LM.ZIEL[si] ? 1 : 0); W2[k] = W2[k].map(function (w, j) { return w - ETA * d * r.h[j]; }); b2[k] -= ETA * d; }); }
+    var svg = $("a-svg"), XS = 40, HS = 200, OS = 362, YS = [60, 130, 200, 270], YO = [40, 90, 140, 190, 240, 290];
+    [["Eingabewerte x", 2, "start"], ["verdeckte Schicht", HS, "middle"], ["Ausgabeschicht", OS, "middle"]].forEach(function (t) { svg.appendChild(s("text", { x: t[1], y: 14, "text-anchor": t[2], "font-size": 12, fill: "#475569" }, t[0])); });
+    var gH = s("g", {}), gO = s("g", {}), gL = s("g", {}), gK = s("g", {});
+    svg.appendChild(gH); svg.appendChild(gO); svg.appendChild(gL); svg.appendChild(gK);
+    YS.forEach(function (yx) { YS.forEach(function (yh) { gH.appendChild(s("line", { x1: XS, y1: yx, x2: HS, y2: yh, stroke: "#CBD5E1", "stroke-width": 1 })); }); });
+    var lin = [], kx = [], kh = [], ko = [], tok = [], bar = [], pro = [];
+    LM.VOK.forEach(function (_, k) { lin.push(YS.map(function (yh) { var l = s("line", { x1: HS, y1: yh, x2: OS, y2: YO[k] }); gO.appendChild(l); return l; })); });
+    function kreis(x, y, r) { var c = s("circle", { cx: x, cy: y, r: r, fill: "#fff", stroke: "#002B49", "stroke-width": 2 }), t = s("text", { x: x, y: y + 4, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "#002B49" }, ""); gK.appendChild(c); gK.appendChild(t); return { c: c, t: t }; }
+    YS.forEach(function (y) { kx.push(kreis(XS, y, 21)); kh.push(kreis(HS, y, 21)); });
+    LM.VOK.forEach(function (v, k) {
+      var g = s("g", { tabindex: 0, role: "button", "aria-label": "Token " + v, style: "cursor:pointer" });
+      var c = s("circle", { cx: OS, cy: YO[k], r: 19, fill: "#fff", stroke: "#002B49", "stroke-width": 2 }), t = s("text", { x: OS, y: YO[k] + 4, "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: "#002B49" }, "");
+      var tt = s("text", { x: OS + 28, y: YO[k] + 5, "font-size": 14, "font-weight": 600, fill: "#002B49" }, v);
+      var bg = s("rect", { x: 478, y: YO[k] - 9, width: 110, height: 18, rx: 3, fill: "#F1F5F9" }), br = s("rect", { x: 478, y: YO[k] - 9, width: 0, height: 18, rx: 3, fill: "#002B49" });
+      var pt = s("text", { x: 592, y: YO[k] + 5, "font-size": 12, "font-weight": 700, fill: "#002B49" }, "");
+      [c, t, tt, bg, br, pt].forEach(function (e) { g.appendChild(e); }); gK.appendChild(g);
+      g.addEventListener("click", function () { sel = k; anzeigen(); });
+      g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sel = k; anzeigen(); } });
+      ko.push({ c: c, t: t }); tok.push(tt); bar.push(br); pro.push(pt);
+    });
+    var IDX = "₁₂₃₄";
+    function anzeigen() {
+      var r = rechne(satzNr), ziel = LM.ZIEL[satzNr];
+      r.x.forEach(function (v, i) { kx[i].c.setAttribute("fill", wertFarbe(v)); kx[i].t.setAttribute("fill", textFarbe(v)); kx[i].t.textContent = f(v, 2); });
+      r.h.forEach(function (v, j) { kh[j].c.setAttribute("fill", wertFarbe(v)); kh[j].t.setAttribute("fill", textFarbe(v)); kh[j].t.textContent = f(v, 2); });
+      while (gL.firstChild) gL.removeChild(gL.firstChild);
+      LM.VOK.forEach(function (_, k) {
+        lin[k].forEach(function (l, j) { var a = gewichtLinie(W2[k][j]); l.setAttribute("stroke", a.stroke); l.setAttribute("stroke-width", a["stroke-width"]); l.setAttribute("stroke-opacity", k === sel ? 0.95 : 0.12); });
+        ko[k].c.setAttribute("stroke", k === sel ? "#FF6A00" : "#002B49"); ko[k].c.setAttribute("stroke-width", k === sel ? 4 : 2); ko[k].t.textContent = f(r.z[k], 2);
+        bar[k].setAttribute("width", (110 * r.p[k]).toFixed(1)); bar[k].setAttribute("fill", k === ziel ? "#10B981" : "#002B49");
+        pro[k].textContent = Math.round(r.p[k] * 100) + " %"; tok[k].setAttribute("font-weight", k === ziel ? 800 : 500);
+      });
+      YS.forEach(function (yh, j) {
+        var t = 0.3, x = HS + (OS - HS) * t, y = yh + (YO[sel] - yh) * t, w = W2[sel][j];
+        gL.appendChild(s("rect", { x: x - 22, y: y - 9, width: 44, height: 18, rx: 4, fill: "#fff", stroke: "#E2E8F0" }));
+        gL.appendChild(s("text", { x: x, y: y + 4, "text-anchor": "middle", "font-size": 11.5, "font-weight": 700, fill: w >= 0 ? "#D95A00" : "#0B5CAD" }, f(w, 2)));
+      });
+      var tk = LM.VOK[sel], yk = sel === ziel ? 1 : 0, faktor = -ETA * (r.p[sel] - yk);
+      $("a-ziel").textContent = "Richtiges nächstes Token im Trainingstext: „" + LM.VOK[ziel] + "“ · Fehler −ln p = " + f(-Math.log(r.p[ziel]), 2);
+      $("a-kette").innerHTML = "z(" + tk + ") = " + W2[sel].map(function (w, j) { return fk(w, 2) + " · " + fk(r.h[j], 2); }).join(" + ") + " + " + fk(b2[sel], 2) + " = <b>" + f(r.z[sel], 2) + "</b><br>" +
+        "p(" + tk + ") = e<sup>z</sup> / Σ e<sup>z</sup> = <b>" + Math.round(r.p[sel] * 100) + " %</b><br>" +
+        "nächster Lernschritt: Δw = −0,5 · (p − y) · h = " + f(faktor, 2) + " · h<br>Δw" + IDX.charAt(0) + " … Δw" + IDX.charAt(3) + " = " + r.h.map(function (v) { return f(faktor * v, 2); }).join("; ");
+    }
+    function pruefen() {
+      var alleGut = LM.SAETZE.every(function (_, i) { return rechne(i).p[LM.ZIEL[i]] >= 0.75; });
+      if (alleGut) { var fb = $("a-fb"); if (!Score.has("token")) { fb.className = "fb ok"; fb.textContent = "Alle drei Sätze sagen das richtige Token mit mindestens 75 % voraus. Die sechs Ausgabeneuronen teilen sich dafür dieselben 24 Gewichte."; } Score.award("token", 1); }
+    }
+    alle("#a-satz button").forEach(function (b) { b.addEventListener("click", function () { alle("#a-satz button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); satzNr = +b.dataset.s; sel = LM.ZIEL[satzNr]; anzeigen(); }); });
+    $("a-schritt").addEventListener("click", function () { lerne(satzNr); anzeigen(); pruefen(); });
+    $("a-zehn").addEventListener("click", function () { for (var r = 0; r < 10; r++) LM.SAETZE.forEach(function (_, i) { lerne(i); }); anzeigen(); pruefen(); });
+    $("a-reset").addEventListener("click", function () { neu(); $("a-fb").className = "fb"; anzeigen(); });
+    Score.reg(1);
+    neu(); anzeigen();
+    return { druck: function () { neu(); for (var r = 0; r < 10; r++) LM.SAETZE.forEach(function (_, i) { lerne(i); }); satzNr = 0; sel = 0; alle("#a-satz button").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.s === "0"); }); anzeigen(); } };
+  })();
+
+  // ---------- Druckfassung: trainierte Zustände zeigen ----------
+  document.addEventListener("vl-druck", function (e) {
+    if (!e.detail) return;
+    Training.druck(); Fahrt.druck(); Labor.druck(); Netz6.druck(); Lern.druck(); Ausgabe.druck();
+  });
+};
+</script>
+</body>
+</html>

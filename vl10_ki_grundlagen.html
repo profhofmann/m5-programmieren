@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VL10 KI-Grundlagen · Programmieren</title>
+<meta name="description" content="VL10 im Modul M5 Programmieren, THWS: Grundlagen der künstlichen Intelligenz. Begriffe, Geschichte, künstliches Neuron, neuronales Netz, Training und Aufgabentypen.">
+<link rel="stylesheet" href="vl-kern.css">
+<script src="vl-menu.js" defer></script>
+<script src="vl-kern.js" defer></script>
+</head>
+<body>
+
+<div class="brandband">
+  <div class="brandband-inner">
+    <img src="img/fab-thws-logo.png" alt="fab.thws – Fakultät Architektur und Bauingenieurwesen, Technische Hochschule Würzburg-Schweinfurt">
+    <div class="module"><b>Modul M5 · Programmieren</b>VL10 · KI-Grundlagen · WS 26/27</div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">M5 Programmieren <span>· VL10 KI-Grundlagen</span></div>
+    <nav>
+      <a href="#einstieg">Einstieg</a>
+      <a href="#m1">1 Begriffe</a>
+      <a href="#m2">2 Geschichte</a>
+      <a href="#m3">3 Lernen</a>
+      <a href="#m4">4 Aufgaben</a>
+      <a href="#check">Check</a>
+    </nav>
+    <div class="tools">
+      <button type="button" id="present" title="Eine Folie je Bildschirm; blättern mit den Pfeiltasten">Vortrag</button>
+      <a id="pdf" class="pdf-btn" href="pdf/vl10_ki_grundlagen.pdf" download="M5 VL10 KI-Grundlagen -01.0- 10.12.26 CH.pdf" title="Diese Seite als PDF herunterladen, mit eingetragenen Lösungen">↓ PDF</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="folie titel" id="start">
+  <p class="kicker">Modul M5 · Vorlesung 10 · KI-Reihe Teil 1 · Mo 14.12.2026</p>
+  <h1>Künstliche Intelligenz: Grundlagen</h1>
+  <p>In Ihrer Projektarbeit setzen Sie KI-Werkzeuge ein. Diese Einheit erklärt, was hinter dem Begriff künstliche Intelligenz steht, wie das Fachgebiet entstanden ist und wie eine Maschine aus Daten lernt.</p>
+  <p>Teil 2 der Reihe behandelt Sprachmodelle und Werkzeuge wie ChatGPT, Claude und Mistral.</p>
+  <div class="meta">
+    <div><b>Dauer</b>90 Minuten in vier Modulen</div>
+    <div><b>Mitbringen</b>Laptop oder Smartphone für die Aufgaben auf dieser Seite</div>
+    <div><b>Dozent</b>Prof. Christian Hofmann · FAB</div>
+  </div>
+</section>
+
+<div class="druck-hinweis print-only">
+  <p><b>PDF-Fassung der interaktiven Seite</b> profhofmann.github.io/m5-programmieren/vl10_ki_grundlagen.html</p>
+  <p>Die Aufgaben sind auf der Webseite interaktiv nutzbar. In dieser Fassung sind die Lösungen eingetragen.</p>
+</div>
+
+<section class="folie" id="ziele">
+  <p class="kicker">Überblick</p>
+  <h2>Lernziele und Ablauf</h2>
+  <div class="goals">
+    <div class="goal"><h4>Begriffe einordnen</h4><ul>
+      <li>KI, maschinelles Lernen, Deep Learning, generative KI und Sprachmodell voneinander abgrenzen</li>
+      <li>ein Programm mit festen Regeln von einem gelernten Modell unterscheiden</li></ul></div>
+    <div class="goal"><h4>Entwicklung kennen</h4><ul>
+      <li>sechs Meilensteine von 1950 bis heute mit Jahr und Person nennen</li>
+      <li>erklären, warum der Durchbruch erst nach 2010 gelang</li></ul></div>
+    <div class="goal"><h4>Funktionsweise erklären</h4><ul>
+      <li>Neuron, Gewicht, Schicht, Parameter, Training und Inferenz beschreiben</li>
+      <li>Überanpassung erkennen und die Rolle von Testdaten begründen</li></ul></div>
+  </div>
+  <div class="module-liste">
+    <a href="#einstieg"><b>Einstieg</b><small>Programmiert oder gelernt? · 10 min</small></a>
+    <a href="#m1"><b>1 Begriffe</b><small>Was ist KI? · 15 min</small></a>
+    <a href="#m2"><b>2 Geschichte</b><small>1950 bis heute · 20 min</small></a>
+    <a href="#m3"><b>3 Wie eine Maschine lernt</b><small>Neuron, Netz, Training · 25 min</small></a>
+    <a href="#m4"><b>4 Aufgabentypen</b><small>Was KI heute leistet · 10 min</small></a>
+    <a href="#check"><b>Selbstkontrolle</b><small>vier Fragen · 10 min</small></a>
+  </div>
+  <p class="leise no-print nur-lesen">Die Punkte unten rechts zeigen Ihren Stand auf dieser Seite. Sie fließen nicht in die Note ein.</p>
+</section>
+
+<!-- ======================================================= Einstieg -->
+<section class="folie" id="einstieg">
+  <p class="kicker">Einstieg · einzeln · 10 min</p>
+  <h2>Programmiert oder gelernt?</h2>
+  <p>Entscheiden Sie für jede Anwendung: Hat ein Mensch die Regeln geschrieben, oder hat das System sein Verhalten aus Beispielen gelernt?</p>
+  <div class="zuordnung" data-gruppen="regel:feste Regeln|lern:aus Daten gelernt|beides:beides">
+    <div class="zo" data-k="regel"><p>Taschenrechner auf dem Smartphone</p><p class="warum">Die Rechenregeln sind fest programmiert. Gleiche Eingabe führt immer zum gleichen Ergebnis.</p></div>
+    <div class="zo" data-k="lern"><p>Spamfilter im E-Mail-Postfach</p><p class="warum">Der Filter wurde mit vielen E-Mails trainiert, die als Spam oder als erwünscht markiert waren.</p></div>
+    <div class="zo" data-k="regel"><p>Ihr Karel-Programm aus der Hausarbeit</p><p class="warum">Jeden Schritt haben Sie selbst als Anweisung geschrieben.</p></div>
+    <div class="zo" data-k="lern"><p>Entsperren des Smartphones mit dem Gesicht</p><p class="warum">Ein neuronales Netz wurde mit sehr vielen Gesichtsbildern trainiert und vergleicht Ihr Gesicht mit dem gespeicherten Muster.</p></div>
+    <div class="zo" data-k="regel"><p>Ampel mit fester Zeitschaltung</p><p class="warum">Die Phasen sind als Zeitplan hinterlegt. Die Anlage wertet keine Daten aus.</p></div>
+    <div class="zo" data-k="lern"><p>Wortvorschläge der Handytastatur</p><p class="warum">Ein kleines Sprachmodell hat aus Texten gelernt, welches Wort häufig auf die bisherigen Wörter folgt.</p></div>
+    <div class="zo" data-k="lern"><p>Übersetzung mit DeepL oder Google Übersetzer</p><p class="warum">Das System wurde mit Millionen von Satzpaaren in zwei Sprachen trainiert.</p></div>
+    <div class="zo" data-k="beides"><p>Navigation mit Ankunftszeit</p><p class="warum">Den kürzesten Weg berechnet ein Suchverfahren mit festen Regeln. Die Fahrzeit schätzt ein Modell, das aus Verkehrsdaten gelernt hat.</p></div>
+  </div>
+</section>
+
+<!-- ======================================================= Modul 1 -->
+<section class="folie modul" id="m1">
+  <div class="mnr">1</div>
+  <p class="kicker">Modul 1 <span class="dauer">15 min</span></p>
+  <h2>Begriffe</h2>
+  <p>Was ist künstliche Intelligenz, und wie verhalten sich die Begriffe zueinander, die in jedem Zeitungsartikel vorkommen?</p>
+</section>
+
+<section class="folie" id="definition">
+  <p class="kicker">Modul 1 · Begriffe</p>
+  <h2>Was ist künstliche Intelligenz?</h2>
+  <div class="zwei gleich">
+    <div class="karte">
+      <h4>In der Informatik</h4>
+      <p>Künstliche Intelligenz (KI) ist das Teilgebiet der Informatik, das Systeme entwickelt, die Aufgaben lösen, für die ein Mensch Intelligenz benötigt: wahrnehmen, Sprache verstehen, schließen, planen, lernen.</p>
+      <p class="bsp">ein Programm, das auf einem Foto einen Riss im Beton erkennt.</p>
+    </div>
+    <div class="karte o">
+      <h4>In der KI-Verordnung der EU</h4>
+      <p>Ein KI-System ist sinngemäß ein maschinengestütztes System, das mit einem gewissen Grad an Autonomie arbeitet und aus seinen Eingaben <b>ableitet</b>, wie es Ausgaben erzeugt: Vorhersagen, Inhalte, Empfehlungen oder Entscheidungen.</p>
+      <p class="leise">Verordnung (EU) 2024/1689, Art. 3 Nr. 1, hier verkürzt wiedergegeben.</p>
+    </div>
+  </div>
+  <div class="merke" data-schritt><b>Merke:</b> Eine einheitliche Definition gibt es nicht. Gemeinsam ist den Definitionen ein Punkt: Das System führt keine Schritt für Schritt vorgegebene Anweisung aus, es leitet sein Ergebnis aus Daten oder aus Wissen ab.</div>
+</section>
+
+<section class="folie" id="schichten">
+  <p class="kicker">Modul 1 · Begriffe</p>
+  <h2>Fünf Begriffe, ineinander geschachtelt</h2>
+  <div class="zwei">
+    <figure class="bild">
+      <svg viewBox="0 0 520 330" role="img" aria-label="Geschachtelte Flächen: Künstliche Intelligenz enthält maschinelles Lernen, dieses enthält Deep Learning, dieses generative KI, diese das Sprachmodell.">
+        <g class="ring on" data-k="ki" tabindex="0"><rect x="3" y="3" width="514" height="324" rx="16" fill="#E8EEF4" stroke="#002B49"/><text x="20" y="30" font-size="17" font-weight="700" fill="#002B49">Künstliche Intelligenz</text></g>
+        <g class="ring" data-k="ml" tabindex="0"><rect x="40" y="46" width="440" height="264" rx="14" fill="#CBDAE8" stroke="#002B49"/><text x="56" y="72" font-size="16" font-weight="700" fill="#002B49">Maschinelles Lernen</text></g>
+        <g class="ring" data-k="dl" tabindex="0"><rect x="78" y="88" width="364" height="206" rx="12" fill="#9DB7CF" stroke="#002B49"/><text x="94" y="113" font-size="16" font-weight="700" fill="#002B49">Deep Learning</text></g>
+        <g class="ring" data-k="gen" tabindex="0"><rect x="116" y="129" width="288" height="150" rx="10" fill="#FFD2B0" stroke="#002B49"/><text x="132" y="154" font-size="16" font-weight="700" fill="#002B49">Generative KI</text></g>
+        <g class="ring" data-k="llm" tabindex="0"><rect x="154" y="170" width="212" height="94" rx="8" fill="#FF6A00" stroke="#002B49"/><text x="260" y="213" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">Sprachmodell</text><text x="260" y="235" font-size="13" fill="#fff" text-anchor="middle">Large Language Model (LLM)</text></g>
+      </svg>
+      <figcaption class="no-print">Klicken Sie auf eine Fläche.</figcaption>
+    </figure>
+    <div>
+      <div class="karte o no-print" id="ring-detail"></div>
+      <table class="print-only" id="ring-tabelle"></table>
+      <div class="merke"><b>Merke:</b> Jedes Sprachmodell ist KI. Umgekehrt ist nicht jede KI ein Sprachmodell.</div>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="regeln-lernen">
+  <p class="kicker">Modul 1 · Begriffe</p>
+  <h2>Programmieren und Lernen im Vergleich</h2>
+  <div class="zwei">
+    <figure class="bild">
+      <svg viewBox="0 0 640 262" role="img" aria-label="Oben: Regeln und Daten werden vom Rechner zu einem Ergebnis verarbeitet. Unten: Daten und bekannte Ergebnisse werden im Training zu einem Modell verarbeitet.">
+        <defs><marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#002B49"/></marker></defs>
+        <text x="0" y="16" font-size="15" font-weight="700" fill="#002B49">Klassisches Programm (Karel, Python)</text>
+        <rect x="0" y="26" width="170" height="40" rx="8" fill="#002B49"/><text x="85" y="51" font-size="14" fill="#fff" text-anchor="middle">Regeln (von Ihnen)</text>
+        <rect x="0" y="74" width="170" height="40" rx="8" fill="#CBDAE8"/><text x="85" y="99" font-size="14" fill="#002B49" text-anchor="middle">Daten (Eingabe)</text>
+        <path d="M170,46 L232,66 M170,94 L232,74" stroke="#002B49" stroke-width="2" marker-end="url(#pf)" fill="none"/>
+        <rect x="236" y="42" width="150" height="56" rx="8" fill="#fff" stroke="#002B49" stroke-width="2"/><text x="311" y="75" font-size="14" fill="#002B49" text-anchor="middle">Rechner führt aus</text>
+        <path d="M386,70 L446,70" stroke="#002B49" stroke-width="2" marker-end="url(#pf)"/>
+        <rect x="450" y="46" width="186" height="48" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/><text x="543" y="75" font-size="14" fill="#065F46" text-anchor="middle">Ergebnis</text>
+
+        <text x="0" y="160" font-size="15" font-weight="700" fill="#D95A00">Maschinelles Lernen</text>
+        <rect x="0" y="170" width="170" height="40" rx="8" fill="#CBDAE8"/><text x="85" y="195" font-size="14" fill="#002B49" text-anchor="middle">Daten (Beispiele)</text>
+        <rect x="0" y="218" width="170" height="40" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/><text x="85" y="243" font-size="14" fill="#065F46" text-anchor="middle">bekannte Ergebnisse</text>
+        <path d="M170,190 L232,210 M170,238 L232,218" stroke="#002B49" stroke-width="2" marker-end="url(#pf)" fill="none"/>
+        <rect x="236" y="186" width="150" height="56" rx="8" fill="#fff" stroke="#FF6A00" stroke-width="2"/><text x="311" y="219" font-size="14" fill="#002B49" text-anchor="middle">Training</text>
+        <path d="M386,214 L446,214" stroke="#002B49" stroke-width="2" marker-end="url(#pf)"/>
+        <rect x="450" y="190" width="186" height="48" rx="8" fill="#FF6A00"/><text x="543" y="211" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">Modell</text><text x="543" y="229" font-size="12" fill="#fff" text-anchor="middle">gelernte Regeln</text>
+      </svg>
+    </figure>
+    <div>
+      <h3>Beispiel Spamfilter</h3>
+      <p><b>Programmiert:</b> Sie schreiben die Regel selbst.</p>
+<pre><code>if "Gewinn" in betreff:
+    spam = True</code></pre>
+      <p><b>Gelernt:</b> Sie geben 10.000 E-Mails vor, die als „Spam“ oder „kein Spam“ markiert sind. Das Training ermittelt daraus, welche Merkmale auf Spam hinweisen.</p>
+      <div class="merke" data-schritt><b>Folge:</b> Ein Programm ist so gut wie seine Regeln. Ein Modell ist so gut wie seine Daten.</div>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="lernarten">
+  <p class="kicker">Modul 1 · Begriffe</p>
+  <h2>Vier Arten, aus Daten zu lernen</h2>
+  <div class="vier">
+    <div class="karte"><h4>Überwachtes Lernen</h4><p>Zu jedem Beispiel ist die richtige Antwort bekannt. Das Modell lernt die Zuordnung von Eingabe zu Antwort.</p><p class="bsp">Fotos mit der Angabe „Riss“ oder „kein Riss“.</p></div>
+    <div class="karte"><h4>Unüberwachtes Lernen</h4><p>Es gibt keine Antworten. Das Modell sucht in den Daten selbst nach Gruppen und Auffälligkeiten.</p><p class="bsp">Messwerte eines Bauwerks nach ähnlichem Verlauf gruppieren.</p></div>
+    <div class="karte"><h4>Bestärkendes Lernen</h4><p>Das System probiert Handlungen aus und erhält dafür Belohnung oder Strafe.</p><p class="bsp">AlphaGo lernte das Brettspiel Go auch durch Spiele gegen sich selbst.</p></div>
+    <div class="karte o"><h4>Selbstüberwachtes Lernen</h4><p>Die richtige Antwort steckt in den Daten selbst: Ein Teil wird verdeckt, das Modell sagt ihn vorher.</p><p class="bsp">das nächste Wort eines Satzes vorhersagen. So werden Sprachmodelle trainiert.</p></div>
+  </div>
+  <p class="leise" data-schritt>Englische Fachbegriffe: supervised, unsupervised, reinforcement und self-supervised learning.</p>
+</section>
+
+<section class="folie" id="stufen">
+  <p class="kicker">Modul 1 · Begriffe</p>
+  <h2>Von der Spezialaufgabe zur Superintelligenz</h2>
+  <div class="vier">
+    <div class="karte g"><span class="tag">vorhanden</span><h4>Schwache KI</h4><p>Löst eine abgegrenzte Aufgabe, zum Teil besser als ein Mensch.</p><p class="bsp">Schach, Bilderkennung, Spamfilter.</p></div>
+    <div class="karte g"><span class="tag">vorhanden</span><h4>KI mit allgemeinem Verwendungszweck</h4><p>Ein Modell bearbeitet viele verschiedene Aufgaben. Die KI-Verordnung nennt solche Modelle GPAI (General Purpose AI).</p><p class="bsp">Sprachmodelle.</p></div>
+    <div class="karte o"><span class="tag o">umstritten</span><h4>AGI</h4><p>Artificial General Intelligence: ein System, das jede geistige Aufgabe mindestens so gut löst wie ein Mensch. Eine anerkannte Definition und ein anerkannter Test fehlen.</p></div>
+    <div class="karte r"><span class="tag">hypothetisch</span><h4>Superintelligenz</h4><p>Ein System, das Menschen in allen Bereichen deutlich übertrifft.</p></div>
+  </div>
+  <div class="achtung" data-schritt><b>Einordnung:</b> Ob und wann AGI erreicht wird, beurteilen Fachleute sehr unterschiedlich. Aussagen von Unternehmen dazu sind auch Werbung für das eigene Produkt.</div>
+</section>
+
+<section class="folie" id="quiz1">
+  <p class="kicker">Modul 1 · Kontrollfragen</p>
+  <h2>Zwei Fragen zu den Begriffen</h2>
+  <div class="zwei gleich">
+    <div class="qc" data-correct="c" data-fb="Deep Learning ist maschinelles Lernen mit neuronalen Netzen aus vielen Schichten. Es ist ein Teilgebiet des maschinellen Lernens und damit auch der KI.">
+      <p class="q"><small>Begriffe</small>Welche Aussage über Deep Learning trifft zu?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>Deep Learning ist ein anderes Wort für KI.</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>Deep Learning benötigt keine Daten.</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>Deep Learning ist ein Teilgebiet des maschinellen Lernens.</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>Deep Learning bezeichnet nur Sprachmodelle.</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+    <div class="qc" data-correct="b" data-fb="Beim selbstüberwachten Lernen wird ein Teil der Daten verdeckt, hier das nächste Wort. Die richtige Antwort steht im Text selbst, niemand muss sie von Hand eintragen.">
+      <p class="q"><small>Lernarten</small>Ein Modell liest sehr viele Texte und sagt jeweils das nächste Wort vorher. Welche Lernart ist das?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>bestärkendes Lernen</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>selbstüberwachtes Lernen</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>unüberwachtes Lernen</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>Programmierung mit festen Regeln</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= Modul 2 -->
+<section class="folie modul" id="m2">
+  <div class="mnr">2</div>
+  <p class="kicker">Modul 2 <span class="dauer">20 min</span></p>
+  <h2>Geschichte</h2>
+  <p>Die Idee ist über 70 Jahre alt. Zweimal blieb der Erfolg aus, bevor ab 2012 der Durchbruch gelang.</p>
+</section>
+
+<section class="folie" id="zeitstrahl">
+  <p class="kicker">Modul 2 · Geschichte</p>
+  <h2>Meilensteine von 1950 bis heute</h2>
+  <div class="zeitstrahl">
+    <button class="zs" data-titel="Turing stellt die Frage" data-text="Alan Turing veröffentlicht den Aufsatz „Computing Machinery and Intelligence“. Er fragt, ob Maschinen denken können, und schlägt als Prüfung das Imitationsspiel vor: Ein Mensch führt ein schriftliches Gespräch und soll erkennen, ob ein Mensch oder eine Maschine antwortet. Heute heißt die Prüfung Turing-Test."><span class="j">1950</span><span class="p"></span><span class="t">Turing-Test</span></button>
+    <button class="zs" data-titel="Das Fachgebiet erhält seinen Namen" data-text="John McCarthy lädt zu einem Sommerworkshop an das Dartmouth College ein. Im Förderantrag von 1955 verwendet er den Begriff „Artificial Intelligence“. Der Workshop gilt als Gründung des Fachgebiets."><span class="j">1956</span><span class="p"></span><span class="t">Dartmouth-Workshop</span></button>
+    <button class="zs" data-titel="Das erste lernende Neuron" data-text="Frank Rosenblatt stellt das Perzeptron vor. Es ist ein künstliches Neuron, das seine Gewichte aus Beispielen lernt. Modul 3 zeigt, wie ein solches Neuron rechnet."><span class="j">1958</span><span class="p"></span><span class="t">Perzeptron</span></button>
+    <button class="zs" data-titel="Der erste Chatbot" data-text="Joseph Weizenbaum schreibt am MIT das Programm ELIZA. Es antwortet nach einfachen Musterregeln und versteht nichts. Viele Nutzer schreiben dem Programm trotzdem Verständnis zu. Weizenbaum wird dadurch zu einem Kritiker der Technikgläubigkeit."><span class="j">1966</span><span class="p"></span><span class="t">ELIZA</span></button>
+    <button class="zs winter" data-titel="Zwei KI-Winter" data-text="Die Systeme erfüllen die hohen Erwartungen nicht. In zwei Phasen, etwa von 1974 bis 1980 und von 1987 bis 1993, werden Fördermittel gekürzt und Forschungsprogramme eingestellt."><span class="j">1974–93</span><span class="p"></span><span class="t">KI-Winter</span></button>
+    <button class="zs" data-titel="Netze mit mehreren Schichten lernen" data-text="David Rumelhart, Geoffrey Hinton und Ronald Williams beschreiben in der Zeitschrift Nature die Backpropagation. Das Verfahren berechnet für jedes Gewicht eines Netzes, wie es geändert werden muss, damit der Fehler sinkt."><span class="j">1986</span><span class="p"></span><span class="t">Backpropagation</span></button>
+    <button class="zs" data-titel="Schachcomputer und Gedächtnis für Netze" data-text="Der IBM-Rechner Deep Blue besiegt den Schachweltmeister Garri Kasparow. Deep Blue durchsucht Millionen von Stellungen und lernt nicht. Im selben Jahr veröffentlichen Sepp Hochreiter und Jürgen Schmidhuber das LSTM-Netz. Es kann sich Informationen über lange Folgen merken und wird später die Grundlage für Spracherkennung und Übersetzung."><span class="j">1997</span><span class="p"></span><span class="t">Deep Blue, LSTM</span></button>
+    <button class="zs" data-titel="Der Durchbruch des Deep Learning" data-text="Alex Krizhevsky, Ilya Sutskever und Geoffrey Hinton gewinnen den Bilderkennungs-Wettbewerb ImageNet mit großem Abstand. Ihr Netz AlexNet hat viele Schichten und wird auf Grafikprozessoren trainiert. Die Bildsammlung ImageNet hatte Fei-Fei Li aufgebaut."><span class="j">2012</span><span class="p"></span><span class="t">AlexNet</span></button>
+    <button class="zs" data-titel="Sieg im Brettspiel Go" data-text="AlphaGo von DeepMind besiegt den Spitzenspieler Lee Sedol mit 4:1. Go galt wegen der sehr großen Zahl möglicher Stellungen als für Rechner unlösbar."><span class="j">2016</span><span class="p"></span><span class="t">AlphaGo</span></button>
+    <button class="zs" data-titel="Die Architektur der Sprachmodelle" data-text="Acht Forschende bei Google veröffentlichen den Aufsatz „Attention Is All You Need“. Er beschreibt den Transformer. Auf dieser Architektur beruhen die heutigen großen Sprachmodelle. Das T in GPT steht für Transformer."><span class="j">2017</span><span class="p"></span><span class="t">Transformer</span></button>
+    <button class="zs" data-titel="Proteinstrukturen vorhersagen" data-text="AlphaFold 2 von DeepMind sagt die räumliche Struktur von Proteinen aus der Abfolge ihrer Bausteine vorher. Das Problem war in der Biologie seit Jahrzehnten offen."><span class="j">2020</span><span class="p"></span><span class="t">AlphaFold 2</span></button>
+    <button class="zs" data-titel="KI für alle" data-text="Am 30. November 2022 veröffentlicht OpenAI das Programm ChatGPT. Zum ersten Mal kann jede Person ein großes Sprachmodell ohne Vorkenntnisse im Browser nutzen."><span class="j">2022</span><span class="p"></span><span class="t">ChatGPT</span></button>
+    <button class="zs" data-titel="Nobelpreise und KI-Verordnung" data-text="Der Nobelpreis für Physik wird John Hopfield und Geoffrey Hinton verliehen, für Grundlagen des maschinellen Lernens mit neuronalen Netzen. Den Nobelpreis für Chemie erhalten David Baker sowie Demis Hassabis und John Jumper, die beiden Letzteren für AlphaFold. Am 1. August 2024 tritt die KI-Verordnung der EU in Kraft."><span class="j">2024</span><span class="p"></span><span class="t">Nobelpreise, EU-Gesetz</span></button>
+    <button class="zs" data-titel="Vom Chat zum Agenten" data-text="Sprachmodelle rufen Werkzeuge auf, lesen Dateien und bearbeiten Aufgaben in mehreren Schritten. Solche Systeme heißen Agenten. Sie sind Thema einer späteren Einheit."><span class="j">ab 2025</span><span class="p"></span><span class="t">Agenten</span></button>
+  </div>
+  <div class="zs-detail no-print"></div>
+</section>
+
+<section class="folie" id="pioniere">
+  <p class="kicker">Modul 2 · Geschichte</p>
+  <h2>Die frühen Jahre: vier Personen</h2>
+  <div class="personen sp4">
+    <div class="person"><div class="foto" data-bild="img/personen/turing.jpg" data-nachweis=""><span class="ini">AT</span><span class="jahr">1950</span></div><div class="txt"><h4>Alan Turing</h4><p class="leb">1912–1954 · britischer Mathematiker</p><p>Fragte, ob Maschinen denken können, und schlug das Imitationsspiel als Prüfung vor.</p><p class="nachweis"></p></div></div>
+    <div class="person"><div class="foto" data-bild="img/personen/mccarthy.jpg" data-nachweis=""><span class="ini">JM</span><span class="jahr">1956</span></div><div class="txt"><h4>John McCarthy</h4><p class="leb">1927–2011 · US-amerikanischer Informatiker</p><p>Prägte den Begriff „Artificial Intelligence“ und entwickelte die Programmiersprache Lisp.</p><p class="nachweis"></p></div></div>
+    <div class="person"><div class="foto" data-bild="img/personen/rosenblatt.jpg" data-nachweis=""><span class="ini">FR</span><span class="jahr">1958</span></div><div class="txt"><h4>Frank Rosenblatt</h4><p class="leb">1928–1971 · US-amerikanischer Psychologe</p><p>Stellte das Perzeptron vor, ein künstliches Neuron, das seine Gewichte aus Beispielen lernt.</p><p class="nachweis"></p></div></div>
+    <div class="person"><div class="foto" data-bild="img/personen/weizenbaum.jpg" data-nachweis=""><span class="ini">JW</span><span class="jahr">1966</span></div><div class="txt"><h4>Joseph Weizenbaum</h4><p class="leb">1923–2008 · in Berlin geboren, Professor am MIT</p><p>Schrieb den Chatbot ELIZA und warnte später davor, Maschinen Verständnis zuzuschreiben.</p><p class="nachweis"></p></div></div>
+  </div>
+</section>
+
+<section class="folie" id="deep-learning-koepfe">
+  <p class="kicker">Modul 2 · Geschichte</p>
+  <h2>Neuronale Netze: fünf Personen</h2>
+  <div class="personen sp5">
+    <div class="person"><div class="foto" data-bild="img/personen/hinton.jpg" data-nachweis=""><span class="ini">GH</span><span class="jahr">1986</span></div><div class="txt"><h4>Geoffrey Hinton</h4><p class="leb">* 1947 · britisch-kanadischer Informatiker</p><p>Backpropagation und AlexNet. Turing Award 2018, Nobelpreis für Physik 2024.</p><p class="nachweis"></p></div></div>
+    <div class="person"><div class="foto" data-bild="img/personen/lecun.jpg" data-nachweis=""><span class="ini">YL</span><span class="jahr">1989</span></div><div class="txt"><h4>Yann LeCun</h4><p class="leb">* 1960 · französischer Informatiker</p><p>Faltungsnetze (CNN) für die Erkennung handgeschriebener Ziffern. Turing Award 2018.</p><p class="nachweis"></p></div></div>
+    <div class="person"><div class="foto" data-bild="img/personen/bengio.jpg" data-nachweis=""><span class="ini">YB</span><span class="jahr">2003</span></div><div class="txt"><h4>Yoshua Bengio</h4><p class="leb">* 1964 · kanadischer Informatiker</p><p>Frühe Sprachmodelle mit neuronalen Netzen. Turing Award 2018.</p><p class="nachweis"></p></div></div>
+    <div class="person"><div class="foto" data-bild="img/personen/schmidhuber.jpg" data-nachweis=""><span class="ini">JS</span><span class="jahr">1997</span></div><div class="txt"><h4>Jürgen Schmidhuber</h4><p class="leb">* 1963 in München · TU München, IDSIA Lugano, KAUST</p><p>Veröffentlichte mit Sepp Hochreiter das LSTM-Netz.</p><p class="nachweis"></p></div></div>
+    <div class="person"><div class="foto" data-bild="img/personen/hochreiter.jpg" data-nachweis=""><span class="ini">SH</span><span class="jahr">1991</span></div><div class="txt"><h4>Sepp Hochreiter</h4><p class="leb">* 1967 · deutscher Informatiker, Universität Linz</p><p>Beschrieb in seiner Diplomarbeit an der TU München das Problem, aus dem das LSTM-Netz entstand.</p><p class="nachweis"></p></div></div>
+  </div>
+</section>
+
+<section class="folie" id="vater">
+  <p class="kicker">Modul 2 · Geschichte · Diskussion</p>
+  <h2>Wer ist der Vater der KI?</h2>
+  <div class="vier">
+    <div class="karte"><h4>Alan Turing</h4><p>Er stellte 1950 die Frage und beschrieb die Prüfung.</p></div>
+    <div class="karte"><h4>John McCarthy</h4><p>Er gab dem Fachgebiet 1955 den Namen und organisierte den Gründungsworkshop.</p></div>
+    <div class="karte"><h4>Hinton, LeCun, Bengio</h4><p>Sie erhielten 2018 gemeinsam den Turing Award für Deep Learning. Medien nennen sie „Godfathers of AI“.</p></div>
+    <div class="karte o"><h4>Jürgen Schmidhuber</h4><p>Medien nennen ihn „Vater der modernen KI“. Er verweist darauf, dass grundlegende Ideen in seinem Labor und bei früheren Forschern entstanden sind, und kritisiert, dass diese Arbeiten zu selten zitiert werden.</p></div>
+  </div>
+  <div class="merke" data-schritt><b>Befund:</b> Die KI hat keinen einzelnen Erfinder. Jede der genannten Arbeiten baut auf früheren auf. Wem ein Beitrag zugeschrieben wird, ist in der Wissenschaft selbst Gegenstand von Auseinandersetzungen.</div>
+  <div class="auftrag" data-schritt><b>Frage an Sie:</b> Woran machen Sie fest, wer eine Erfindung „gemacht“ hat: an der ersten Idee, an der ersten funktionierenden Umsetzung oder an der Verbreitung?</div>
+</section>
+
+<section class="folie" id="warum-jetzt">
+  <p class="kicker">Modul 2 · Geschichte</p>
+  <h2>Warum gelang der Durchbruch erst nach 2010?</h2>
+  <div class="drei">
+    <div class="karte"><span class="zahl">Daten</span><h4>Große Mengen an Beispielen</h4><p>Das Internet liefert Texte und Bilder in großer Zahl. Die Sammlung ImageNet umfasst rund 14 Millionen beschriftete Bilder.</p></div>
+    <div class="karte o"><span class="zahl">Rechenleistung</span><h4>Grafikprozessoren</h4><p>Grafikprozessoren (GPU) wurden für Computerspiele entwickelt. Sie führen sehr viele gleichartige Rechnungen parallel aus. Genau das benötigt das Training eines Netzes.</p></div>
+    <div class="karte"><span class="zahl">Verfahren</span><h4>Bessere Architekturen</h4><p>Backpropagation (1986), LSTM (1997) und der Transformer (2017) machten es möglich, Netze mit sehr vielen Schichten zu trainieren.</p></div>
+  </div>
+  <div class="merke" data-schritt><b>Merke:</b> Die Verfahren von 1986 scheiterten zunächst an fehlenden Daten und an zu langsamen Rechnern. Erst als alle drei Voraussetzungen zusammentrafen, gelang 2012 der Durchbruch.</div>
+</section>
+
+<section class="folie" id="quiz2">
+  <p class="kicker">Modul 2 · Kontrollfragen</p>
+  <h2>Zwei Fragen zur Geschichte</h2>
+  <div class="zwei gleich">
+    <div class="qc" data-correct="d" data-fb="Der Transformer wurde 2017 im Aufsatz „Attention Is All You Need“ beschrieben. Auf ihm beruhen die heutigen großen Sprachmodelle.">
+      <p class="q"><small>Meilensteine</small>Auf welcher Architektur beruhen die heutigen großen Sprachmodelle?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>Perzeptron (1958)</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>ELIZA (1966)</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>Deep Blue (1997)</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>Transformer (2017)</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+    <div class="qc" data-correct="a" data-fb="ELIZA arbeitete mit festen Musterregeln und hat nichts gelernt. Das Programm gehört trotzdem zur Geschichte der KI, weil es zeigte, wie schnell Menschen einer Maschine Verständnis zuschreiben.">
+      <p class="q"><small>Programmiert oder gelernt</small>Wie erzeugte der Chatbot ELIZA von 1966 seine Antworten?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>mit fest programmierten Musterregeln</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>mit einem neuronalen Netz, das aus Gesprächen gelernt hatte</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>mit einem Transformer</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>durch Suche im Internet</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= Modul 3 -->
+<section class="folie modul" id="m3">
+  <div class="mnr">3</div>
+  <p class="kicker">Modul 3 <span class="dauer">25 min</span></p>
+  <h2>Wie eine Maschine lernt</h2>
+  <p>Ein neuronales Netz besteht aus sehr vielen einfachen Rechenstellen. Lernen bedeutet, deren Zahlenwerte schrittweise anzupassen.</p>
+</section>
+
+<section class="folie" id="neuron">
+  <p class="kicker">Modul 3 · Lernen · Aufgabe</p>
+  <h2>Das künstliche Neuron: Wird heute betoniert?</h2>
+  <div class="zwei">
+    <figure class="bild">
+      <svg viewBox="0 18 560 268" role="img" aria-label="Drei Eingänge werden mit Gewichten multipliziert und summiert. Liegt die Summe über der Schwelle, lautet die Ausgabe Ja.">
+        <g font-size="13" fill="#002B49">
+          <text x="4" y="50">Temperatur über 5 °C</text><text x="4" y="150">kein Regen angesagt</text><text x="4" y="250">Betonpumpe verfügbar</text>
+        </g>
+        <line x1="190" y1="60" x2="330" y2="150" stroke="#94A3B8" stroke-width="3" id="n-l1"/><line x1="190" y1="160" x2="330" y2="150" stroke="#94A3B8" stroke-width="3" id="n-l2"/><line x1="190" y1="260" x2="330" y2="150" stroke="#94A3B8" stroke-width="3" id="n-l3"/>
+        <circle cx="170" cy="60" r="22" id="n-x1" fill="#fff" stroke="#002B49" stroke-width="2"/><text x="170" y="65" text-anchor="middle" font-size="15" font-weight="700" id="n-t1">1</text>
+        <circle cx="170" cy="160" r="22" id="n-x2" fill="#fff" stroke="#002B49" stroke-width="2"/><text x="170" y="165" text-anchor="middle" font-size="15" font-weight="700" id="n-t2">1</text>
+        <circle cx="170" cy="260" r="22" id="n-x3" fill="#fff" stroke="#002B49" stroke-width="2"/><text x="170" y="265" text-anchor="middle" font-size="15" font-weight="700" id="n-t3">1</text>
+        <text x="250" y="92" font-size="13" fill="#D95A00" font-weight="700" id="n-w1">× 1</text><text x="250" y="148" font-size="13" fill="#D95A00" font-weight="700" id="n-w2">× 1</text><text x="250" y="226" font-size="13" fill="#D95A00" font-weight="700" id="n-w3">× 1</text>
+        <circle cx="370" cy="150" r="44" fill="#002B49"/><text x="370" y="143" text-anchor="middle" font-size="13" fill="#CBD5E1">Summe</text><text x="370" y="166" text-anchor="middle" font-size="20" font-weight="700" fill="#fff" id="n-sum">3</text>
+        <text x="370" y="218" text-anchor="middle" font-size="13" fill="#002B49" id="n-schw">Schwelle 2</text>
+        <line x1="414" y1="150" x2="452" y2="150" stroke="#002B49" stroke-width="3"/>
+        <rect x="454" y="122" width="102" height="56" rx="10" id="n-out" fill="#10B981"/><text x="505" y="157" text-anchor="middle" font-size="19" font-weight="700" fill="#fff" id="n-outt">Ja</text>
+      </svg>
+      <figcaption>Ein Neuron multipliziert jede Eingabe mit einem <b>Gewicht</b>, summiert und vergleicht die Summe mit einer <b>Schwelle</b>. Vereinfachtes Beispiel; die Grenze von 5 °C dient nur der Anschauung.</figcaption>
+    </figure>
+    <div>
+      <div class="werkzeug no-print">
+        <div class="schalter" id="n-ein">
+          <button type="button" aria-pressed="true" data-i="0">über 5 °C</button>
+          <button type="button" aria-pressed="true" data-i="1">kein Regen</button>
+          <button type="button" aria-pressed="true" data-i="2">Pumpe da</button>
+        </div>
+        <label>Gewicht Temperatur <span id="n-v1">1</span><input type="range" min="0" max="5" step="1" value="1" id="n-g1"></label>
+        <label>Gewicht Regen <span id="n-v2">1</span><input type="range" min="0" max="5" step="1" value="1" id="n-g2"></label>
+        <label>Gewicht Pumpe <span id="n-v3">1</span><input type="range" min="0" max="5" step="1" value="1" id="n-g3"></label>
+        <label>Schwelle <span id="n-v4">2</span><input type="range" min="1" max="10" step="1" value="2" id="n-g4"></label>
+        <div class="zeile"><button type="button" class="btn primary" id="n-check">Prüfen</button></div>
+      </div>
+      <div class="auftrag"><b>Aufgabe:</b> Stellen Sie Gewichte und Schwelle so ein, dass nur betoniert wird, wenn die Pumpe verfügbar ist <b>und</b> mindestens eine der beiden Wetterbedingungen erfüllt ist.</div>
+      <div class="fb" id="n-fb"></div>
+      <div class="loesung"><p><b>Eine Lösung:</b> Gewicht Temperatur 1, Gewicht Regen 1, Gewicht Pumpe 3, Schwelle 4. Ohne Pumpe erreicht die Summe höchstens 2. Mit Pumpe und einer Wetterbedingung beträgt sie 4.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="netz">
+  <p class="kicker">Modul 3 · Lernen</p>
+  <h2>Vom Neuron zum Netz</h2>
+  <div class="zwei">
+    <figure class="bild"><svg id="netz-svg" viewBox="0 0 620 300" role="img" aria-label="Neuronales Netz mit Eingabeschicht, zwei verdeckten Schichten und Ausgabeschicht. Jedes Neuron ist mit allen Neuronen der nächsten Schicht verbunden."></svg></figure>
+    <div>
+      <p>Viele Neuronen werden in <b>Schichten</b> angeordnet. Die Ausgabe einer Schicht ist die Eingabe der nächsten.</p>
+      <ul>
+        <li><b>Eingabeschicht:</b> die Daten als Zahlen, etwa die Helligkeit jedes Bildpunkts eines Fotos.</li>
+        <li><b>Verdeckte Schichten:</b> Sie erkennen Schritt für Schritt Kanten, Formen und Muster. Ein Netz mit vielen solchen Schichten heißt „tief“ (deep).</li>
+        <li><b>Ausgabeschicht:</b> das Ergebnis, etwa die Wahrscheinlichkeit für „Riss“.</li>
+      </ul>
+      <div class="merke" data-schritt><b>Parameter</b> heißen alle Gewichte und Schwellen eines Netzes zusammen. Das Netz im Bild hat 86 Parameter: 72 Gewichte und 14 Schwellen. Das Sprachmodell GPT-3 von 2020 hatte 175 Milliarden.</div>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="training">
+  <p class="kicker">Modul 3 · Lernen · Aufgabe</p>
+  <h2>Training: Fehler messen, Gewicht anpassen</h2>
+  <div class="zwei">
+    <figure class="bild"><svg id="tr-svg" viewBox="0 0 560 330" role="img" aria-label="Diagramm Wohnfläche gegen Kaltmiete mit Datenpunkten und der Geraden des Modells."></svg>
+      <figcaption>Erfundene Beispieldaten: Wohnfläche und Kaltmiete von zwölf Wohnungen. Das Modell ist die Gerade Miete = Gewicht × Fläche.</figcaption></figure>
+    <div>
+      <ol>
+        <li><b>Vorhersagen:</b> Das Modell berechnet für jedes Beispiel eine Miete.</li>
+        <li><b>Fehler messen:</b> Die Abweichung von der tatsächlichen Miete wird für alle Beispiele zusammengefasst.</li>
+        <li><b>Gewicht anpassen:</b> Das Gewicht wird ein kleines Stück in die Richtung verändert, in der der Fehler sinkt.</li>
+        <li><b>Wiederholen</b>, bis der Fehler nicht mehr sinkt.</li>
+      </ol>
+      <div class="werkzeug no-print">
+        <p style="margin:0"><b>Gewicht:</b> <span id="tr-w" style="font-family:var(--mono)"></span> €/m² · <b>mittlerer Fehler:</b> <span id="tr-e" style="font-family:var(--mono)"></span> € · <b>Schritt:</b> <span id="tr-n">0</span></p>
+        <div class="zeile">
+          <button type="button" class="btn primary" id="tr-step">Ein Trainingsschritt</button>
+          <button type="button" class="btn outline" id="tr-reset">Neues Startgewicht</button>
+        </div>
+      </div>
+      <div class="auftrag"><b>Aufgabe:</b> Trainieren Sie, bis sich das Gewicht nicht mehr sichtbar ändert. Wie viele Schritte benötigen Sie?</div>
+      <div class="fb" id="tr-fb"></div>
+      <div class="loesung"><p><b>Ergebnis:</b> Nach etwa zehn bis fünfzehn Schritten liegt das Gewicht bei rund 12 €/m². Dieses Verfahren heißt Gradientenabstieg. In einem großen Netz berechnet die Backpropagation die Anpassung für jedes einzelne Gewicht.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="ueberanpassung">
+  <p class="kicker">Modul 3 · Lernen</p>
+  <h2>Lernen ist nicht Auswendiglernen</h2>
+  <div class="zwei">
+    <figure class="bild">
+      <svg viewBox="0 0 600 270" role="img" aria-label="Links eine stark geschwungene Kurve, die jeden Trainingspunkt trifft und die Testpunkte verfehlt. Rechts eine glatte Kurve, die Trainings- und Testpunkte gut beschreibt.">
+        <g>
+          <rect x="2" y="2" width="286" height="236" rx="10" fill="#FEF2F2" stroke="#EF4444"/>
+          <path d="M22,196 C40,120 48,222 74,160 S96,70 122,150 S150,214 172,110 S200,40 222,100 S250,150 270,44" fill="none" stroke="#EF4444" stroke-width="3"/>
+          <g fill="#002B49"><circle cx="22" cy="196" r="6"/><circle cx="74" cy="160" r="6"/><circle cx="122" cy="150" r="6"/><circle cx="172" cy="110" r="6"/><circle cx="222" cy="100" r="6"/><circle cx="270" cy="44" r="6"/></g>
+          <g fill="#fff" stroke="#FF6A00" stroke-width="3"><circle cx="50" cy="176" r="6"/><circle cx="98" cy="150" r="6"/><circle cx="148" cy="134" r="6"/><circle cx="198" cy="100" r="6"/><circle cx="246" cy="72" r="6"/></g>
+          <text x="145" y="260" text-anchor="middle" font-size="14" font-weight="700" fill="#991B1B">überangepasst</text>
+        </g>
+        <g transform="translate(310,0)">
+          <rect x="2" y="2" width="286" height="236" rx="10" fill="#ECFDF5" stroke="#10B981"/>
+          <path d="M16,200 Q150,130 276,46" fill="none" stroke="#10B981" stroke-width="3"/>
+          <g fill="#002B49"><circle cx="22" cy="196" r="6"/><circle cx="74" cy="160" r="6"/><circle cx="122" cy="150" r="6"/><circle cx="172" cy="110" r="6"/><circle cx="222" cy="100" r="6"/><circle cx="270" cy="44" r="6"/></g>
+          <g fill="#fff" stroke="#FF6A00" stroke-width="3"><circle cx="50" cy="176" r="6"/><circle cx="98" cy="150" r="6"/><circle cx="148" cy="134" r="6"/><circle cx="198" cy="100" r="6"/><circle cx="246" cy="72" r="6"/></g>
+          <text x="145" y="260" text-anchor="middle" font-size="14" font-weight="700" fill="#065F46">verallgemeinert</text>
+        </g>
+      </svg>
+      <figcaption>Gefüllte Punkte: Trainingsdaten. Orange Ringe: Testdaten, die das Modell im Training nicht gesehen hat.</figcaption>
+    </figure>
+    <div>
+      <p>Ein Modell mit sehr vielen Parametern kann die Trainingsdaten auswendig lernen. Es trifft dann jeden bekannten Punkt und versagt bei neuen Daten. Der Fachbegriff lautet <b>Überanpassung</b> (Overfitting).</p>
+      <p>Deshalb wird ein Teil der Daten zurückgehalten. Mit diesen <b>Testdaten</b> wird geprüft, ob das Modell auch unbekannte Fälle richtig beschreibt.</p>
+      <div class="merke" data-schritt><b>Bezug zu Ihrem Projekt:</b> Ihre von Hand gerechneten Testfälle erfüllen dieselbe Aufgabe. Sie prüfen das Programm an Werten, die bei der Entwicklung nicht verwendet wurden.</div>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="inferenz">
+  <p class="kicker">Modul 3 · Lernen</p>
+  <h2>Training und Inferenz</h2>
+  <div class="zwei gleich">
+    <div class="karte"><h4>Training</h4>
+      <ul><li>findet einmal statt, bevor das Modell veröffentlicht wird</li><li>dauert bei großen Modellen Wochen bis Monate in Rechenzentren</li><li>Ergebnis sind die Gewichte des Modells</li></ul></div>
+    <div class="karte o"><h4>Inferenz</h4>
+      <ul><li>findet bei jeder Anfrage statt</li><li>das Modell rechnet mit den fertigen Gewichten</li><li>die Gewichte ändern sich dabei nicht: Das Modell lernt aus Ihrer Anfrage nichts dazu</li></ul></div>
+  </div>
+  <div class="achtung" data-schritt><b>Grenze der Daten:</b> Ein Modell kann nur wiedergeben, was in seinen Trainingsdaten angelegt ist. Ein Netz, das Risse nur auf Fotos von Beton gesehen hat, erkennt Risse in Mauerwerk schlechter. Einseitige Daten führen zu einseitigen Ergebnissen. Der Fachbegriff lautet Verzerrung (Bias).</div>
+</section>
+
+<section class="folie" id="quiz3">
+  <p class="kicker">Modul 3 · Kontrollfragen</p>
+  <h2>Zwei Fragen zum Lernen</h2>
+  <div class="zwei gleich">
+    <div class="qc" data-correct="b" data-fb="Im Training werden die Gewichte schrittweise so verändert, dass der Fehler zwischen Vorhersage und richtigem Ergebnis sinkt. Die Struktur des Netzes und die Daten bleiben dabei gleich.">
+      <p class="q"><small>Training</small>Was verändert sich während des Trainings eines neuronalen Netzes?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>die Trainingsdaten</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>die Gewichte</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>die Anzahl der Schichten</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>der Programmcode des Netzes</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+    <div class="qc" data-correct="c" data-fb="Ein überangepasstes Modell hat die Trainingsdaten auswendig gelernt. Das zeigt sich erst an Daten, die es im Training nicht gesehen hat. Dafür werden Testdaten zurückgehalten.">
+      <p class="q"><small>Überanpassung</small>Ein Modell trifft 100 % der Trainingsdaten und 60 % der Testdaten. Was liegt vor?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>ein besonders gutes Modell</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>zu wenige Parameter</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>Überanpassung an die Trainingsdaten</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>ein Fehler in den Testdaten</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= Modul 4 -->
+<section class="folie modul" id="m4">
+  <div class="mnr">4</div>
+  <p class="kicker">Modul 4 <span class="dauer">10 min</span></p>
+  <h2>Was KI heute leistet</h2>
+  <p>Hinter den vielen Anwendungen stehen vier Grundaufgaben.</p>
+</section>
+
+<section class="folie" id="aufgabentypen">
+  <p class="kicker">Modul 4 · Aufgabentypen</p>
+  <h2>Vier Grundaufgaben</h2>
+  <div class="vier">
+    <div class="karte"><h4>Einordnen</h4><p>Die Eingabe wird einer von mehreren Klassen zugewiesen (Klassifikation).</p><p class="bsp">Foto einer Betonoberfläche: „Riss“ oder „kein Riss“.</p></div>
+    <div class="karte"><h4>Schätzen</h4><p>Das Modell gibt einen Zahlenwert aus (Regression).</p><p class="bsp">Heizenergiebedarf eines Gebäudes aus Baujahr, Fläche und Dämmung.</p></div>
+    <div class="karte"><h4>Finden</h4><p>Das Modell markiert Objekte oder Stellen in Bild, Ton oder Text (Erkennung).</p><p class="bsp">Personen ohne Helm auf einem Baustellenfoto.</p></div>
+    <div class="karte o"><h4>Erzeugen</h4><p>Das Modell erstellt neue Inhalte: Text, Bild, Ton, Video oder Programmcode (generative KI).</p><p class="bsp">Python-Code für Ihr Rechentool.</p></div>
+  </div>
+  <div class="auftrag" data-schritt><b>Aufgabe zu zweit, 5 min:</b> Nennen Sie eine Aufgabe aus Studium oder Baustelle. Würden Sie sie mit festen Regeln programmieren oder ein Modell trainieren? Welche Daten wären für das Training nötig, und wer hätte sie?</div>
+  <div class="loesung"><p><b>Erwartung:</b> Feste Regeln eignen sich, wenn die Rechenvorschrift bekannt ist, etwa bei der Auflagerkraft eines Einfeldträgers. Ein Modell eignet sich, wenn die Regel nicht angegeben werden kann, aber viele Beispiele vorliegen, etwa bei der Erkennung von Rissen auf Fotos.</p></div>
+</section>
+
+<section class="folie" id="bau">
+  <p class="kicker">Modul 4 · Aufgabentypen</p>
+  <h2>Regeln oder Lernen: Beispiele aus dem Bauwesen</h2>
+  <table>
+    <tr><th>Aufgabe</th><th>Eingabe</th><th>Ausgabe</th><th>Weg</th></tr>
+    <tr><td>Auflagerkräfte eines Einfeldträgers berechnen</td><td>Länge, Lasten</td><td>Kräfte in kN</td><td><b>feste Regeln</b>: Die Formeln sind bekannt.</td></tr>
+    <tr><td>Risse auf Bauwerksfotos markieren</td><td>Foto</td><td>markierte Stellen</td><td><b>gelernt</b>: überwachtes Lernen mit beschrifteten Fotos</td></tr>
+    <tr><td>Baufortschritt aus Luftbildern ablesen</td><td>Bilder von Drohnenflügen</td><td>erkannte Bauteile, Stand in Prozent</td><td><b>gelernt</b>: Erkennung in Bildern</td></tr>
+    <tr><td>Energiebedarf eines Bestandsgebäudes abschätzen</td><td>Baujahr, Fläche, Bauteile</td><td>kWh je m² und Jahr</td><td><b>beides</b>: Rechenverfahren nach Norm oder Schätzung aus Verbrauchsdaten</td></tr>
+    <tr><td>Fragen zu einem langen Vertragstext beantworten</td><td>Text, Frage</td><td>Antwort mit Fundstelle</td><td><b>gelernt</b>: Sprachmodell (Teil 2 der Reihe)</td></tr>
+  </table>
+  <div class="achtung" data-schritt><b>Verantwortung:</b> Auch wenn ein Modell das Ergebnis liefert, verantwortet es die Person, die es verwendet. Für eine Bemessung gilt das ohne Einschränkung.</div>
+</section>
+
+<!-- ======================================================= Check -->
+<section class="folie modul" id="check">
+  <div class="mnr">✓</div>
+  <p class="kicker">Abschluss <span class="dauer">10 min</span></p>
+  <h2>Selbstkontrolle</h2>
+  <p>Je Frage ist genau eine Antwort richtig. Nach dem Klick erscheint eine Erklärung.</p>
+</section>
+
+<section class="folie" id="check1">
+  <p class="kicker">Selbstkontrolle · 1 von 2</p>
+  <h2>Begriffe und Geschichte</h2>
+  <div class="zwei gleich">
+    <div class="qc" data-correct="a" data-fb="Ein gelerntes Modell hat seine Regeln im Training aus Beispielen ermittelt. Ein klassisches Programm führt Regeln aus, die ein Mensch geschrieben hat.">
+      <p class="q"><small>Programmieren und Lernen</small>Worin unterscheidet sich ein trainiertes Modell von einem klassischen Programm?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>Seine Regeln wurden aus Beispielen ermittelt und nicht von Hand geschrieben.</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>Es benötigt keinen Rechner.</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>Es liefert immer richtige Ergebnisse.</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>Es besteht nur aus if-Anweisungen.</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+    <div class="qc" data-correct="c" data-fb="Daten, Rechenleistung und Verfahren mussten zusammentreffen. Die Backpropagation war seit 1986 bekannt, es fehlten große Datensammlungen und schnelle Grafikprozessoren.">
+      <p class="q"><small>Geschichte</small>Warum gelang der Durchbruch des Deep Learning erst 2012 und nicht schon 1986?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>Neuronale Netze waren bis 2012 verboten.</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>Das Internet wurde erst 2012 erfunden.</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>Große Datensammlungen und schnelle Grafikprozessoren fehlten zuvor.</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>Vor 2012 gab es keine Programmiersprachen dafür.</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="check2">
+  <p class="kicker">Selbstkontrolle · 2 von 2</p>
+  <h2>Lernen und Anwenden</h2>
+  <div class="zwei gleich">
+    <div class="qc" data-correct="d" data-fb="Bei der Inferenz rechnet das Modell mit den fertigen Gewichten. Sie bleiben unverändert. Das Modell lernt aus einer einzelnen Anfrage nichts dazu.">
+      <p class="q"><small>Training und Inferenz</small>Sie stellen einem fertigen Modell eine Frage. Was geschieht mit seinen Gewichten?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>Sie werden an Ihre Frage angepasst.</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>Sie werden gelöscht und neu berechnet.</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>Sie werden auf Ihrem Rechner gespeichert.</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>Sie bleiben unverändert.</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+    <div class="qc" data-correct="b" data-fb="Die Formel für die Durchbiegung ist bekannt. Eine feste Rechenvorschrift ist genauer, nachvollziehbar und benötigt keine Trainingsdaten.">
+      <p class="q"><small>Regeln oder Lernen</small>Ihr Rechentool soll die Durchbiegung eines Einfeldträgers unter Gleichlast ausgeben. Welcher Weg ist richtig?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>ein neuronales Netz mit 1.000 Beispielträgern trainieren</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>die bekannte Formel als Funktion programmieren</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>die Durchbiegung aus Fotos schätzen lassen</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>bei jeder Eingabe ein Sprachmodell fragen</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="schluss">
+  <p class="kicker">Abschluss</p>
+  <h2>Fünf Sätze zum Mitnehmen</h2>
+  <ol>
+    <li>Künstliche Intelligenz ist ein Fachgebiet der Informatik. Maschinelles Lernen, Deep Learning, generative KI und Sprachmodelle sind ineinander geschachtelte Teilgebiete.</li>
+    <li>Ein klassisches Programm führt Regeln aus, die ein Mensch geschrieben hat. Ein Modell ermittelt seine Regeln im Training aus Beispielen.</li>
+    <li>Ein neuronales Netz besteht aus Neuronen in Schichten. Seine Parameter sind die Gewichte und Schwellen.</li>
+    <li>Im Training werden die Gewichte schrittweise so angepasst, dass der Fehler sinkt. Testdaten zeigen, ob das Modell verallgemeinert.</li>
+    <li>Der Durchbruch gelang, als große Datenmengen, schnelle Grafikprozessoren und bessere Verfahren zusammentrafen.</li>
+  </ol>
+  <p class="no-print"><b>Ihr Stand:</b> <span id="final-score"></span></p>
+  <div class="merke"><b>Ausblick auf Teil 2:</b> Sprachmodelle und Werkzeuge. Wie erzeugt ein Sprachmodell Text, was sind Token und Kontextfenster, welche Anbieter gibt es, und wie prüfen Sie ein Ergebnis?</div>
+</section>
+
+<section class="folie lang" id="quellen">
+  <p class="kicker">Anhang</p>
+  <h2>Quellen</h2>
+  <h3>Am 10.12.2026 online geprüft</h3>
+  <ul class="leise">
+    <li>Europäische Kommission: AI Act, Regulatory framework. <a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener">digital-strategy.ec.europa.eu</a> (Inkrafttreten 1.8.2024).</li>
+    <li>Europäische Kommission: Kurzbiografie Jürgen Schmidhuber, dort die Bezeichnung „Father of Modern AI“ durch Medien. <a href="https://commission.europa.eu/jurgen-schmidhuber_en" target="_blank" rel="noopener">commission.europa.eu</a>.</li>
+    <li>KAUST: Profil Jürgen Schmidhuber. <a href="https://cemse.kaust.edu.sa/profiles/jurgen-schmidhuber" target="_blank" rel="noopener">cemse.kaust.edu.sa</a>.</li>
+    <li>ZDFheute: Physik-Nobelpreis für Hopfield und Hinton, 2024. <a href="https://www.zdfheute.de/wissen/physik-nobelpreis-hopfield-hinton-ki-100.html" target="_blank" rel="noopener">zdfheute.de</a>.</li>
+    <li>Der Standard: Die KI-Nobelpreise, 2024 (Chemie: Baker, Hassabis, Jumper). <a href="https://www.derstandard.at/story/3000000240436/die-ki-nobelpreise-sind-triumph-und-warnung-zugleich" target="_blank" rel="noopener">derstandard.at</a>.</li>
+  </ul>
+  <h3>Fachliteratur</h3>
+  <p class="leise">Die folgenden Angaben sind nicht einzeln nachgeschlagen und vor einer Weitergabe zu prüfen.</p>
+  <ul class="leise">
+    <li>Turing, A. M. (1950): Computing Machinery and Intelligence. Mind 59 (236).</li>
+    <li>McCarthy, J.; Minsky, M.; Rochester, N.; Shannon, C. (1955): A Proposal for the Dartmouth Summer Research Project on Artificial Intelligence.</li>
+    <li>Rosenblatt, F. (1958): The Perceptron. Psychological Review 65 (6).</li>
+    <li>Weizenbaum, J. (1966): ELIZA. Communications of the ACM 9 (1).</li>
+    <li>Rumelhart, D.; Hinton, G.; Williams, R. (1986): Learning representations by back-propagating errors. Nature 323.</li>
+    <li>Hochreiter, S.; Schmidhuber, J. (1997): Long Short-Term Memory. Neural Computation 9 (8).</li>
+    <li>Krizhevsky, A.; Sutskever, I.; Hinton, G. (2012): ImageNet Classification with Deep Convolutional Neural Networks. NeurIPS.</li>
+    <li>Vaswani, A. et al. (2017): Attention Is All You Need. NeurIPS.</li>
+    <li>Brown, T. et al. (2020): Language Models are Few-Shot Learners (GPT-3, 175 Milliarden Parameter).</li>
+    <li>Verordnung (EU) 2024/1689 (KI-Verordnung), Art. 3 Nr. 1.</li>
+  </ul>
+  <p class="leise">Die Personenfotos stammen nicht von dieser Seite. Bildnachweise stehen an der jeweiligen Karte.</p>
+</section>
+
+</main>
+
+<footer>
+  <p><b>M5 Programmieren · VL10 KI-Grundlagen</b> · Prof. M.Eng. Dipl.-Ing. (FH) Christian Hofmann · THWS, Fakultät Architektur und Bauingenieurwesen.</p>
+  <p>Nur für den Lehrgebrauch an der THWS.</p>
+</footer>
+
+<script>
+window.VL_KONFIG = { id: "vl10", stufen: [[0, "Taschenrechner"], [25, "Perzeptron"], [50, "Neuronales Netz"], [75, "Deep Learning"], [92, "Transformer"]] };
+window.VL_SEITE = function (K) {
+  "use strict";
+  var $ = K.$, alle = K.alle, Score = K.Score;
+  var NS = "http://www.w3.org/2000/svg";
+  function s(tag, attrs, text) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+
+  // ---------- Geschachtelte Begriffe ----------
+  (function () {
+    var D = {
+      ki: ["Künstliche Intelligenz", "seit 1956", "Oberbegriff für alle Verfahren, mit denen Rechner Aufgaben lösen, für die ein Mensch Intelligenz benötigt. Dazu gehören auch Verfahren mit festen Regeln, etwa Suchverfahren und Expertensysteme.", "Schachprogramm Deep Blue, Routenplanung."],
+      ml: ["Maschinelles Lernen", "ab den 1950er-Jahren", "Verfahren, die ihr Verhalten aus Beispieldaten ermitteln. Niemand schreibt die Regeln von Hand.", "Spamfilter, Prognose des Energiebedarfs."],
+      dl: ["Deep Learning", "Durchbruch 2012", "Maschinelles Lernen mit neuronalen Netzen aus vielen Schichten. Das Netz ermittelt selbst, welche Merkmale der Daten wichtig sind.", "Bilderkennung, Spracherkennung."],
+      gen: ["Generative KI", "ab etwa 2014", "Modelle, die neue Inhalte erzeugen: Text, Bilder, Ton, Video oder Programmcode.", "Bildgeneratoren, Musikgeneratoren."],
+      llm: ["Sprachmodell (LLM)", "ab 2018", "Ein sehr großes neuronales Netz, das mit Text trainiert wurde und Text erzeugt, indem es fortlaufend das nächste Textstück vorhersagt.", "die Modelle hinter ChatGPT, Claude, Gemini und Mistral."]
+    };
+    var det = $("ring-detail"), tab = $("ring-tabelle");
+    function zeig(k) {
+      alle(".ring").forEach(function (r) { r.classList.toggle("on", r.dataset.k === k); });
+      det.innerHTML = "<span class='tag'>" + D[k][1] + "</span><h4>" + D[k][0] + "</h4><p>" + D[k][2] + "</p><p class='bsp'>" + D[k][3] + "</p>";
+    }
+    alle(".ring").forEach(function (r) {
+      r.addEventListener("click", function (e) { e.stopPropagation(); zeig(r.dataset.k); });
+      r.addEventListener("keydown", function (e) { if (e.key === "Enter") zeig(r.dataset.k); });
+    });
+    zeig("ki");
+    tab.innerHTML = "<tr><th>Begriff</th><th>Erklärung</th></tr>" + ["ki", "ml", "dl", "gen", "llm"].map(function (k) {
+      return "<tr><td><b>" + D[k][0] + "</b><br>" + D[k][1] + "</td><td>" + D[k][2] + " Beispiel: " + D[k][3] + "</td></tr>";
+    }).join("");
+  })();
+
+  // ---------- Neuron ----------
+  (function () {
+    var x = [1, 1, 1];
+    function w(i) { return +$("n-g" + i).value; }
+    function summe(xs) { return xs[0] * w(1) + xs[1] * w(2) + xs[2] * w(3); }
+    function upd() {
+      for (var i = 1; i <= 3; i++) {
+        $("n-v" + i).textContent = w(i); $("n-w" + i).textContent = "× " + w(i);
+        $("n-t" + i).textContent = x[i - 1];
+        $("n-x" + i).setAttribute("fill", x[i - 1] ? "#ECFDF5" : "#fff");
+        $("n-l" + i).setAttribute("stroke", x[i - 1] && w(i) ? "#FF6A00" : "#CBD5E1");
+        $("n-l" + i).setAttribute("stroke-width", 1.5 + w(i));
+      }
+      $("n-v4").textContent = w(4); $("n-schw").textContent = "Schwelle " + w(4);
+      var su = summe(x), ja = su >= w(4);
+      $("n-sum").textContent = su;
+      $("n-out").setAttribute("fill", ja ? "#10B981" : "#EF4444");
+      $("n-outt").textContent = ja ? "Ja" : "Nein";
+    }
+    alle("#n-ein button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = +b.dataset.i; x[i] = x[i] ? 0 : 1; b.setAttribute("aria-pressed", x[i] ? "true" : "false"); upd();
+      });
+    });
+    [1, 2, 3, 4].forEach(function (i) { $("n-g" + i).addEventListener("input", upd); });
+    Score.reg(2);
+    $("n-check").addEventListener("click", function () {
+      var fehler = null;
+      for (var t = 0; t <= 1; t++) for (var r = 0; r <= 1; r++) for (var p = 0; p <= 1; p++) {
+        var soll = p === 1 && (t === 1 || r === 1), ist = summe([t, r, p]) >= w(4);
+        if (soll !== ist && !fehler) fehler = [t, r, p, soll];
+      }
+      var fb = $("n-fb");
+      if (!fehler) {
+        fb.className = "fb ok";
+        fb.textContent = "Richtig. Das Neuron liefert für alle acht Kombinationen die geforderte Entscheidung. Sie haben das Neuron von Hand eingestellt. Im Training ermittelt ein Verfahren solche Werte aus Beispielen.";
+        Score.award("neuron", 2);
+      } else {
+        fb.className = "fb no";
+        fb.textContent = "Noch nicht richtig. Prüfen Sie den Fall: Temperatur " + (fehler[0] ? "über" : "unter") + " 5 °C, " + (fehler[1] ? "kein Regen" : "Regen") + ", Pumpe " + (fehler[2] ? "verfügbar" : "nicht verfügbar") + ". Erwartet wird „" + (fehler[3] ? "Ja" : "Nein") + "“.";
+      }
+    });
+    upd();
+    // Druckfassung: Lösung einstellen
+    document.addEventListener("vl-druck", function (e) {
+      if (!e.detail) return;
+      [[1, 1], [2, 1], [3, 3], [4, 4]].forEach(function (p) { $("n-g" + p[0]).value = p[1]; });
+      x = [1, 0, 1]; upd();
+    });
+  })();
+
+  // ---------- Netz zeichnen ----------
+  (function () {
+    var svg = $("netz-svg"), lagen = [4, 6, 6, 2], xs = [70, 230, 390, 550], pos = [];
+    var titel = ["Eingabe", "verdeckte Schicht", "verdeckte Schicht", "Ausgabe"];
+    lagen.forEach(function (n, l) {
+      pos.push([]);
+      for (var i = 0; i < n; i++) pos[l].push([xs[l], 150 + (i - (n - 1) / 2) * 40 + 12]);
+    });
+    for (var l = 0; l < 3; l++) pos[l].forEach(function (a) { pos[l + 1].forEach(function (b) {
+      svg.appendChild(s("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "#94A3B8", "stroke-width": 0.8 }));
+    }); });
+    pos.forEach(function (lage, l) {
+      svg.appendChild(s("text", { x: xs[l], y: 16, "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: "#002B49" }, titel[l]));
+      lage.forEach(function (p) {
+        svg.appendChild(s("circle", { cx: p[0], cy: p[1], r: 13, fill: l === 0 ? "#CBDAE8" : l === 3 ? "#FF6A00" : "#002B49", stroke: "#002B49", "stroke-width": 1.5 }));
+      });
+    });
+    svg.appendChild(s("text", { x: 575, y: 146, "font-size": 13, fill: "#002B49" }, "Riss 92 %"));
+    svg.appendChild(s("text", { x: 575, y: 186, "font-size": 13, fill: "#002B49" }, "kein Riss 8 %"));
+    svg.setAttribute("viewBox", "0 0 680 300");
+  })();
+
+  // ---------- Training ----------
+  (function () {
+    var svg = $("tr-svg");
+    var daten = [[28, 370], [35, 400], [42, 540], [48, 560], [55, 690], [60, 700], [66, 810], [72, 840], [78, 960], [85, 990], [92, 1130], [100, 1180]];
+    var W = 560, H = 330, l = 62, r = 14, t = 14, b = 44, xmax = 110, ymax = 1400;
+    function X(v) { return l + v / xmax * (W - l - r); }
+    function Y(v) { return H - b - v / ymax * (H - t - b); }
+    svg.appendChild(s("line", { x1: l, y1: Y(0), x2: W - r, y2: Y(0), stroke: "#002B49", "stroke-width": 2 }));
+    svg.appendChild(s("line", { x1: l, y1: Y(0), x2: l, y2: t, stroke: "#002B49", "stroke-width": 2 }));
+    [20, 40, 60, 80, 100].forEach(function (v) {
+      svg.appendChild(s("text", { x: X(v), y: Y(0) + 18, "text-anchor": "middle", "font-size": 12, fill: "#475569" }, v));
+    });
+    [400, 800, 1200].forEach(function (v) {
+      svg.appendChild(s("line", { x1: l, y1: Y(v), x2: W - r, y2: Y(v), stroke: "#E2E8F0" }));
+      svg.appendChild(s("text", { x: l - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 12, fill: "#475569" }, v));
+    });
+    svg.appendChild(s("text", { x: (W + l) / 2, y: H - 6, "text-anchor": "middle", "font-size": 13, fill: "#002B49" }, "Wohnfläche in m²"));
+    svg.appendChild(s("text", { x: 14, y: (H - b) / 2, "text-anchor": "middle", "font-size": 13, fill: "#002B49", transform: "rotate(-90 14 " + (H - b) / 2 + ")" }, "Kaltmiete in €"));
+    var res = s("g", {}); svg.appendChild(res);
+    var linie = s("line", { stroke: "#FF6A00", "stroke-width": 3 }); svg.appendChild(linie);
+    daten.forEach(function (d) { svg.appendChild(s("circle", { cx: X(d[0]), cy: Y(d[1]), r: 5, fill: "#002B49" })); });
+    var w, n, fertig;
+    function fehler() { var e = 0; daten.forEach(function (d) { e += Math.abs(w * d[0] - d[1]); }); return e / daten.length; }
+    function zeichne() {
+      linie.setAttribute("x1", X(0)); linie.setAttribute("y1", Y(0));
+      var xe = Math.min(xmax, ymax / Math.max(w, 0.01));
+      linie.setAttribute("x2", X(xe)); linie.setAttribute("y2", Y(w * xe));
+      while (res.firstChild) res.removeChild(res.firstChild);
+      daten.forEach(function (d) {
+        res.appendChild(s("line", { x1: X(d[0]), y1: Y(d[1]), x2: X(d[0]), y2: Y(Math.min(ymax, w * d[0])), stroke: "#EF4444", "stroke-width": 1.5, "stroke-dasharray": "3 3" }));
+      });
+      $("tr-w").textContent = w.toFixed(2).replace(".", ",");
+      $("tr-e").textContent = Math.round(fehler());
+      $("tr-n").textContent = n;
+    }
+    function reset() {
+      w = [2, 3.5, 20, 21][Math.floor(Math.random() * 4)]; n = 0; fertig = false;
+      $("tr-fb").className = "fb"; zeichne();
+    }
+    Score.reg(1);
+    $("tr-step").addEventListener("click", function () {
+      // Gradientenabstieg für den mittleren quadratischen Fehler
+      var g = 0; daten.forEach(function (d) { g += 2 * (w * d[0] - d[1]) * d[0]; }); g /= daten.length;
+      var alt = w; w -= 0.00004 * g; n++; zeichne();
+      if (!fertig && Math.abs(w - alt) < 0.02) {
+        fertig = true;
+        var fb = $("tr-fb"); fb.className = "fb ok";
+        fb.textContent = "Das Gewicht ändert sich kaum noch. Das Training ist nach " + n + " Schritten abgeschlossen. Das Modell hat gelernt: rund " + w.toFixed(1).replace(".", ",") + " € je m².";
+        Score.award("training", 1);
+      }
+    });
+    $("tr-reset").addEventListener("click", reset);
+    reset();
+    // Druckfassung: trainierten Zustand zeigen
+    document.addEventListener("vl-druck", function (e) { if (e.detail) { w = 12.01; zeichne(); } });
+  })();
+};
+</script>
+</body>
+</html>

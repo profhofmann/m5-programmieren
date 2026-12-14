@@ -21,6 +21,10 @@ SEITEN = {
     "vl08_repository.html": "VL08 · Vom Konzept zum Repository",
     "vl09_oberflaechen.html": "VL09 · Oberflächen entwerfen",
     "ue_projektbriefing.html": "Übung · Vom Wireframe zum Projektbriefing",
+    "vl10_ki_grundlagen.html": "VL10 · KI-Grundlagen",
+    "ki2_sprachmodelle.html": "KI 2 · Sprachmodelle und Werkzeuge",
+    "ki_labor.html": "KI-Labor · Neuron, Training und Netz",
+    "anleitung_ki_werkzeuge.html": "Anleitung · KI-Werkzeuge in der Projektarbeit",
 }
 
 KOPF = """<div style="width:100%;font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:7.5px;color:#64748B;

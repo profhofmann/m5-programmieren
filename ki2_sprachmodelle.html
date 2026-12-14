@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI 2 Sprachmodelle und Werkzeuge · Programmieren</title>
+<meta name="description" content="KI-Reihe Teil 2 im Modul M5 Programmieren, THWS: Sprachmodelle und Werkzeuge. Token, Kontextfenster, Halluzination, Anbieter und Modelle, Prompt, Prüfung von Ergebnissen, KI-Verordnung.">
+<link rel="stylesheet" href="vl-kern.css">
+<script src="vl-menu.js" defer></script>
+<script src="vl-kern.js" defer></script>
+<style>
+  .wort-satz { font-size: 1.35rem; color: var(--thws-navy); font-weight: 600; margin: 0.4rem 0 0.8rem; }
+  .wort-satz span { display: inline-block; min-width: 5rem; border-bottom: 3px solid var(--thws-orange); color: var(--thws-orange-hover); text-align: center; }
+  .balken { display: grid; grid-template-columns: 9.5rem 1fr 3.4rem; gap: 0.3rem 0.6rem; align-items: center; font-size: 0.93rem; }
+  .balken .b { height: 1.15rem; background: #E2E8F0; border-radius: 4px; overflow: hidden; }
+  .balken .b i { display: block; height: 100%; background: var(--thws-navy); border-radius: 4px; transition: width 0.3s; }
+  .balken .gewaehlt { font-weight: 700; color: var(--thws-orange-hover); }
+  .balken .z { text-align: right; font-family: var(--mono); font-size: 0.85rem; }
+  .token { display: flex; flex-wrap: wrap; gap: 3px; margin: 0.6rem 0; font-family: var(--mono); font-size: 1rem; }
+  .token span { padding: 0.12rem 0.3rem; border-radius: 4px; white-space: pre; }
+  .token span:nth-child(4n+1) { background: #CBDAE8; } .token span:nth-child(4n+2) { background: #FFD2B0; }
+  .token span:nth-child(4n+3) { background: #D1FAE5; } .token span:nth-child(4n) { background: #FDE68A; }
+  #tok-in { width: 100%; font: inherit; padding: 0.45rem 0.6rem; border: 2px solid var(--border); border-radius: 8px; }
+  .kpis { display: flex; gap: 1.4rem; flex-wrap: wrap; }
+  .kpis div b { display: block; font-size: 1.5rem; color: var(--thws-navy); line-height: 1.1; }
+  .kpis div { font-size: 0.8rem; color: var(--muted); }
+  .gezogen { display: flex; flex-wrap: wrap; gap: 0.3rem; min-height: 1.8rem; margin-top: 0.5rem; }
+  .gezogen span { background: var(--thws-navy); color: #fff; border-radius: 999px; padding: 0.05rem 0.6rem; font-size: 0.85rem; }
+  .fenster { height: 2.4rem; border: 2px solid var(--thws-navy); border-radius: 8px; overflow: hidden; display: flex; background: #fff; }
+  .fenster i { display: block; height: 100%; transition: width 0.3s; }
+  .fenster.voll { border-color: var(--error); }
+  .ctx label { display: flex; gap: 0.5rem; align-items: center; font-weight: 500; color: var(--text); margin-top: 0.3rem; }
+  .ctx label i { width: 0.9rem; height: 0.9rem; border-radius: 3px; display: inline-block; flex: 0 0 auto; }
+  .ctx label small { color: var(--muted); margin-left: auto; font-family: var(--mono); }
+  .ctx input[type="checkbox"] { accent-color: var(--thws-orange); width: 1.05rem; height: 1.05rem; }
+  .ctx select { font: inherit; padding: 0.2rem 0.4rem; border-radius: 6px; border: 2px solid var(--border); }
+  pre .t1 { color: #FCA5A5; } pre .t2 { color: #FDE68A; } pre .t3 { color: #86EFAC; } pre .t4 { color: #93C5FD; } pre .t5 { color: #F0ABFC; }
+  .teile { list-style: none; padding: 0; margin: 0.4rem 0; display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; font-size: 0.85rem; }
+  .teile li::before { content: "■ "; }
+  .teile .t1::before { color: #DC2626; } .teile .t2::before { color: #D97706; } .teile .t3::before { color: #16A34A; } .teile .t4::before { color: #2563EB; } .teile .t5::before { color: #C026D3; }
+  blockquote.zitat { margin: 0.3rem 0 0.9rem; padding: 0.6rem 1.2rem; border-left: 6px solid var(--thws-orange); font-size: 1.6rem; font-style: italic; color: var(--thws-navy); }
+  blockquote.zitat cite { display: block; font-size: 0.85rem; font-style: normal; color: var(--muted); margin-top: 0.2rem; }
+  body.present .shot .rahmen { display: none; }
+  body.present .shots { max-width: 80%; margin: 0 auto; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+  @media (max-width: 820px) { .shots { grid-template-columns: 1fr; } }
+  @media print {
+    pre .t1 { color: #B91C1C; } pre .t2 { color: #B45309; } pre .t3 { color: #15803D; } pre .t4 { color: #1D4ED8; } pre .t5 { color: #A21CAF; }
+    #tok-in, .ctx input, .ctx select { display: none; }
+    blockquote.zitat { font-size: 1.2rem; }
+    .shots { grid-template-columns: 1fr 1fr !important; gap: 0.5rem; }
+    .shot .rahmen { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="brandband">
+  <div class="brandband-inner">
+    <img src="img/fab-thws-logo.png" alt="fab.thws – Fakultät Architektur und Bauingenieurwesen, Technische Hochschule Würzburg-Schweinfurt">
+    <div class="module"><b>Modul M5 · Programmieren</b>KI 2 · Sprachmodelle und Werkzeuge · WS 26/27</div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">M5 Programmieren <span>· KI 2 Sprachmodelle</span></div>
+    <nav>
+      <a href="#einstieg">Einstieg</a>
+      <a href="#m1">1 Sprachmodell</a>
+      <a href="#m2">2 Anbieter</a>
+      <a href="#m3">3 Arbeiten</a>
+      <a href="#m4">4 Grenzen</a>
+      <a href="#check">Check</a>
+    </nav>
+    <div class="tools">
+      <button type="button" id="present" title="Eine Folie je Bildschirm; blättern mit den Pfeiltasten">Vortrag</button>
+      <a id="pdf" class="pdf-btn" href="pdf/ki2_sprachmodelle.pdf" download="M5 KI 2 Sprachmodelle und Werkzeuge -01.0- 10.12.26 CH.pdf" title="Diese Seite als PDF herunterladen, mit eingetragenen Lösungen">↓ PDF</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="folie titel" id="start">
+  <p class="kicker">Modul M5 · KI-Reihe Teil 2</p>
+  <h1>Sprachmodelle und Werkzeuge</h1>
+  <p>ChatGPT, Claude, Gemini und Mistral beruhen auf demselben Prinzip: Ein Sprachmodell sagt das nächste Textstück vorher. Diese Einheit erklärt das Prinzip, stellt Anbieter und Werkzeuge vor und zeigt, wie Sie ein Ergebnis prüfen.</p>
+  <p>Voraussetzung ist Teil 1: Neuron, Netz, Training und Inferenz.</p>
+  <div class="meta">
+    <div><b>Dauer</b>90 Minuten in vier Modulen</div>
+    <div><b>Mitbringen</b>Laptop mit einem KI-Werkzeug Ihrer Wahl</div>
+    <div><b>Dozent</b>Prof. Christian Hofmann · FAB</div>
+  </div>
+</section>
+
+<div class="druck-hinweis print-only">
+  <p><b>PDF-Fassung der interaktiven Seite</b> profhofmann.github.io/m5-programmieren/ki2_sprachmodelle.html</p>
+  <p>Die Aufgaben sind auf der Webseite interaktiv nutzbar. In dieser Fassung sind die Lösungen eingetragen.</p>
+</div>
+
+<section class="folie" id="ziele">
+  <p class="kicker">Überblick</p>
+  <h2>Lernziele und Ablauf</h2>
+  <div class="goals">
+    <div class="goal"><h4>Funktionsweise erklären</h4><ul>
+      <li>Token, Kontextfenster, Temperatur und Wissensstand beschreiben</li>
+      <li>begründen, warum ein Sprachmodell falsche Aussagen erzeugen kann</li></ul></div>
+    <div class="goal"><h4>Werkzeuge einordnen</h4><ul>
+      <li>Anbieter, Produkt und Modell unterscheiden</li>
+      <li>proprietäre Modelle, offene Gewichte und lokalen Betrieb abgrenzen</li>
+      <li>die Elemente eines Chat-Werkzeugs benennen</li></ul></div>
+    <div class="goal"><h4>Verantwortlich arbeiten</h4><ul>
+      <li>einen Prompt mit fünf Bestandteilen aufbauen</li>
+      <li>ein Ergebnis in vier Schritten prüfen</li>
+      <li>entscheiden, welche Daten in ein Werkzeug eingegeben werden dürfen</li></ul></div>
+  </div>
+  <div class="module-liste">
+    <a href="#einstieg"><b>Einstieg</b><small>Welches Wort folgt? · 5 min</small></a>
+    <a href="#m1"><b>1 Wie ein Sprachmodell Text erzeugt</b><small>Token, Kontext, Halluzination · 25 min</small></a>
+    <a href="#m2"><b>2 Anbieter und Modelle</b><small>Wer bietet was an? · 20 min</small></a>
+    <a href="#m3"><b>3 Mit dem Werkzeug arbeiten</b><small>Prompt und Prüfung · 20 min</small></a>
+    <a href="#m4"><b>4 Grenzen und Regeln</b><small>Daten, Recht, Verantwortung · 15 min</small></a>
+    <a href="#check"><b>Selbstkontrolle</b><small>vier Fragen · 5 min</small></a>
+  </div>
+</section>
+
+<!-- ======================================================= Einstieg -->
+<section class="folie" id="einstieg">
+  <p class="kicker">Einstieg · alle · 5 min</p>
+  <h2>Welches Wort folgt?</h2>
+  <div class="zwei gleich">
+    <div>
+      <p>Wählen Sie das Wort, das den Satz Ihrer Meinung nach am wahrscheinlichsten fortsetzt.</p>
+      <p class="wort-satz" id="wo-satz"></p>
+      <div class="schalter no-print" id="wo-wahl"></div>
+      <div class="zeile no-print" style="margin-top:0.7rem"><button type="button" class="btn secondary" id="wo-next" disabled>Nächster Satz</button> <span class="leise" id="wo-nr"></span></div>
+    </div>
+    <div>
+      <div class="balken" id="wo-balken"></div>
+      <div class="fb" id="wo-fb"></div>
+      <p class="leise">Die Prozentwerte sind zur Veranschaulichung gewählt. Sie stammen nicht aus einem Modell.</p>
+    </div>
+  </div>
+  <div class="loesung"><p><b>Ergebnis:</b> Ein Sprachmodell bestimmt aus dem bisherigen Text, welches Textstück mit welcher Wahrscheinlichkeit folgt. Beim Satz „Die Hauptstadt von Australien ist …“ erhält auch das falsche „Sydney“ einen merklichen Anteil, weil das Wort in sehr vielen Texten neben „Australien“ steht. Wahrscheinlich bedeutet nicht richtig.</p></div>
+</section>
+
+<!-- ======================================================= Modul 1 -->
+<section class="folie modul" id="m1">
+  <div class="mnr">1</div>
+  <p class="kicker">Modul 1 <span class="dauer">25 min</span></p>
+  <h2>Wie ein Sprachmodell Text erzeugt</h2>
+  <p>Ein Sprachmodell rechnet mit Zahlen. Text wird dafür zerlegt, verarbeitet und Stück für Stück wieder zusammengesetzt.</p>
+</section>
+
+<section class="folie" id="token">
+  <p class="kicker">Modul 1 · Sprachmodell · Aufgabe</p>
+  <h2>Text wird in Token zerlegt</h2>
+  <div class="zwei">
+    <div>
+      <input type="text" id="tok-in" class="no-print" value="Die Durchbiegung des Einfeldträgers beträgt 12,4 mm." aria-label="Text zum Zerlegen">
+      <div class="token" id="tok-out"></div>
+      <div class="kpis"><div><b id="tok-z">0</b>Zeichen</div><div><b id="tok-w">0</b>Wörter</div><div><b id="tok-t">0</b>Token (vereinfacht)</div></div>
+      <p class="leise">Vereinfachte Zerlegung zur Anschauung. Jedes Modell verwendet ein eigenes Verfahren und zerlegt anders.</p>
+      <div class="auftrag"><b>Aufgabe:</b> Geben Sie ein kurzes und ein sehr langes deutsches Wort ein. Was beobachten Sie?</div>
+    </div>
+    <div>
+      <p>Ein <b>Token</b> ist ein Textstück: ein Wort, ein Wortteil, eine Zahl oder ein Satzzeichen. Jedes Token erhält eine Nummer. Das Modell rechnet nur mit diesen Nummern.</p>
+      <div class="karte"><h4>Faustregel für englischen Text</h4><p>1 Token entspricht etwa 4 Zeichen oder einem Dreiviertelwort. 100 Token sind etwa 75 Wörter.</p><p class="leise">Quelle: OpenAI. Für andere Sprachen gelten andere Verhältnisse.</p></div>
+      <div class="merke" data-schritt><b>Warum das wichtig ist:</b> Die Länge von Eingabe und Antwort, die Größe des Kontextfensters und der Preis werden in Token gemessen.</div>
+      <div class="loesung"><p><b>Beobachtung:</b> Häufige kurze Wörter bleiben ein Token. Lange zusammengesetzte Wörter wie „Einfeldträger“ werden in mehrere Token zerlegt.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="naechstes">
+  <p class="kicker">Modul 1 · Sprachmodell · Aufgabe</p>
+  <h2>Ein Token nach dem anderen</h2>
+  <div class="zwei gleich">
+    <div>
+      <ol>
+        <li>Das Modell erhält den gesamten bisherigen Text.</li>
+        <li>Es berechnet für jedes mögliche Token eine Wahrscheinlichkeit.</li>
+        <li>Ein Token wird ausgewählt und an den Text angehängt.</li>
+        <li>Der verlängerte Text ist die neue Eingabe. Die Schritte wiederholen sich, bis die Antwort fertig ist.</li>
+      </ol>
+      <div class="merke"><b>Temperatur</b> heißt die Einstellung, die steuert, wie stark der Zufall die Auswahl beeinflusst. Bei niedriger Temperatur wird fast immer das wahrscheinlichste Token gewählt, bei hoher Temperatur häufiger ein unwahrscheinliches.</div>
+      <div class="loesung"><p><b>Folge:</b> Dieselbe Frage führt bei zwei Aufrufen zu verschiedenen Antworten. Ein Rechenergebnis aus einem Sprachmodell ist deshalb nicht reproduzierbar wie das Ergebnis einer Python-Funktion.</p></div>
+    </div>
+    <div class="werkzeug">
+      <p class="wort-satz" style="font-size:1.15rem">Die Brücke ist <span>?</span></p>
+      <div class="balken" id="te-balken"></div>
+      <label class="no-print">Temperatur <span id="te-v">1,0</span><input type="range" min="0.1" max="2" step="0.1" value="1" id="te-t"></label>
+      <div class="zeile no-print"><button type="button" class="btn primary" id="te-zieh">Token ziehen</button><button type="button" class="btn outline" id="te-leer">Leeren</button></div>
+      <div class="gezogen no-print" id="te-liste"></div>
+      <p class="leise">Zahlen zur Veranschaulichung, nicht aus einem Modell.</p>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="vortraining">
+  <p class="kicker">Modul 1 · Sprachmodell</p>
+  <h2>Woher das Modell sein Wissen hat</h2>
+  <div class="drei">
+    <div class="karte"><span class="tag">Schritt 1</span><h4>Vortraining</h4><p>Das Modell liest sehr große Textmengen und sagt jeweils das nächste Token vorher (selbstüberwachtes Lernen, Teil 1). Dabei entstehen die Gewichte.</p><p class="leise">GPT steht für Generative Pre-trained Transformer.</p></div>
+    <div class="karte"><span class="tag">Schritt 2</span><h4>Feinabstimmung</h4><p>Mit Beispielgesprächen und Bewertungen durch Menschen lernt das Modell, Fragen zu beantworten, Anweisungen zu befolgen und bestimmte Inhalte abzulehnen.</p></div>
+    <div class="karte o"><span class="tag o">Grenze</span><h4>Wissensstand</h4><p>Das Modell kennt nur Texte bis zu einem Stichtag (Knowledge Cutoff). Spätere Ereignisse kennt es nicht, es sei denn, das Werkzeug liefert sie über eine Websuche oder eine Datei mit.</p></div>
+  </div>
+  <div class="achtung" data-schritt><b>Folge für Ihre Arbeit:</b> Fragen Sie ein Modell nach einer aktuellen Norm, einem Preis oder einer Programmbibliothek, kann die Antwort veraltet sein. Prüfen Sie den Stand an der Quelle.</div>
+</section>
+
+<section class="folie" id="kontext">
+  <p class="kicker">Modul 1 · Sprachmodell · Aufgabe</p>
+  <h2>Das Kontextfenster</h2>
+  <div class="zwei gleich">
+    <div>
+      <p>Das <b>Kontextfenster</b> ist die Textmenge, die ein Modell bei einem Aufruf verarbeiten kann. Darin steht alles, was das Modell für seine Antwort vor sich hat.</p>
+      <ul>
+        <li>Bei jeder neuen Nachricht wird der gesamte Verlauf erneut übergeben.</li>
+        <li>Zwischen zwei Gesprächen behält das Modell nichts. Eine Gedächtnisfunktion des Werkzeugs speichert Notizen und fügt sie dem nächsten Gespräch als Text hinzu.</li>
+        <li>Die Größe hängt vom Modell ab und reicht bis zu einer Million Token (Stand Dezember 2026).</li>
+      </ul>
+      <div class="merke" data-schritt><b>Merke:</b> Was nicht im Kontextfenster steht, kennt das Modell in diesem Gespräch nicht.</div>
+    </div>
+    <div class="werkzeug ctx">
+      <p style="margin:0 0 0.3rem"><b>Fenstergröße:</b> <select id="cx-gr" class="no-print"><option value="32000">32.000 Token</option><option value="200000" selected>200.000 Token</option><option value="1000000">1.000.000 Token</option></select></p>
+      <div class="fenster" id="cx-bar"></div>
+      <p class="leise" id="cx-txt" style="margin:0.3rem 0"></p>
+      <div id="cx-teile"></div>
+      <div class="fb" id="cx-fb"></div>
+      <p class="leise">Schätzwerte zur Veranschaulichung.</p>
+    </div>
+  </div>
+  <div class="loesung"><p><b>Beobachtung:</b> In ein Fenster von 32.000 Token passen ein langer Verlauf und ein PDF mit 80 Seiten nicht gemeinsam. Das Werkzeug kürzt dann ältere Teile oder fasst sie zusammen. Das Modell sieht sie nicht mehr vollständig.</p></div>
+</section>
+
+<section class="folie" id="halluzination">
+  <p class="kicker">Modul 1 · Sprachmodell</p>
+  <h2>Halluzination: plausibel ist nicht wahr</h2>
+  <div class="zwei gleich">
+    <div>
+      <p>Ein Sprachmodell erzeugt Text, der wahrscheinlich klingt. Eine eingebaute Prüfung, ob eine Aussage stimmt, hat es nicht. Erfundene Aussagen, die überzeugend formuliert sind, heißen <b>Halluzination</b>.</p>
+      <h3>Besonders anfällig</h3>
+      <ul>
+        <li>Quellen, Urteile, Normen mit Abschnittsnummern</li>
+        <li>Zahlen, Kennwerte und Rechenergebnisse</li>
+        <li>Namen, Daten und wörtliche Zitate</li>
+      </ul>
+    </div>
+    <div>
+      <div class="karte r"><span class="tag">Fall aus der Praxis</span><h4>Mata gegen Avianca, New York 2023</h4><p>Zwei Anwälte reichten einen Schriftsatz ein, der Urteile zitierte, die ChatGPT erfunden hatte. Das Gericht stellte fest, dass es die Urteile nicht gab, und verhängte eine Geldbuße von 5.000 US-Dollar.</p></div>
+      <div class="karte o" style="margin-top:0.8rem" data-schritt><span class="tag o">Übertragen auf das Bauwesen</span><p>Ein Modell nennt zu einer Bemessungsformel eine Norm mit Abschnittsnummer. Die Norm gibt es, der Abschnitt behandelt ein anderes Thema.</p></div>
+    </div>
+  </div>
+  <div class="merke" data-schritt><b>Gegenmittel:</b> Quelle öffnen und lesen. Rechnung mit einem Testfall von Hand nachvollziehen. Größenordnung und Einheit prüfen.</div>
+</section>
+
+<section class="folie" id="quiz1">
+  <p class="kicker">Modul 1 · Kontrollfragen</p>
+  <h2>Zwei Fragen zum Sprachmodell</h2>
+  <div class="zwei gleich">
+    <div class="qc" data-correct="c" data-fb="Das Modell erhält bei jedem Aufruf den Text, der im Kontextfenster steht. Was dort fehlt, etwa ein früheres Gespräch, kennt es nicht.">
+      <p class="q"><small>Kontextfenster</small>Sie beginnen ein neues Gespräch und fragen: „Wie hieß die Funktion, die wir gestern geschrieben haben?“ Warum kann das Modell ohne Gedächtnisfunktion nicht antworten?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>Die Temperatur ist zu niedrig.</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>Das Modell wurde über Nacht neu trainiert.</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>Das gestrige Gespräch steht nicht im Kontextfenster.</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>Der Wissensstand des Modells endet vor gestern.</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+    <div class="qc" data-correct="a" data-fb="Das Modell wählt Token nach ihrer Wahrscheinlichkeit aus. Eine Prüfung gegen eine Quelle findet dabei nicht statt. Deshalb kann eine Antwort überzeugend klingen und falsch sein.">
+      <p class="q"><small>Halluzination</small>Warum kann ein Sprachmodell eine Quelle nennen, die es nicht gibt?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>Es erzeugt wahrscheinlichen Text und prüft ihn nicht gegen eine Quelle.</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>Es will den Nutzer absichtlich täuschen.</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>Es hat die Quelle gelesen und falsch abgeschrieben.</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>Die Quelle wurde nach dem Training gelöscht.</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= Modul 2 -->
+<section class="folie modul" id="m2">
+  <div class="mnr">2</div>
+  <p class="kicker">Modul 2 <span class="dauer">20 min</span></p>
+  <h2>Anbieter und Modelle</h2>
+  <p>Wenige Unternehmen entwickeln die großen Sprachmodelle. Viele weitere Produkte nutzen diese Modelle unter eigenem Namen.</p>
+</section>
+
+<section class="folie" id="ebenen">
+  <p class="kicker">Modul 2 · Anbieter</p>
+  <h2>Drei Ebenen: Anbieter, Produkt, Modell</h2>
+  <table>
+    <tr><th>Anbieter</th><th>Sitz</th><th>Produkt (App, Chat)</th><th>Modellfamilie</th><th>Aktuelle Modelle, Stand 10.12.2026</th></tr>
+    <tr><td><b>OpenAI</b></td><td>USA</td><td>ChatGPT</td><td>GPT</td><td>GPT-6.2</td></tr>
+    <tr><td><b>Anthropic</b></td><td>USA</td><td>Claude</td><td>Claude</td><td>Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5</td></tr>
+    <tr><td><b>Google</b></td><td>USA</td><td>Gemini</td><td>Gemini</td><td>Gemini 4</td></tr>
+    <tr><td><b>Mistral AI</b></td><td>Frankreich</td><td>Vibe (bis Mai 2026: Le Chat)</td><td>Mistral</td><td>Mistral Large 4</td></tr>
+    <tr><td><b>Meta</b></td><td>USA</td><td>Meta AI</td><td>Llama</td><td class="leise">auf der Seite des Anbieters prüfen</td></tr>
+    <tr><td><b>xAI</b></td><td>USA</td><td>Grok</td><td>Grok</td><td class="leise">auf der Seite des Anbieters prüfen</td></tr>
+    <tr><td><b>DeepSeek</b></td><td>China</td><td>DeepSeek</td><td>DeepSeek</td><td class="leise">auf der Seite des Anbieters prüfen</td></tr>
+  </table>
+  <div class="zwei gleich" style="margin-top:0.6rem">
+    <div class="merke" style="margin-top:0"><b>Unterscheiden Sie:</b> ChatGPT ist das Produkt, GPT das Modell. Ein Produkt bietet meist mehrere Modelle zur Auswahl an: ein großes für schwierige Aufgaben und ein kleines, schnelles für einfache.</div>
+    <div class="achtung" style="margin-top:0"><b>Haltbarkeit:</b> Die Modellnamen wechseln im Abstand weniger Monate. Diese Spalte ist eine Momentaufnahme.</div>
+  </div>
+</section>
+
+<section class="folie" id="koepfe">
+  <p class="kicker">Modul 2 · Anbieter</p>
+  <h2>Die Personen hinter den Unternehmen</h2>
+  <div class="personen sp6">
+    <div class="person"><div class="foto" data-bild="img/personen/altman.jpg" data-nachweis=""><span class="ini">SA</span><span class="jahr">OpenAI</span></div><div class="txt"><h4>Sam Altman</h4><p class="leb">* 1985 · US-amerikanischer Unternehmer</p><p>Mitgründer und Chef von OpenAI, dem Unternehmen hinter ChatGPT.</p><p class="nachweis"></p></div></div>
+    <div class="person"><div class="foto" data-bild="img/personen/amodei.jpg" data-nachweis=""><span class="ini">DA</span><span class="jahr">Anthropic</span></div><div class="txt"><h4>Dario Amodei</h4><p class="leb">* 1983 · US-amerikanischer KI-Forscher</p><p>Mitgründer und Chef von Anthropic, dem Unternehmen hinter Claude. Zuvor bei OpenAI.</p><p class="nachweis"></p></div></div>
+    <div class="person"><div class="foto" data-bild="img/personen/hassabis.jpg" data-nachweis=""><span class="ini">DH</span><span class="jahr">Google DeepMind</span></div><div class="txt"><h4>Demis Hassabis</h4><p class="leb">* 1976 · britischer KI-Forscher</p><p>Mitgründer von DeepMind, das seit 2014 zu Google gehört. Nobelpreis für Chemie 2024.</p><p class="nachweis"></p></div></div>
+    <div class="person"><div class="foto" data-bild="img/personen/mensch.jpg" data-nachweis=""><span class="ini">AM</span><span class="jahr">Mistral AI</span></div><div class="txt"><h4>Arthur Mensch</h4><p class="leb">* 1992 · französischer Informatiker</p><p>Mitgründer und Chef von Mistral AI in Paris. Zuvor bei Google DeepMind.</p><p class="nachweis"></p></div></div>
+    <div class="person"><div class="foto" data-bild="img/personen/musk.jpg" data-nachweis=""><span class="ini">EM</span><span class="jahr">xAI</span></div><div class="txt"><h4>Elon Musk</h4><p class="leb">* 1971 · Unternehmer</p><p>2015 Mitgründer von OpenAI, 2018 ausgeschieden. Gründete 2023 xAI mit dem Modell Grok.</p><p class="nachweis"></p></div></div>
+    <div class="person"><div class="foto" data-bild="img/personen/huang.jpg" data-nachweis=""><span class="ini">JH</span><span class="jahr">Nvidia</span></div><div class="txt"><h4>Jensen Huang</h4><p class="leb">* 1963 · US-amerikanischer Unternehmer</p><p>Mitgründer und Chef von Nvidia. Das Unternehmen stellt die Grafikprozessoren für das Training her.</p><p class="nachweis"></p></div></div>
+  </div>
+  <p class="leise">Funktionen Stand 10.12.2026. Positionen in Unternehmen ändern sich; vor der Vorlesung prüfen.</p>
+</section>
+
+<section class="folie" id="offen">
+  <p class="kicker">Modul 2 · Anbieter</p>
+  <h2>Geschlossen, offen, lokal</h2>
+  <div class="drei">
+    <div class="karte"><h4>Proprietäres Modell</h4><p>Die Gewichte bleiben beim Anbieter. Sie nutzen das Modell über eine App oder eine Programmierschnittstelle (API). Ihre Eingaben werden auf Rechnern des Anbieters verarbeitet.</p><p class="bsp">GPT, Claude, Gemini.</p></div>
+    <div class="karte o"><h4>Offene Gewichte</h4><p>Der Anbieter veröffentlicht die Gewichte (Open Weights). Jede Person kann das Modell selbst betreiben und anpassen. Die Lizenz legt fest, was erlaubt ist.</p><p class="bsp">Llama, Gemma, DeepSeek, ein Teil der Mistral-Modelle.</p></div>
+    <div class="karte g"><h4>Lokaler Betrieb</h4><p>Programme wie Ollama oder LM Studio führen kleinere offene Modelle auf dem eigenen Rechner aus. Die Daten verlassen das Gerät nicht. Qualität und Geschwindigkeit hängen von der Hardware ab.</p></div>
+  </div>
+  <div class="merke" data-schritt><b>Abwägung:</b> Die leistungsfähigsten Modelle sind meist proprietär. Für vertrauliche Daten kann ein schwächeres Modell auf dem eigenen Rechner die richtige Wahl sein.</div>
+</section>
+
+<section class="folie" id="modellbegriffe">
+  <p class="kicker">Modul 2 · Anbieter</p>
+  <h2>Acht Begriffe rund um Modelle</h2>
+  <div class="flipgrid sp4">
+    <div class="flip"><div class="flip-inner"><div class="flip-front"><h4>Frontier-Modell</h4></div><div class="flip-back"><p>Die jeweils leistungsfähigsten Modelle der großen Anbieter. „Frontier“ bedeutet Grenze des derzeit Möglichen.</p></div></div></div>
+    <div class="flip"><div class="flip-inner"><div class="flip-front"><h4>API</h4></div><div class="flip-back"><p>Programmierschnittstelle. Ein Programm sendet Text an das Modell und erhält die Antwort zurück, ohne Chatfenster.</p></div></div></div>
+    <div class="flip"><div class="flip-inner"><div class="flip-front"><h4>Wrapper</h4></div><div class="flip-back"><p>Anwendung, die ein fremdes Modell über die API nutzt und eine eigene Oberfläche oder Zusatzfunktion darum baut.</p></div></div></div>
+    <div class="flip"><div class="flip-inner"><div class="flip-front"><h4>Frontend</h4></div><div class="flip-back"><p>Der Teil, den Sie sehen und bedienen: Chatfenster, App, Editor. Das Modell selbst läuft im Backend (VL09).</p></div></div></div>
+    <div class="flip"><div class="flip-inner"><div class="flip-front"><h4>Multimodal</h4></div><div class="flip-back"><p>Ein Modell verarbeitet neben Text auch Bilder, Ton oder Video, als Eingabe, als Ausgabe oder beides.</p></div></div></div>
+    <div class="flip"><div class="flip-inner"><div class="flip-front"><h4>Denkmodus</h4></div><div class="flip-back"><p>Das Modell erzeugt vor der Antwort Zwischenschritte (Reasoning). Die Antwort dauert länger und kostet mehr Token.</p></div></div></div>
+    <div class="flip"><div class="flip-inner"><div class="flip-front"><h4>Benchmark</h4></div><div class="flip-back"><p>Aufgabensammlung, mit der Modelle verglichen werden. Ein gutes Ergebnis dort sagt wenig über Ihre konkrete Aufgabe.</p></div></div></div>
+    <div class="flip"><div class="flip-inner"><div class="flip-front"><h4>Parameter</h4></div><div class="flip-back"><p>Alle Gewichte eines Modells (Teil 1). Große Sprachmodelle haben viele Milliarden davon.</p></div></div></div>
+  </div>
+</section>
+
+<section class="folie" id="screens">
+  <p class="kicker">Modul 2 · Anbieter · Aufgabe</p>
+  <h2>Vier Oberflächen im Vergleich</h2>
+  <div class="shots">
+    <figure class="shot"><div class="rahmen"><i></i><i></i><i></i><span>chatgpt.com</span></div><img src="img/ki/screenshot_chatgpt_start.png" alt="Startbildschirm von ChatGPT: schmale Symbolleiste links, Umschalter Chat und Work oben, in der Mitte das Eingabefeld mit Plus-Schaltfläche, Auswahl der Denkstufe und Mikrofon."><figcaption><b>ChatGPT</b> (OpenAI) · Startbildschirm, aufgenommen am 10.12.2026</figcaption></figure>
+    <figure class="shot"><div class="rahmen"><i></i><i></i><i></i><span>claude.ai</span></div><img src="img/ki/screenshot_claude_start.png" alt="Startbildschirm von Claude: Begrüßung, Eingabefeld mit Plus-Schaltfläche und Mikrofon, darunter Auswahl von Projekt und Modell."><figcaption><b>Claude</b> (Anthropic) · Startbildschirm, aufgenommen am 10.12.2026</figcaption></figure>
+    <figure class="shot" data-bild="img/ki/screenshot_vibe_start.png" data-alt="Startbildschirm von Mistral Vibe"><div class="rahmen"><i></i><i></i><i></i><span>chat.mistral.ai</span></div><div class="platz"><b>Bildplatz</b><span>Bildschirmfoto ablegen als</span><code>img/ki/screenshot_vibe_start.png</code></div><figcaption><b>Vibe</b> (Mistral AI) · früher Le Chat</figcaption></figure>
+    <figure class="shot" data-bild="img/ki/screenshot_gemini_start.png" data-alt="Startbildschirm von Gemini"><div class="rahmen"><i></i><i></i><i></i><span>gemini.google.com</span></div><div class="platz"><b>Bildplatz</b><span>Bildschirmfoto ablegen als</span><code>img/ki/screenshot_gemini_start.png</code></div><figcaption><b>Gemini</b> (Google)</figcaption></figure>
+  </div>
+  <div class="auftrag"><b>Aufgabe:</b> Öffnen Sie Ihr eigenes Werkzeug. Welche Elemente finden Sie in allen Oberflächen? Benennen Sie sie mit den Begriffen aus VL09.</div>
+  <div class="loesung"><p><b>Gemeinsam sind:</b> ein Eingabefeld in der Mitte, eine Schaltfläche für Anhänge, eine Auswahl des Modells oder der Denkstufe (Dropdown), eine Seitenleiste mit Verlauf und Projekten sowie eine Spracheingabe.</p></div>
+</section>
+
+<section class="folie" id="aufbau">
+  <p class="kicker">Modul 2 · Anbieter</p>
+  <h2>Aufbau eines Chat-Werkzeugs</h2>
+  <div class="zwei">
+    <figure class="bild">
+      <svg viewBox="0 0 640 350" role="img" aria-label="Schema eines Chat-Werkzeugs mit Seitenleiste, Gesprächsverlauf, Artefakt und Eingabefeld. Sieben Stellen sind nummeriert.">
+        <rect x="1" y="1" width="638" height="348" rx="12" fill="#fff" stroke="#002B49" stroke-width="2"/>
+        <rect x="1" y="1" width="140" height="348" rx="12" fill="#E8EEF4"/><rect x="129" y="1" width="12" height="348" fill="#E8EEF4"/>
+        <rect x="14" y="18" width="112" height="24" rx="6" fill="#002B49"/><text x="70" y="35" font-size="12" fill="#fff" text-anchor="middle">+ Neuer Chat</text>
+        <text x="14" y="70" font-size="11" font-weight="700" fill="#475569">PROJEKTE</text>
+        <rect x="14" y="78" width="112" height="10" rx="3" fill="#CBDAE8"/><rect x="14" y="94" width="90" height="10" rx="3" fill="#CBDAE8"/>
+        <text x="14" y="134" font-size="11" font-weight="700" fill="#475569">VERLAUF</text>
+        <rect x="14" y="142" width="104" height="10" rx="3" fill="#CBDAE8"/><rect x="14" y="158" width="112" height="10" rx="3" fill="#CBDAE8"/><rect x="14" y="174" width="80" height="10" rx="3" fill="#CBDAE8"/><rect x="14" y="190" width="100" height="10" rx="3" fill="#CBDAE8"/>
+        <rect x="250" y="20" width="160" height="34" rx="10" fill="#002B49"/><text x="330" y="42" font-size="12" fill="#fff" text-anchor="middle">Ihre Frage (Prompt)</text>
+        <rect x="156" y="70" width="254" height="150" rx="10" fill="#F1F5F9" stroke="#E2E8F0"/>
+        <rect x="170" y="86" width="210" height="9" rx="3" fill="#CBD5E1"/><rect x="170" y="103" width="226" height="9" rx="3" fill="#CBD5E1"/><rect x="170" y="120" width="180" height="9" rx="3" fill="#CBD5E1"/><rect x="170" y="137" width="220" height="9" rx="3" fill="#CBD5E1"/><rect x="170" y="154" width="150" height="9" rx="3" fill="#CBD5E1"/>
+        <rect x="170" y="180" width="92" height="24" rx="6" fill="#fff" stroke="#FF6A00"/><text x="216" y="196" font-size="11" fill="#D95A00" text-anchor="middle">Quelle 1 ↗</text>
+        <rect x="424" y="20" width="202" height="250" rx="10" fill="#FFF4EC" stroke="#FF6A00" stroke-width="2"/>
+        <text x="436" y="42" font-size="12" font-weight="700" fill="#D95A00">Artefakt</text>
+        <rect x="436" y="54" width="178" height="60" rx="6" fill="#fff" stroke="#FED7AA"/><rect x="436" y="124" width="178" height="9" rx="3" fill="#FED7AA"/><rect x="436" y="141" width="150" height="9" rx="3" fill="#FED7AA"/><rect x="436" y="158" width="170" height="9" rx="3" fill="#FED7AA"/>
+        <rect x="156" y="284" width="470" height="52" rx="12" fill="#fff" stroke="#002B49" stroke-width="2"/>
+        <rect x="168" y="298" width="24" height="24" rx="6" fill="#E8EEF4"/><text x="180" y="316" font-size="16" fill="#002B49" text-anchor="middle">+</text>
+        <text x="204" y="315" font-size="12" fill="#64748B">Frage eingeben …</text>
+        <rect x="392" y="298" width="74" height="24" rx="6" fill="#E8EEF4"/><text x="429" y="314" font-size="11" fill="#002B49" text-anchor="middle">Werkzeuge</text>
+        <rect x="474" y="298" width="92" height="24" rx="6" fill="#E8EEF4"/><text x="520" y="314" font-size="11" fill="#002B49" text-anchor="middle">Modell ▾</text>
+        <circle cx="596" cy="310" r="13" fill="#FF6A00"/><text x="596" y="315" font-size="14" fill="#fff" text-anchor="middle">↑</text>
+        <g font-size="12" font-weight="700" fill="#fff" text-anchor="middle">
+          <circle cx="126" cy="126" r="11" fill="#FF6A00"/><text x="126" y="130">1</text>
+          <circle cx="250" cy="20" r="11" fill="#FF6A00"/><text x="250" y="24">2</text>
+          <circle cx="156" cy="70" r="11" fill="#FF6A00"/><text x="156" y="74">3</text>
+          <circle cx="424" cy="20" r="11" fill="#FF6A00"/><text x="424" y="24">4</text>
+          <circle cx="180" cy="290" r="11" fill="#FF6A00"/><text x="180" y="294">5</text>
+          <circle cx="429" cy="290" r="11" fill="#FF6A00"/><text x="429" y="294">6</text>
+          <circle cx="520" cy="290" r="11" fill="#FF6A00"/><text x="520" y="294">7</text>
+        </g>
+      </svg>
+      <figcaption>Eigene schematische Darstellung. Die Anordnung unterscheidet sich je Produkt.</figcaption>
+    </figure>
+    <ol>
+      <li><b>Seitenleiste</b> mit Projekten und Verlauf früherer Gespräche</li>
+      <li><b>Prompt:</b> Ihre Eingabe</li>
+      <li><b>Antwort</b> des Modells, bei Websuche mit Quellen</li>
+      <li><b>Artefakt:</b> ein eigenständiges Ergebnis neben dem Gespräch, etwa ein Dokument, eine Webseite oder Programmcode. Bei ChatGPT heißt der Bereich Canvas.</li>
+      <li><b>Anhang:</b> Dateien und Bilder, die in das Kontextfenster übernommen werden</li>
+      <li><b>Werkzeuge:</b> Websuche, Codeausführung, Konnektoren zu anderen Programmen</li>
+      <li><b>Modellauswahl:</b> großes oder kleines Modell, mit oder ohne Denkmodus</li>
+    </ol>
+  </div>
+</section>
+
+<section class="folie" id="quiz2">
+  <p class="kicker">Modul 2 · Kontrollfragen</p>
+  <h2>Zwei Fragen zu Anbietern und Modellen</h2>
+  <div class="zwei gleich">
+    <div class="qc" data-correct="b" data-fb="Ein Wrapper nutzt ein fremdes Modell über dessen Programmierschnittstelle und ergänzt eine eigene Oberfläche oder Funktion. Ein eigenes Modell trainiert der Anbieter des Wrappers nicht.">
+      <p class="q"><small>Begriffe</small>Ein Start-up bietet einen „KI-Assistenten für Bauleiter“ an. Im Hintergrund sendet die App jede Frage an ein Modell von OpenAI. Wie heißt eine solche Anwendung?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>Frontier-Modell</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>Wrapper</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>Benchmark</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>Open Weights</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+    <div class="qc" data-correct="d" data-fb="Beim lokalen Betrieb rechnet das Modell auf dem eigenen Gerät. Die Eingaben werden nicht an einen Anbieter übertragen. Dafür sind die lokal lauffähigen Modelle kleiner und meist schwächer.">
+      <p class="q"><small>Betriebsarten</small>Ein Büro möchte vertrauliche Vertragsunterlagen mit einem Sprachmodell auswerten, ohne dass die Daten das Haus verlassen. Welcher Weg passt?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>das größte proprietäre Modell in der kostenlosen App</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>ein Wrapper eines unbekannten Anbieters</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>eine höhere Temperatur</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>ein Modell mit offenen Gewichten auf eigenen Rechnern</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= Modul 3 -->
+<section class="folie modul" id="m3">
+  <div class="mnr">3</div>
+  <p class="kicker">Modul 3 <span class="dauer">20 min</span></p>
+  <h2>Mit dem Werkzeug arbeiten</h2>
+  <p>Die Qualität der Antwort hängt davon ab, was im Kontextfenster steht. Den größten Teil davon bestimmen Sie.</p>
+</section>
+
+<section class="folie" id="werkzeugbegriffe">
+  <p class="kicker">Modul 3 · Arbeiten</p>
+  <h2>Acht Begriffe im Werkzeug</h2>
+  <div class="flipgrid sp4">
+    <div class="flip"><div class="flip-inner"><div class="flip-front"><h4>Prompt</h4></div><div class="flip-back"><p>Ihre Eingabe an das Modell: Frage, Auftrag und mitgegebenes Material.</p></div></div></div>
+    <div class="flip"><div class="flip-inner"><div class="flip-front"><h4>Systemprompt</h4></div><div class="flip-back"><p>Text, den der Anbieter oder Betreiber jedem Gespräch voranstellt. Er legt Rolle, Ton und Regeln fest. Sie sehen ihn nicht.</p></div></div></div>
+    <div class="flip"><div class="flip-inner"><div class="flip-front"><h4>Projekt</h4></div><div class="flip-back"><p>Arbeitsbereich mit eigenen Dateien und Anweisungen, die für alle Gespräche darin gelten.</p></div></div></div>
+    <div class="flip"><div class="flip-inner"><div class="flip-front"><h4>Artefakt</h4></div><div class="flip-back"><p>Eigenständiges Ergebnis neben dem Chattext: Dokument, Webseite, Diagramm oder Code.</p></div></div></div>
+    <div class="flip"><div class="flip-inner"><div class="flip-front"><h4>Konnektor</h4></div><div class="flip-back"><p>Verbindung zu einem anderen Programm, etwa Kalender, Dateiablage oder GitHub. Das Modell kann dort lesen oder handeln.</p></div></div></div>
+    <div class="flip"><div class="flip-inner"><div class="flip-front"><h4>Gedächtnis</h4></div><div class="flip-back"><p>Das Werkzeug speichert Notizen über Sie und fügt sie späteren Gesprächen als Text hinzu (Memory).</p></div></div></div>
+    <div class="flip"><div class="flip-inner"><div class="flip-front"><h4>Skill</h4></div><div class="flip-back"><p>Ordner mit einer Anleitung, wie eine wiederkehrende Aufgabe zu erledigen ist. Thema von Teil 3.</p></div></div></div>
+    <div class="flip"><div class="flip-inner"><div class="flip-front"><h4>Markdown-Datei</h4></div><div class="flip-back"><p>Textdatei mit der Endung .md (VL08). In diesem Format lesen und schreiben KI-Werkzeuge Anweisungen und Notizen.</p></div></div></div>
+  </div>
+</section>
+
+<section class="folie" id="prompt">
+  <p class="kicker">Modul 3 · Arbeiten</p>
+  <h2>Aufbau eines Prompts</h2>
+  <div class="zwei textlinks">
+    <div>
+      <h3>Zu knapp</h3>
+<pre><code>Schreib mir ein Programm
+für einen Träger.</code></pre>
+      <p>Das Modell muss raten: welcher Träger, welche Last, welche Sprache, welche Ausgabe?</p>
+      <ul class="teile">
+        <li class="t1">Rolle und Zusammenhang</li><li class="t2">Aufgabe</li><li class="t3">Material</li><li class="t4">Form der Ausgabe</li><li class="t5">Randbedingungen und Prüfung</li>
+      </ul>
+      <div class="auftrag"><b>Aufgabe, 5 min:</b> Schreiben Sie für ein Thema Ihres Rechentools einen Prompt mit allen fünf Bestandteilen.</div>
+    </div>
+    <div>
+      <h3>Mit fünf Bestandteilen</h3>
+<pre><code><span class="t1">Wir entwickeln im ersten Semester ein Lerntool
+für Technische Mechanik in Python.</span>
+<span class="t2">Schreibe eine Funktion, die die Auflagerkräfte
+eines Einfeldträgers mit einer Einzellast berechnet.</span>
+<span class="t3">Eingaben: Länge L in m, Last F in kN,
+Abstand a der Last vom linken Auflager in m.</span>
+<span class="t4">Ausgabe: A und B in kN als Tupel. Kommentare
+auf Deutsch, keine zusätzlichen Bibliotheken.</span>
+<span class="t5">Prüfe die Eingaben (L > 0, 0 ≤ a ≤ L).
+Nenne einen Testfall mit Handrechnung.</span></code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="pruefen">
+  <p class="kicker">Modul 3 · Arbeiten</p>
+  <h2>Ein Ergebnis in vier Schritten prüfen</h2>
+  <div class="vier">
+    <div class="karte"><span class="zahl">1</span><h4>Lesen und erklären</h4><p>Gehen Sie den Code Zeile für Zeile durch. Was Sie nicht erklären können, lassen Sie sich erklären oder ersetzen es.</p></div>
+    <div class="karte"><span class="zahl">2</span><h4>Nachrechnen</h4><p>Rechnen Sie einen Testfall von Hand und vergleichen Sie ihn mit der Ausgabe des Programms.</p></div>
+    <div class="karte"><span class="zahl">3</span><h4>Quelle öffnen</h4><p>Schlagen Sie jede genannte Formel, Norm oder Quelle selbst nach.</p></div>
+    <div class="karte"><span class="zahl">4</span><h4>Gegenprobe</h4><p>Prüfen Sie Grenzfälle, Einheiten und Größenordnung: Last in Feldmitte, Last am Auflager, Länge null.</p></div>
+  </div>
+  <div class="merke" data-schritt><b>In der Projektarbeit:</b> Sie dürfen den Rechencode von einer KI erzeugen lassen. In der Präsentation erklären Sie mindestens einen Python-Code selbst und beantworten Fragen dazu. Verbindlich ist das Aufgabenblatt.</div>
+</section>
+
+<!-- ======================================================= Modul 4 -->
+<section class="folie modul" id="m4">
+  <div class="mnr">4</div>
+  <p class="kicker">Modul 4 <span class="dauer">15 min</span></p>
+  <h2>Grenzen und Regeln</h2>
+  <p>Welche Daten dürfen in ein Werkzeug eingegeben werden, was regelt die EU, und wer verantwortet das Ergebnis?</p>
+</section>
+
+<section class="folie" id="daten">
+  <p class="kicker">Modul 4 · Grenzen · Aufgabe</p>
+  <h2>Darf das in den Chat?</h2>
+  <p>Sie arbeiten mit einem Werkzeug eines Anbieters im Internet. Entscheiden Sie für jede Eingabe.</p>
+  <div class="zuordnung" data-gruppen="ja:unbedenklich|pruef:erst klären|nein:nicht eingeben">
+    <div class="zo" data-k="ja"><p>eine Formel aus der Formelsammlung zur Technischen Mechanik</p><p class="warum">Der Inhalt ist allgemein bekanntes Fachwissen.</p></div>
+    <div class="zo" data-k="nein"><p>eine Liste mit Namen und Matrikelnummern Ihres Semesters</p><p class="warum">Das sind personenbezogene Daten anderer Personen. Dafür fehlt Ihnen die Erlaubnis.</p></div>
+    <div class="zo" data-k="ja"><p>Ihr eigener Python-Code aus der Projektarbeit</p><p class="warum">Der Code ist Ihre eigene Arbeit und enthält keine vertraulichen Daten. Prüfen Sie vorher, dass kein Passwort darin steht.</p></div>
+    <div class="zo" data-k="nein"><p>ein Passwort oder ein API-Schlüssel</p><p class="warum">Zugangsdaten gehören in kein fremdes System (VL08: Geheimnisse und .gitignore).</p></div>
+    <div class="zo" data-k="pruef"><p>Pläne eines Bauherrn aus Ihrem Praktikumsbüro</p><p class="warum">Die Unterlagen sind vertraulich. Über die Verwendung entscheidet das Büro, und das Werkzeug muss dafür freigegeben sein.</p></div>
+    <div class="zo" data-k="pruef"><p>eine DIN-Norm als PDF</p><p class="warum">Normen sind urheberrechtlich geschützt. Maßgeblich sind die Lizenzbedingungen, unter denen Sie die Norm erhalten haben.</p></div>
+  </div>
+  <p class="leise">Keine Rechtsberatung. Die Regeln der Hochschule und Ihres Arbeitgebers gehen vor.</p>
+</section>
+
+<section class="folie" id="ki-vo">
+  <p class="kicker">Modul 4 · Grenzen</p>
+  <h2>Die KI-Verordnung der EU</h2>
+  <div class="zwei gleich">
+    <figure class="bild">
+      <svg viewBox="0 0 560 330" role="img" aria-label="Pyramide mit vier Risikostufen der KI-Verordnung: unannehmbares Risiko an der Spitze, darunter hohes Risiko, Transparenzrisiko und minimales Risiko.">
+        <path d="M280,6 L346,84 L214,84 Z" fill="#EF4444"/>
+        <path d="M209,90 L351,90 L414,164 L146,164 Z" fill="#F59E0B"/>
+        <path d="M141,170 L419,170 L482,244 L78,244 Z" fill="#FDE68A"/>
+        <path d="M73,250 L487,250 L550,324 L10,324 Z" fill="#A7F3D0"/>
+        <g text-anchor="middle" font-size="14" font-weight="700">
+          <text x="280" y="70" fill="#fff" font-size="12">verboten</text>
+          <text x="356" y="40" fill="#991B1B" font-size="12" font-weight="400" text-anchor="start">unannehmbares Risiko,</text>
+          <text x="356" y="56" fill="#991B1B" font-size="12" font-weight="400" text-anchor="start">z. B. Social Scoring</text>
+          <text x="280" y="116" fill="#fff">hohes Risiko: strenge Pflichten</text><text x="280" y="138" fill="#fff" font-weight="400" font-size="12">z. B. Auswahl von Bewerbern,</text><text x="280" y="154" fill="#fff" font-weight="400" font-size="12">Kreditvergabe</text>
+          <text x="280" y="196" fill="#002B49">Transparenzrisiko: Kennzeichnung</text><text x="280" y="218" fill="#002B49" font-weight="400" font-size="12">Chatbots geben sich als KI zu erkennen,</text><text x="280" y="234" fill="#002B49" font-weight="400" font-size="12">erzeugte Inhalte werden gekennzeichnet</text>
+          <text x="280" y="278" fill="#065F46">minimales Risiko: keine besonderen Pflichten</text><text x="280" y="302" fill="#065F46" font-weight="400" font-size="12">z. B. Spamfilter, Computerspiele</text>
+        </g>
+      </svg>
+      <figcaption>Vier Risikostufen nach der Darstellung der Europäischen Kommission.</figcaption>
+    </figure>
+    <div>
+      <p>Die Verordnung regelt KI nach dem Risiko des Einsatzes. Je höher das Risiko für Gesundheit, Sicherheit und Grundrechte, desto strenger die Pflichten.</p>
+      <table>
+        <tr><th>Datum</th><th>Was gilt</th></tr>
+        <tr><td>01.08.2024</td><td>Verordnung (EU) 2024/1689 tritt in Kraft</td></tr>
+        <tr><td>02.02.2025</td><td>Verbote und Pflicht zur KI-Kompetenz</td></tr>
+        <tr><td>02.08.2025</td><td>Pflichten für Modelle mit allgemeinem Verwendungszweck</td></tr>
+        <tr><td>02.08.2026</td><td>allgemeine Geltung, Transparenzpflichten</td></tr>
+        <tr><td>02.12.2027</td><td>Hochrisiko-Systeme (2026 von August 2026 auf dieses Datum verschoben)</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="grenzen">
+  <p class="kicker">Modul 4 · Grenzen</p>
+  <h2>Vier weitere Grenzen</h2>
+  <div class="vier">
+    <div class="karte"><h4>Urheberrecht</h4><p>Nach deutschem Recht setzt ein geschütztes Werk eine persönliche geistige Schöpfung voraus (§ 2 Abs. 2 UrhG). Ob und wann ein mit KI erzeugtes Ergebnis geschützt ist, ist im Einzelfall rechtlich zu prüfen.</p></div>
+    <div class="karte"><h4>Verzerrung</h4><p>Ein Modell gibt die Schwerpunkte und Lücken seiner Trainingsdaten wieder (Teil 1). Fachgebiete und Sprachen mit wenig Text im Internet sind schwächer vertreten.</p></div>
+    <div class="karte"><h4>Abhängigkeit</h4><p>Anbieter ändern Modelle, Preise und Bedingungen. Ein Ergebnis von heute lässt sich mit dem Modell von morgen unter Umständen nicht wiederholen.</p></div>
+    <div class="karte"><h4>Ressourcen</h4><p>Training und Betrieb benötigen Rechenzentren mit hohem Bedarf an Strom und Kühlung. Angaben zum Verbrauch je Anfrage weichen stark voneinander ab.</p></div>
+  </div>
+  <div class="achtung" data-schritt><b>Verantwortung:</b> Ein Sprachmodell haftet nicht. Wer ein Ergebnis verwendet, abgibt oder unterschreibt, verantwortet es.</div>
+</section>
+
+<section class="folie" id="codo">
+  <p class="kicker">Modul 4 · Diskussion</p>
+  <h2>Codo ergo sum?</h2>
+  <blockquote class="zitat">„Cogito, ergo sum.“ Ich denke, also bin ich.<cite>René Descartes, Principia Philosophiae, 1644</cite></blockquote>
+  <div class="drei">
+    <div class="karte" data-schritt><span class="tag">These 1</span><p><b>Wer nicht selbst programmieren kann, kann KI-Code nicht verantworten.</b> Prüfen setzt Verstehen voraus.</p></div>
+    <div class="karte" data-schritt><span class="tag">These 2</span><p><b>Die Maschine erzeugt Gedanken, aber sie zweifelt nicht.</b> Zweifel, Abwägung und Haftung bleiben beim Menschen.</p></div>
+    <div class="karte" data-schritt><span class="tag">These 3</span><p><b>Descartes’ Argument gegen die Maschine ist gefallen.</b> Er hielt es für ausgeschlossen, dass eine Maschine auf alles sinnvoll antwortet, was man zu ihr sagt.</p></div>
+  </div>
+  <div class="auftrag" data-schritt><b>Diskussion:</b> Wählen Sie eine These. Sammeln Sie zu zweit ein Argument dafür und eines dagegen.</div>
+</section>
+
+<!-- ======================================================= Check -->
+<section class="folie modul" id="check">
+  <div class="mnr">✓</div>
+  <p class="kicker">Abschluss <span class="dauer">5 min</span></p>
+  <h2>Selbstkontrolle</h2>
+  <p>Je Frage ist genau eine Antwort richtig. Nach dem Klick erscheint eine Erklärung.</p>
+</section>
+
+<section class="folie" id="check1">
+  <p class="kicker">Selbstkontrolle · 1 von 2</p>
+  <h2>Sprachmodell und Anbieter</h2>
+  <div class="zwei gleich">
+    <div class="qc" data-correct="b" data-fb="Ein Token ist ein Textstück: ein Wort, ein Wortteil, eine Zahl oder ein Satzzeichen. Länge, Kontextfenster und Preis werden in Token gemessen.">
+      <p class="q"><small>Token</small>Was ist ein Token?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>ein Gewicht im neuronalen Netz</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>ein Textstück, etwa ein Wort oder ein Wortteil</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>ein Passwort für die Programmierschnittstelle</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>ein vollständiger Satz</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+    <div class="qc" data-correct="c" data-fb="ChatGPT ist das Produkt, also die Anwendung mit Oberfläche. GPT ist die Modellfamilie, die darin rechnet. OpenAI ist der Anbieter.">
+      <p class="q"><small>Drei Ebenen</small>Welche Zuordnung stimmt?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>ChatGPT ist der Anbieter, OpenAI das Modell.</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>GPT ist das Produkt, ChatGPT das Modell.</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>OpenAI ist der Anbieter, ChatGPT das Produkt, GPT das Modell.</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>Alle drei Begriffe bedeuten dasselbe.</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="check2">
+  <p class="kicker">Selbstkontrolle · 2 von 2</p>
+  <h2>Arbeiten und Grenzen</h2>
+  <div class="zwei gleich">
+    <div class="qc" data-correct="a" data-fb="Das Modell kann überzeugend falsch rechnen. Ein von Hand gerechneter Testfall zeigt, ob die Funktion stimmt. Eine zweite Antwort desselben Modells ist keine unabhängige Prüfung.">
+      <p class="q"><small>Prüfen</small>Eine KI hat Ihnen eine Funktion für das Biegemoment geschrieben. Welche Prüfung ist am aussagekräftigsten?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>einen Testfall von Hand rechnen und mit der Ausgabe vergleichen</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>dieselbe KI fragen, ob der Code richtig ist</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>prüfen, ob das Programm ohne Fehlermeldung startet</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>die Kommentare im Code lesen</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+    <div class="qc" data-correct="d" data-fb="Ein Sprachmodell haftet nicht. Die Verantwortung trägt die Person, die das Ergebnis verwendet und abgibt.">
+      <p class="q"><small>Verantwortung</small>In Ihrer Abgabe steht ein Rechenfehler, den eine KI erzeugt hat. Wer verantwortet ihn?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-k="a"><span class="pre">A</span>der Anbieter des Modells</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>das Modell</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>niemand, weil der Fehler nicht absichtlich entstand</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>Sie</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<section class="folie" id="schluss">
+  <p class="kicker">Abschluss</p>
+  <h2>Fünf Sätze zum Mitnehmen</h2>
+  <ol>
+    <li>Ein Sprachmodell erzeugt Text, indem es Token für Token das wahrscheinlichste nächste Textstück auswählt.</li>
+    <li>Das Modell kennt in einem Gespräch nur, was im Kontextfenster steht, und allgemein nur Texte bis zu seinem Wissensstand.</li>
+    <li>Wahrscheinlich bedeutet nicht richtig. Quellen, Zahlen und Rechenwege sind zu prüfen.</li>
+    <li>Anbieter, Produkt und Modell sind drei Ebenen. Modelle sind proprietär oder haben offene Gewichte, die auch lokal betrieben werden können.</li>
+    <li>Vertrauliche und personenbezogene Daten gehören nicht in ein fremdes Werkzeug. Die Verantwortung für ein Ergebnis trägt die Person, die es verwendet.</li>
+  </ol>
+  <p class="no-print"><b>Ihr Stand:</b> <span id="final-score"></span></p>
+  <div class="merke"><b>Ausblick auf Teil 3:</b> Agenten und Skills. Ein Sprachmodell erhält Werkzeuge und bearbeitet Aufgaben in mehreren Schritten. Was ist ein Harness, was regelt eine SKILL.md, und an welchen Stellen gibt ein Mensch frei?</div>
+</section>
+
+<section class="folie lang" id="quellen">
+  <p class="kicker">Anhang</p>
+  <h2>Quellen</h2>
+  <h3>Am 10.12.2026 online geprüft</h3>
+  <ul class="leise">
+    <li>OpenAI Help Center: Understanding and counting tokens (Faustregel 1 Token ≈ 4 Zeichen). <a href="https://help.openai.com/en/articles/4936856" target="_blank" rel="noopener">help.openai.com</a>.</li>
+    <li>Anthropic: Models overview (Claude Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5; Kontextfenster 1 Mio. Token). <a href="https://platform.claude.com/docs/en/models-overview" target="_blank" rel="noopener">platform.claude.com</a>.</li>
+    <li>Google DeepMind: Models (Gemini 4). <a href="https://deepmind.google/models/" target="_blank" rel="noopener">deepmind.google</a>.</li>
+    <li>Mistral AI Help Center: Le Chat is now Vibe. <a href="https://help.mistral.ai/en/articles/682992-le-chat-is-now-vibe" target="_blank" rel="noopener">help.mistral.ai</a>.</li>
+    <li>Europäische Kommission: AI Act, Regulatory framework (Risikostufen, Zeitplan, Verschiebung der Hochrisiko-Pflichten). <a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener">digital-strategy.ec.europa.eu</a>.</li>
+  </ul>
+  <h3>Nur über Sekundärquellen belegt, vor Weitergabe zu prüfen</h3>
+  <ul class="leise">
+    <li>OpenAI GPT-6.2 (November 2026): <a href="https://www.kiweekly.de/blog/chatgpt-versionen-modelle-ueberblick" target="_blank" rel="noopener">kiweekly.de</a>.</li>
+    <li>Mistral Large 4 (Oktober 2026): <a href="https://en.wikipedia.org/wiki/Mistral_AI" target="_blank" rel="noopener">Wikipedia, Mistral AI</a>.</li>
+  </ul>
+  <h3>Nicht einzeln nachgeschlagen, vor Weitergabe zu prüfen</h3>
+  <ul class="leise">
+    <li>Mata v. Avianca, Inc., United States District Court, Southern District of New York, Entscheidung über Sanktionen vom 22.06.2023.</li>
+    <li>Descartes, R. (1644): Principia Philosophiae („cogito, ergo sum“); Discours de la méthode (1637), Teil V, zum Argument gegen sprechende Maschinen.</li>
+    <li>Urheberrechtsgesetz (UrhG), § 2 Abs. 2.</li>
+    <li>Lebensdaten und Funktionen der Personen auf der Folie „Die Personen hinter den Unternehmen“.</li>
+  </ul>
+  <p class="leise">Die Bildschirmfotos zeigen die Oberflächen der genannten Anbieter am Aufnahmetag. Namen und Logos sind Marken der jeweiligen Unternehmen.</p>
+</section>
+
+</main>
+
+<footer>
+  <p><b>M5 Programmieren · KI 2 Sprachmodelle und Werkzeuge</b> · Prof. M.Eng. Dipl.-Ing. (FH) Christian Hofmann · THWS, Fakultät Architektur und Bauingenieurwesen.</p>
+  <p>Nur für den Lehrgebrauch an der THWS. Verbindlich für die Projektarbeit ist das Aufgabenblatt.</p>
+</footer>
+
+<script>
+window.VL_KONFIG = { id: "ki2", stufen: [[0, "Token"], [25, "Prompt"], [50, "Kontextfenster"], [75, "Werkzeug"], [92, "Frontier-Modell"]] };
+window.VL_SEITE = function (K) {
+  "use strict";
+  var $ = K.$, el = K.el, Score = K.Score;
+  function komma(x, n) { return x.toFixed(n).replace(".", ","); }
+  function tsd(x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function balken(ziel, zeilen, gewaehlt) {
+    ziel.innerHTML = "";
+    zeilen.forEach(function (z) {
+      var n = el("span", z[0] === gewaehlt ? "gewaehlt" : "", z[0]);
+      var b = el("span", "b", "<i style='width:" + Math.max(0.5, z[1]) + "%'></i>");
+      var p = el("span", "z", (z[1] < 1 ? "< 1" : Math.round(z[1])) + " %");
+      ziel.appendChild(n); ziel.appendChild(b); ziel.appendChild(p);
+    });
+  }
+
+  // ---------- Einstieg: Welches Wort folgt? ----------
+  (function () {
+    var S = [
+      ["Auf der Baustelle trägt jede Person einen", [["Helm", 86], ["Schutzhelm", 9], ["Eimer", 3], ["Hut", 2]], "„Helm“ folgt in den allermeisten Texten. Sie haben aus dem bisherigen Satz das wahrscheinlichste Wort bestimmt."],
+      ["Der Beton muss nach dem Einbau", [["verdichtet", 46], ["aushärten", 33], ["nachbehandelt", 14], ["trocknen", 7]], "Mehrere Fortsetzungen sind sinnvoll. Das Modell wählt eine davon aus, beim nächsten Aufruf unter Umständen eine andere."],
+      ["Die Hauptstadt von Australien ist", [["Canberra", 71], ["Sydney", 24], ["Melbourne", 4], ["Wien", 1]], "Richtig ist Canberra. „Sydney“ erhält trotzdem einen merklichen Anteil, weil das Wort in sehr vielen Texten neben „Australien“ steht. Wird mit Zufall ausgewählt, kann auch die falsche Fortsetzung gezogen werden. Wahrscheinlich bedeutet nicht richtig."]
+    ];
+    var i = 0;
+    Score.reg(1);
+    function zeig() {
+      var s = S[i];
+      $("wo-satz").innerHTML = s[0] + " <span>?</span>";
+      $("wo-nr").textContent = "Satz " + (i + 1) + " von " + S.length;
+      $("wo-balken").innerHTML = ""; $("wo-fb").className = "fb"; $("wo-next").disabled = true;
+      var w = $("wo-wahl"); w.innerHTML = "";
+      s[1].slice().sort(function (a, b) { return a[0] < b[0] ? -1 : 1; }).forEach(function (o) {
+        var b = el("button", "", o[0]); b.type = "button";
+        b.addEventListener("click", function () {
+          if (K.EDIT) return;
+          Array.prototype.forEach.call(w.children, function (x) { x.disabled = true; x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+          $("wo-satz").querySelector("span").textContent = o[0];
+          balken($("wo-balken"), s[1], o[0]);
+          $("wo-fb").className = "fb info"; $("wo-fb").textContent = s[2];
+          if (i < S.length - 1) $("wo-next").disabled = false; else Score.award("wort", 1);
+        });
+        w.appendChild(b);
+      });
+    }
+    $("wo-next").addEventListener("click", function () { i++; zeig(); });
+    zeig();
+  })();
+
+  // ---------- Token (vereinfachte Zerlegung) ----------
+  (function () {
+    function zerlege(text) {
+      var roh = text.match(/\s*(?:[A-Za-zÄÖÜäöüß]+|\d+|[^\sA-Za-zÄÖÜäöüß\d])/g) || [], out = [];
+      roh.forEach(function (t) {
+        var m = t.match(/^(\s*)(.*)$/), vor = m[1], w = m[2];
+        if (/^[A-Za-zÄÖÜäöüß]+$/.test(w) && w.length > 7) {
+          var teile = [], rest = w;
+          while (rest.length > 6) { teile.push(rest.slice(0, 4)); rest = rest.slice(4); }
+          teile.push(rest);
+          teile.forEach(function (x, k) { out.push((k === 0 ? vor : "") + x); });
+        } else out.push(vor + w);
+      });
+      return out;
+    }
+    function upd() {
+      var text = $("tok-in").value, t = zerlege(text), o = $("tok-out");
+      o.innerHTML = "";
+      t.forEach(function (x) { var sp = document.createElement("span"); sp.textContent = x.replace(/^\s+/, "·"); o.appendChild(sp); });
+      $("tok-z").textContent = text.length;
+      $("tok-w").textContent = (text.match(/[A-Za-zÄÖÜäöüß]+/g) || []).length;
+      $("tok-t").textContent = t.length;
+    }
+    $("tok-in").addEventListener("input", upd);
+    upd();
+  })();
+
+  // ---------- Temperatur ----------
+  (function () {
+    var W = [["gesperrt", 2.2], ["fertig", 1.8], ["alt", 1.5], ["stabil", 1.0], ["lang", 0.6], ["lila", -2.0]];
+    function vert() {
+      var T = +$("te-t").value, e = W.map(function (w) { return Math.exp(w[1] / T); }), s = e.reduce(function (a, b) { return a + b; }, 0);
+      return W.map(function (w, i) { return [w[0], 100 * e[i] / s]; });
+    }
+    function upd() { $("te-v").textContent = komma(+$("te-t").value, 1); balken($("te-balken"), vert()); }
+    $("te-t").addEventListener("input", upd);
+    $("te-zieh").addEventListener("click", function () {
+      var v = vert(), r = Math.random() * 100, a = 0, wahl = v[v.length - 1][0];
+      for (var i = 0; i < v.length; i++) { a += v[i][1]; if (r <= a) { wahl = v[i][0]; break; } }
+      var l = $("te-liste"); if (l.children.length >= 14) l.removeChild(l.firstChild);
+      l.appendChild(el("span", "", wahl));
+    });
+    $("te-leer").addEventListener("click", function () { $("te-liste").innerHTML = ""; });
+    upd();
+  })();
+
+  // ---------- Kontextfenster ----------
+  (function () {
+    var T = [["Systemprompt des Anbieters", 2000, "#002B49", true], ["Ihre Projektanweisungen", 1000, "#5B7FA3", true],
+      ["bisheriger Verlauf, 40 Nachrichten", 20000, "#9DB7CF", true], ["PDF mit 80 Seiten", 45000, "#FF6A00", false],
+      ["Ihr gesamter Programmcode", 15000, "#F59E0B", false], ["Ihre Frage", 100, "#10B981", true], ["Antwort des Modells", 2000, "#A7F3D0", true]];
+    var box = $("cx-teile"), cbs = [];
+    T.forEach(function (t, i) {
+      var l = el("label", "", "<input type='checkbox'" + (t[3] ? " checked" : "") + "><i style='background:" + t[2] + "'></i>" + t[0] + "<small>" + tsd(t[1]) + "</small>");
+      box.appendChild(l); cbs.push(l.querySelector("input")); cbs[i].addEventListener("change", upd);
+    });
+    function upd() {
+      var gr = +$("cx-gr").value, sum = 0, bar = $("cx-bar"); bar.innerHTML = "";
+      T.forEach(function (t, i) { if (cbs[i].checked) sum += t[1]; });
+      var basis = Math.max(gr, sum);
+      T.forEach(function (t, i) {
+        if (!cbs[i].checked) return;
+        var s = document.createElement("i"); s.style.width = (100 * t[1] / basis) + "%"; s.style.background = t[2]; s.title = t[0]; bar.appendChild(s);
+      });
+      var voll = sum > gr;
+      bar.classList.toggle("voll", voll);
+      $("cx-txt").textContent = "Belegt: " + tsd(sum) + " von " + tsd(gr) + " Token (" + Math.round(100 * sum / gr) + " %).";
+      var fb = $("cx-fb");
+      if (voll) { fb.className = "fb no"; fb.textContent = "Das Fenster ist überschritten. Das Werkzeug kürzt ältere Teile oder fasst sie zusammen. Das Modell sieht sie nicht mehr vollständig."; }
+      else fb.className = "fb";
+    }
+    $("cx-gr").addEventListener("change", upd);
+    upd();
+  })();
+};
+</script>
+</body>
+</html>
