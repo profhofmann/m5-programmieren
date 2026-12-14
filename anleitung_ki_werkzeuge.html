@@ -141,7 +141,7 @@ body.present .artefakt-svg { max-height: 52vh; }
     </nav>
     <div class="tools">
       <button type="button" id="present" title="Eine Folie je Bildschirm; blättern mit den Pfeiltasten">Vortrag</button>
-      <a id="pdf" class="pdf-btn" href="pdf/anleitung_ki_werkzeuge.pdf" download="M5 Anleitung KI-Werkzeuge -02.0- 14.12.26 CH.pdf" title="Diese Seite als PDF herunterladen, mit eingetragenen Lösungen">↓ PDF</a>
+      <a id="pdf" class="pdf-btn" href="pdf/anleitung_ki_werkzeuge.pdf" download="M5 Anleitung KI-Werkzeuge -03.0- 14.12.26 CH.pdf" title="Diese Seite als PDF herunterladen, mit eingetragenen Lösungen">↓ PDF</a>
     </div>
   </div>
 </header>
@@ -198,11 +198,11 @@ body.present .artefakt-svg { max-height: 52vh; }
   <h2>Empfehlung für den ersten Programmteil</h2>
   <div class="zwei gleich">
     <div class="karte">
-      <h3>Erster Programmteil: Chat und VS Code</h3>
-      <p>Beginnen Sie im Chat von ChatGPT oder Claude und übernehmen Sie den Code selbst in VS Code.</p>
+      <h3>Erster Programmteil: Chat und Repository</h3>
+      <p>Beginnen Sie im Chat von ChatGPT oder Claude. Lassen Sie sich vollständige Dateien erzeugen und legen Sie diese im Repository ab. VS Code ist dafür nicht nötig.</p>
       <ul>
         <li>Der erste Programmteil ist überschaubar: ein Modul mit einer Rechenfunktion, einem Testfall und einem Startblock.</li>
-        <li>In der Endpräsentation erklären Sie mindestens einen Python-Code. Wer jede Zeile selbst übernimmt und ausführt, kann sie später auch erklären.</li>
+        <li>In der Endpräsentation erläutern Sie den Aufbau Ihres Repositorys und erklären mindestens einen Python-Code. Wer jede Datei selbst ablegt, weiß, wofür sie da ist.</li>
         <li>Der kostenlose Tarif von ChatGPT oder Claude genügt; eine zusätzliche Installation ist nicht nötig.</li>
       </ul>
     </div>
@@ -285,27 +285,27 @@ body.present .artefakt-svg { max-height: 52vh; }
   <p class="kicker">Modul 2 · Arbeitsweisen</p>
   <h2>Zwei Arbeitsweisen</h2>
   <figure class="bild">
-    <svg class="vergleich-svg" viewBox="0 0 900 290" role="img" aria-label="Oben der Weg im Chat: Der Chat im Browser liefert Code, Sie kopieren ihn in eine Datei in VS Code und führen ihn im Terminal aus; Fehlermeldungen kopieren Sie zurück in den Chat. Unten der Weg mit Agent: Ihr Auftrag geht an den Agenten in VS Code, der den Projektordner liest, Dateien ändert und Befehle ausführt; danach prüfen Sie Diff und Test und committen.">
+    <svg class="vergleich-svg" viewBox="0 0 900 290" role="img" aria-label="Oben der Weg im Chat: Der Chat erzeugt Dateien, Sie laden sie über GitHub im Browser in das Repository und prüfen das Ergebnis; Fehlermeldungen gehen zurück in den Chat. Unten der Weg mit Agent: Ihr Auftrag geht an den Agenten in VS Code, der den Projektordner liest, Dateien ändert und Befehle ausführt; danach prüfen Sie Diff und Test und committen.">
       <defs><marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#002B49"/></marker></defs>
       <g font-family="inherit">
         <text x="20" y="26" font-size="14" font-weight="800" fill="#FF6A00" letter-spacing="1.2">CHAT</text>
         <rect x="20" y="38" width="185" height="62" rx="9" fill="#FFF4EC" stroke="#FF6A00" stroke-width="2"/>
         <text x="112" y="64" font-size="15" font-weight="700" fill="#002B49" text-anchor="middle">Chat im Browser</text>
-        <text x="112" y="84" font-size="12" fill="#475569" text-anchor="middle">liefert Code als Text</text>
+        <text x="112" y="84" font-size="12" fill="#475569" text-anchor="middle">erzeugt Dateien</text>
         <rect x="250" y="38" width="185" height="62" rx="9" fill="#002B49"/>
-        <text x="342" y="64" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">Sie kopieren</text>
-        <text x="342" y="84" font-size="12" fill="#CBD5E1" text-anchor="middle">und prüfen jede Zeile</text>
+        <text x="342" y="64" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">Sie laden hoch</text>
+        <text x="342" y="84" font-size="12" fill="#CBD5E1" text-anchor="middle">GitHub im Browser</text>
         <rect x="480" y="38" width="185" height="62" rx="9" fill="#fff" stroke="#94A3B8" stroke-width="2"/>
-        <text x="572" y="64" font-size="15" font-weight="700" fill="#002B49" text-anchor="middle">Datei in VS Code</text>
-        <text x="572" y="84" font-size="12" fill="#475569" text-anchor="middle">z. B. themen/balken.py</text>
+        <text x="572" y="64" font-size="15" font-weight="700" fill="#002B49" text-anchor="middle">Repository</text>
+        <text x="572" y="84" font-size="12" fill="#475569" text-anchor="middle">Ordner und Dateien</text>
         <rect x="710" y="38" width="170" height="62" rx="9" fill="#fff" stroke="#94A3B8" stroke-width="2"/>
-        <text x="795" y="64" font-size="15" font-weight="700" fill="#002B49" text-anchor="middle">Terminal</text>
-        <text x="795" y="84" font-size="12" fill="#475569" text-anchor="middle">Programm ausführen</text>
+        <text x="795" y="64" font-size="15" font-weight="700" fill="#002B49" text-anchor="middle">Test</text>
+        <text x="795" y="84" font-size="12" fill="#475569" text-anchor="middle">Ergebnis prüfen</text>
         <g stroke="#002B49" stroke-width="2" fill="none" marker-end="url(#pf)">
           <line x1="207" y1="69" x2="246" y2="69"/><line x1="437" y1="69" x2="476" y2="69"/><line x1="667" y1="69" x2="706" y2="69"/>
           <path d="M795,102 V124 H112 V106"/>
         </g>
-        <text x="453" y="142" font-size="12.5" fill="#475569" text-anchor="middle">Sie kopieren Fehlermeldungen und Ergebnisse zurück in den Chat</text>
+        <text x="453" y="142" font-size="12.5" fill="#475569" text-anchor="middle">Fehlermeldungen und Abweichungen gehen zurück in den Chat</text>
         <text x="20" y="182" font-size="14" font-weight="800" fill="#FF6A00" letter-spacing="1.2">AGENT</text>
         <rect x="20" y="194" width="185" height="62" rx="9" fill="#002B49"/>
         <text x="112" y="220" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">Ihr Auftrag</text>
@@ -328,7 +328,7 @@ body.present .artefakt-svg { max-height: 52vh; }
     </svg>
   </figure>
   <div class="zwei gleich">
-    <p>Im Chat sieht die KI nur, was Sie in das Eingabefeld schreiben oder hochladen. Sie entscheiden bei jeder Zeile, ob sie in Ihre Datei übernommen wird.</p>
+    <p>Im Chat sieht die KI nur, was Sie in das Eingabefeld schreiben oder hochladen. Sie legen die erzeugten Dateien selbst im Repository ab, über GitHub im Browser (Add file → Upload files) oder in VS Code, und entscheiden damit über den Aufbau.</p>
     <p>Ein Agent arbeitet im geöffneten Projektordner. Er liest die Dateien, legt neue an, ändert vorhandene und startet Befehle wie <code>python</code> oder <code>pip</code>. Ihre Aufgabe verlagert sich vom Schreiben zum Prüfen der Änderungen.</p>
   </div>
 </section>
@@ -342,10 +342,10 @@ body.present .artefakt-svg { max-height: 52vh; }
     <tbody>
       <tr><td>Arbeitsort</td><td>Browser oder App</td><td>Erweiterung in VS Code, Desktop-App von ChatGPT oder Terminal</td><td>Erweiterung in VS Code, Desktop-App von Claude, Terminal oder Web</td></tr>
       <tr><td>Projektdateien</td><td>nur eingefügte oder hochgeladene Inhalte</td><td>liest den geöffneten Projektordner</td><td>liest den geöffneten Projektordner</td></tr>
-      <tr><td>Dateien schreiben</td><td>Sie übernehmen den Code selbst</td><td>Agent schreibt im Projektordner</td><td>Agent schreibt, je nach Modus nach Ihrer Freigabe</td></tr>
+      <tr><td>Dateien schreiben</td><td>Chat erzeugt Dateien, Sie legen sie im Repository ab</td><td>Agent schreibt im Projektordner</td><td>Agent schreibt, je nach Modus nach Ihrer Freigabe</td></tr>
       <tr><td>Befehle ausführen</td><td>nein</td><td>ja, im Projektordner</td><td>ja, je nach Modus nach Ihrer Freigabe</td></tr>
       <tr><td>Projektregeln</td><td>Inhalt der AGENTS.md einfügen oder als Projektanweisung hinterlegen</td><td>liest die AGENTS.md</td><td>liest die AGENTS.md, solange keine CLAUDE.md vorhanden ist</td></tr>
-      <tr><td>Kontrolle</td><td>jede Zeile geht durch Ihre Hände</td><td>Prüfung der Änderungen im Diff</td><td>Prüfung der Änderungen im Diff</td></tr>
+      <tr><td>Kontrolle</td><td>Sie bestimmen, welche Datei wohin kommt</td><td>Prüfung der Änderungen im Diff</td><td>Prüfung der Änderungen im Diff</td></tr>
     </tbody>
   </table>
   </div>
@@ -358,12 +358,12 @@ body.present .artefakt-svg { max-height: 52vh; }
   <div class="zwei textlinks">
     <div>
       <p>Beantworten Sie die vier Fragen für die Aufgabe, die Sie als Nächstes bearbeiten. Die Empfehlung passt sich Ihren Antworten an.</p>
-      <div class="merke"><b>Merke:</b> Ein Agent spart Zeit, wenn das Projekt eingerichtet ist und Sie den vorhandenen Code verstehen. Fehlt eine der beiden Voraussetzungen, vergrößert er die Menge an Code, die Sie nicht erklären können.</div>
-      <p class="print-only">Auswertung: Ein Agent wird empfohlen, wenn alle vier Fragen mit Ja beantwortet sind. Ist das Projekt nicht eingerichtet oder der vorhandene Code nicht erklärbar, bleiben Sie im Chat.</p>
+      <div class="merke"><b>Merke:</b> Ein Agent spart Zeit, wenn das Projekt eingerichtet ist und Sie den Aufbau des Repositorys erklären können. Fehlt eine der beiden Voraussetzungen, entstehen Dateien, deren Zweck Sie nicht erläutern können.</div>
+      <p class="print-only">Auswertung: Ein Agent wird empfohlen, wenn alle vier Fragen mit Ja beantwortet sind. Ist das Projekt nicht eingerichtet oder der Aufbau des Repositorys nicht erklärbar, bleiben Sie im Chat.</p>
     </div>
     <div class="werkzeug" id="e-box">
       <div class="frage"><span>1. Sind Projektordner, .venv, Git-Repository und AGENTS.md mit den Architekturentscheidungen angelegt?</span><div class="schalter" data-f="0"><button type="button" data-v="1" aria-pressed="false">Ja</button><button type="button" data-v="0" aria-pressed="false">Nein</button></div></div>
-      <div class="frage"><span>2. Können Sie den vorhandenen Code Zeile für Zeile erklären?</span><div class="schalter" data-f="1"><button type="button" data-v="1" aria-pressed="false">Ja</button><button type="button" data-v="0" aria-pressed="false">Nein</button></div></div>
+      <div class="frage"><span>2. Können Sie erklären, welche Datei und welcher Ordner im Repository wofür da ist?</span><div class="schalter" data-f="1"><button type="button" data-v="1" aria-pressed="false">Ja</button><button type="button" data-v="0" aria-pressed="false">Nein</button></div></div>
       <div class="frage"><span>3. Betrifft die nächste Aufgabe mehrere Dateien, zum Beispiel Oberfläche und Rechenkern?</span><div class="schalter" data-f="2"><button type="button" data-v="1" aria-pressed="false">Ja</button><button type="button" data-v="0" aria-pressed="false">Nein</button></div></div>
       <div class="frage"><span>4. Ist Codex oder Claude Code in VS Code installiert und angemeldet?</span><div class="schalter" data-f="3"><button type="button" data-v="1" aria-pressed="false">Ja</button><button type="button" data-v="0" aria-pressed="false">Nein</button></div></div>
       <div class="antwort nur-web" id="e-antwort" aria-live="polite">Beantworten Sie die vier Fragen.</div>
@@ -450,7 +450,7 @@ body.present .artefakt-svg { max-height: 52vh; }
       <figcaption>Bereich Work, Screenshot vom 14.12.2026: (1) Projekt auswählen, (2) Plugins, (3) Modell und Denkaufwand.</figcaption>
     </figure>
     <div>
-      <div class="modus-karte"><b>Chat</b> beantwortet Fragen im Gespräch. Code erscheint als Codeblock im Verlauf; Sie übernehmen ihn selbst. Geeignet für den ersten Programmteil.</div>
+      <div class="modus-karte"><b>Chat</b> beantwortet Fragen im Gespräch. Code erscheint als Codeblock oder als Datei zum Herunterladen; Sie legen ihn im Repository ab. Geeignet für den ersten Programmteil.</div>
       <div class="modus-karte o"><b>Work</b> ist seit Juli 2026 ein Agent für mehrschrittige Aufgaben. Er arbeitet in einer eigenen Umgebung mit Dateien und, wenn in den Datenkontrollen freigegeben, mit Internetzugriff, und liefert fertige Dateien wie Präsentationen oder Tabellen.</div>
       <div class="modus-karte o"><b>Codex</b> ist der Agent für Softwareentwicklung. Er arbeitet als Erweiterung in VS Code, in der Desktop-App von ChatGPT oder im Terminal mit Ihrem Projektordner (Modul 6).</div>
       <p class="leise">Für Code im Repository verweist OpenAI auf Codex, nicht auf Work. OpenAI hat angekündigt, Chat und Work zusammenzuführen; die Oberfläche kann sich deshalb kurzfristig ändern. In den Tarifen Free und Go ist Work nach Drittquellen nur eingeschränkt und nur in der Desktop-App verfügbar (zu prüfen).</p>
@@ -592,12 +592,12 @@ body.present .artefakt-svg { max-height: 52vh; }
   <ol class="schritte">
     <li><b>Kontext</b>Öffnen Sie einen neuen Chat in Ihrem Projekt. Ist die AGENTS.md nicht als Projektanweisung hinterlegt, fügen Sie ihren Inhalt als erste Nachricht ein.</li>
     <li class="ki"><b>Auftrag</b>Fordern Sie genau eine Funktion an: Berechnung, Eingaben mit Einheiten, Ausgabe, Dateiname und einen Testfall mit bekanntem Ergebnis.</li>
-    <li><b>Verstehen</b>Lesen Sie den Code, bevor Sie ihn übernehmen. Fragen Sie nach jeder Zeile, die Sie nicht erklären können.</li>
-    <li><b>Übernehmen</b>Kopieren Sie den Code über die Kopierschaltfläche am Codeblock in die vorgesehene Datei und führen Sie ihn im Terminal mit aktivierter .venv aus.</li>
-    <li><b>Prüfen</b>Vergleichen Sie das Ergebnis mit Ihrer Handrechnung. Eine Fehlermeldung kopieren Sie vollständig mit Datei, Zeile und Fehlerart in den Chat.</li>
-    <li><b>Sichern</b>Committen Sie die geprüfte Funktion mit einer aussagekräftigen Nachricht und pushen Sie sie auf GitHub.</li>
+    <li><b>Verstehen</b>Lassen Sie sich erklären, welche Datei wofür zuständig ist und wie die Dateien zusammenhängen. Fragen Sie nach, bis Sie den Aufbau selbst erläutern können.</li>
+    <li><b>Ablegen</b>Laden Sie die Dateien herunter und legen Sie sie im Repository in die vorgesehenen Ordner: über GitHub im Browser mit Add file → Upload files oder in VS Code.</li>
+    <li><b>Prüfen</b>Lassen Sie den Testfall ausführen, lokal oder in der Codeausführung des Chats, und vergleichen Sie mit Ihrer Handrechnung. Fehlermeldungen geben Sie vollständig in den Chat.</li>
+    <li><b>Sichern</b>Schreiben Sie beim Hochladen eine aussagekräftige Commit-Nachricht, etwa „Rechenkern Einfeldträger mit Testfall“.</li>
   </ol>
-  <div class="achtung"><b>Achtung:</b> Sprachmodelle rechnen nicht zuverlässig. Ein Ergebnis gilt erst als geprüft, wenn Ihr Programm es berechnet hat und es mit der Handrechnung übereinstimmt. Beim Markieren mit der Maus gehen leicht Einrückungen verloren, die in Python zur Syntax gehören.</div>
+  <div class="achtung"><b>Achtung:</b> Sprachmodelle rechnen nicht zuverlässig. Ein Ergebnis gilt erst als geprüft, wenn Ihr Programm es berechnet hat und es mit der Handrechnung übereinstimmt.</div>
 </section>
 
 <!-- ======================================================= Modul 6 Agent -->
@@ -754,13 +754,13 @@ body.present .artefakt-svg { max-height: 52vh; }
       </div>
       <div class="fb"></div>
     </div>
-    <div class="qc" data-correct="b" data-fb="Im Chat sieht die KI nur, was Sie einfügen oder hochladen. In Ihre Dateien gelangt der Code erst, wenn Sie ihn kopieren und in VS Code speichern.">
-      <p class="q"><small>Chat</small>Wer schreibt beim Arbeiten im Chat den Code in die Dateien Ihres Projektordners?</p>
+    <div class="qc" data-correct="b" data-fb="Im Chat erzeugt die KI die Dateien, Sie legen sie im Repository ab. Deshalb müssen Sie erläutern können, welche Datei und welcher Ordner wofür da ist.">
+      <p class="q"><small>Chat</small>Wer legt beim Arbeiten im Chat die Dateien in Ihr Repository?</p>
       <div class="opts">
         <button type="button" class="opt" data-k="a"><span class="pre">A</span>Der Chat speichert den Code automatisch im Repository.</button>
-        <button type="button" class="opt" data-k="b"><span class="pre">B</span>Sie selbst, indem Sie den Code in VS Code übernehmen.</button>
-        <button type="button" class="opt" data-k="c"><span class="pre">C</span>VS Code lädt den Code aus dem Chat herunter.</button>
-        <button type="button" class="opt" data-k="d"><span class="pre">D</span>GitHub überträgt den Code beim nächsten Push.</button>
+        <button type="button" class="opt" data-k="b"><span class="pre">B</span>Sie selbst, etwa über GitHub im Browser oder VS Code.</button>
+        <button type="button" class="opt" data-k="c"><span class="pre">C</span>VS Code holt die Dateien selbständig aus dem Chat.</button>
+        <button type="button" class="opt" data-k="d"><span class="pre">D</span>GitHub übernimmt den Chatverlauf beim nächsten Push.</button>
       </div>
       <div class="fb"></div>
     </div>
@@ -799,13 +799,13 @@ body.present .artefakt-svg { max-height: 52vh; }
   <h2>Checkliste für den ersten Programmteil</h2>
   <ul class="check" id="c-liste">
     <li><label><input type="checkbox"><span>Die Architekturfragen sind beantwortet und in der AGENTS.md festgehalten.</span></label></li>
-    <li><label><input type="checkbox"><span>Der Projektordner mit .venv, requirements.txt und AGENTS.md ist angelegt.</span></label></li>
+    <li><label><input type="checkbox"><span>Das Repository enthält requirements.txt und AGENTS.md.</span></label></li>
     <li><label><input type="checkbox"><span>Das Repository liegt auf GitHub und ist wie in der Aufgabenstellung beschrieben freigegeben.</span></label></li>
     <li><label><input type="checkbox"><span>Die Rechenfunktion für ein TM-Thema steht in einem eigenen Modul.</span></label></li>
     <li><label><input type="checkbox"><span>Ein Testfall mit Handrechnung ist dokumentiert, und das Programm liefert dasselbe Ergebnis.</span></label></li>
     <li><label><input type="checkbox"><span>Der Startblock <code>if __name__ == "__main__":</code> ruft die Funktion mit dem Testfall auf.</span></label></li>
-    <li><label><input type="checkbox"><span>Sie können jede Zeile der Funktion erklären.</span></label></li>
-    <li><label><input type="checkbox"><span>Die Änderungen sind committet und auf GitHub gepusht.</span></label></li>
+    <li><label><input type="checkbox"><span>Sie können erläutern, welche Datei und welcher Ordner im Repository wofür da ist.</span></label></li>
+    <li><label><input type="checkbox"><span>Alle Dateien liegen mit aussagekräftigen Commit-Nachrichten auf GitHub.</span></label></li>
     <li><label><input type="checkbox"><span>Die Einstellung zum Training ist in ChatGPT oder Claude geprüft.</span></label></li>
   </ul>
   <p class="leise nur-web" id="c-stand">0 von 9 Punkten erledigt. Der Stand wird in diesem Browser gespeichert.</p>
@@ -857,7 +857,7 @@ window.VL_SEITE = function (K) {
       }
       var cls = "chat", txt;
       if (antw[0] === 0) txt = "<b>Chat.</b> Richten Sie zuerst den Projektordner ein und beantworten Sie die Architekturfragen in der AGENTS.md. Den Chat können Sie fragen, wenn dabei ein Schritt nicht gelingt.";
-      else if (antw[1] === 0) txt = "<b>Chat.</b> Lassen Sie sich den vorhandenen Code erklären, bevor neuer Code hinzukommt.";
+      else if (antw[1] === 0) txt = "<b>Chat.</b> Lassen Sie sich den Aufbau des Repositorys erklären, bevor neue Dateien hinzukommen.";
       else if (antw[2] === 0) txt = "<b>Chat.</b> Für eine einzelne Funktion in einer Datei bringt ein Agent kaum Zeitgewinn.";
       else if (antw[3] === 0) { cls = "agent"; txt = "<b>Agent sinnvoll.</b> Installieren Sie zuerst eine der Erweiterungen (Modul 6) oder arbeiten Sie bis dahin im Chat weiter."; }
       else { cls = "agent"; txt = "<b>Agent.</b> Committen Sie vor dem Auftrag, lassen Sie zuerst einen Plan erstellen und prüfen Sie die Änderungen im Diff."; }
