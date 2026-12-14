@@ -32,6 +32,17 @@
 .btn.bremse { background: var(--error); color: #fff; }
 .btn.aktiv-taste { box-shadow: inset 0 0 0 3px rgba(0,0,0,0.25); }
 .formel { font-family: var(--mono); background: #fff; border: 1px solid var(--border); border-left: 5px solid var(--thws-orange); border-radius: 8px; padding: 0.45rem 0.8rem; margin: 0.5rem 0; }
+.drei-schritte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; margin-bottom: 0.7rem; }
+@media (max-width: 820px) { .drei-schritte { grid-template-columns: 1fr; } }
+.drei-schritte .karte p { font-size: 0.93rem; margin: 0.3rem 0; }
+.drei-schritte .formel { text-align: center; font-weight: 700; color: var(--thws-navy); }
+table.vergleich-neuron { font-size: 0.88rem; margin-top: 0.4rem; }
+table.vergleich-neuron td:first-child { color: var(--muted); }
+body.present #schritte .karte p, body.present #einstieg p, body.present #einstieg td { font-size: 0.85rem; }
+body.present #neuron figcaption { display: none; }
+body.present #neuron .merke { font-size: 0.84rem; }
+body.present #neuron .auftrag { font-size: 0.88rem; }
+body.present #schritte .formel.gross { font-size: 1.3rem; padding: 0.4rem; }
 .formel.gross { font-size: 1.7rem; text-align: center; color: var(--thws-navy); font-weight: 700; padding: 0.7rem; }
 .kette { font-family: var(--mono); font-size: 0.92rem; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 0.35rem 0.7rem; margin-top: 0.5rem; line-height: 1.6; }
 .kette b { color: var(--thws-orange-hover); }
@@ -133,9 +144,8 @@ table.formeln td:last-child { font-family: var(--mono); font-size: 0.84rem; }
   <div class="topbar-inner">
     <div class="brand">M5 Programmieren <span>· KI-Labor</span></div>
     <nav>
-      <a href="#einstieg">Einstieg</a>
-      <a href="#m1">1 Neuron</a>
-      <a href="#m2">2 Einparken</a>
+      <a href="#m1">1 Aufgabe</a>
+      <a href="#m2">2 Neuron</a>
       <a href="#m3">3 Training</a>
       <a href="#m4">4 Netz</a>
       <a href="#m5">5 Token</a>
@@ -143,7 +153,7 @@ table.formeln td:last-child { font-family: var(--mono); font-size: 0.84rem; }
     </nav>
     <div class="tools">
       <button type="button" id="present" title="Eine Folie je Bildschirm; blättern mit den Pfeiltasten">Vortrag</button>
-      <a id="pdf" class="pdf-btn" href="pdf/ki_labor.pdf" download="M5 KI-Labor -03.0- 14.12.26 CH.pdf" title="Diese Seite als PDF herunterladen, mit eingetragenen Lösungen">↓ PDF</a>
+      <a id="pdf" class="pdf-btn" href="pdf/ki_labor.pdf" download="M5 KI-Labor -04.0- 14.12.26 CH.pdf" title="Diese Seite als PDF herunterladen, mit eingetragenen Lösungen">↓ PDF</a>
     </div>
   </div>
 </header>
@@ -171,8 +181,9 @@ table.formeln td:last-child { font-family: var(--mono); font-size: 0.84rem; }
   <h2>Lernziele und Ablauf</h2>
   <div class="goals">
     <div class="goal"><h4>Das Neuron</h4><ul>
+      <li>die Einparkaufgabe als Regel vom Abstand zur Pedalstellung beschreiben</li>
       <li>den Rechenweg a = tanh(w · x + b) mit eigenen Zahlen nachvollziehen</li>
-      <li>die Wirkung von Gewicht und Schwellwert beschreiben</li></ul></div>
+      <li>die Wirkung von Gewicht und Schwellwert am Pedal beschreiben</li></ul></div>
     <div class="goal"><h4>Training und Test</h4><ul>
       <li>den Fehler (Loss) als Maß für die Abweichung vom Ziel verwenden</li>
       <li>erklären, warum ein trainiertes Modell nur unter den geprüften Bedingungen zuverlässig arbeitet</li></ul></div>
@@ -186,8 +197,8 @@ table.formeln td:last-child { font-family: var(--mono); font-size: 0.84rem; }
       <li>erklären, wie die Ausgabeschicht mit einem Neuron je Token das nächste Token bestimmt</li></ul></div>
   </div>
   <div class="module-liste">
-    <a href="#m1"><b>1 · Das künstliche Neuron</b><small>Board 1 · 10 min</small></a>
-    <a href="#m2"><b>2 · Einparken</b><small>Boards 2 und 3 · 15 min</small></a>
+    <a href="#m1"><b>1 · Die Aufgabe: Einparken</b><small>Board 1 · 5 min</small></a>
+    <a href="#m2"><b>2 · Das künstliche Neuron</b><small>Boards 2 und 3 · 20 min</small></a>
     <a href="#m3"><b>3 · Training und Test</b><small>Boards 4 und 5 · 15 min</small></a>
     <a href="#m4"><b>4 · Vom Neuron zum Netz</b><small>Boards 6 bis 10 · 35 min</small></a>
     <a href="#m5"><b>5 · Vom Neuron zum Token</b><small>Boards 11 und 12 · 20 min</small></a>
@@ -195,8 +206,50 @@ table.formeln td:last-child { font-family: var(--mono); font-size: 0.84rem; }
   </div>
 </section>
 
+<!-- ======================================================= Modul 1 -->
+<section class="folie modul" id="m1">
+  <div class="mnr">1</div>
+  <p class="kicker">Modul 1 <span class="dauer">5 min</span></p>
+  <h2>Die Aufgabe: Einparken</h2>
+  <p>Ein Auto soll 1,0 m vor der Garagenwand anhalten. Ein Sensor misst den Abstand zur Wand, ein Pedal wirkt als Gas und als Bremse. Zuerst steuern Sie das Auto selbst.</p>
+</section>
+<section class="folie" id="hand">
+  <p class="kicker">Board 1 · einzeln · 5 min</p>
+  <h2>Einparken von Hand</h2>
+  <canvas class="cv park-cv" id="h-cv" aria-label="Simulation: Auto vor einer Garage, grüner Zielstreifen 1,0 m vor der Wand."></canvas>
+  <div class="anzeigen">
+    <div class="anz"><small>Abstand zur Wand</small><b id="h-d">14,00 m</b></div>
+    <div class="anz"><small>Geschwindigkeit</small><b id="h-v">0 km/h</b></div>
+    <div class="anz"><small>Zeit</small><b id="h-t">0,0 s</b></div>
+    <div class="anz"><small>Pedal</small><b id="h-u">0 %</b><div class="pedal"><i id="h-pedal"></i></div></div>
+  </div>
+  <div class="zwei gleich">
+    <div>
+      <div class="fahren no-print">
+        <button type="button" class="btn primary halten" id="h-gas">Gas ↑</button>
+        <button type="button" class="btn bremse halten" id="h-bremse">Bremse ↓</button>
+        <button type="button" class="btn outline" id="h-neu">Zurücksetzen</button>
+      </div>
+      <ul class="versuche no-print" id="h-liste"></ul>
+      <div class="fb" id="h-fb"></div>
+      <div class="merke" data-schritt><b>Merke:</b> Wer einparkt, folgt einer Regel: Ist die Wand weit weg, gibt man Gas; kommt sie näher, bremst man. Die Regel macht aus einer Zahl, dem Abstand, eine andere Zahl, die Pedalstellung zwischen −1 (Vollbremsung) und +1 (Vollgas). Diese Regel soll im nächsten Modul ein künstliches Neuron übernehmen.</div>
+    </div>
+    <div>
+      <div class="auftrag"><b>Aufgabe:</b> Bringen Sie das Auto im grünen Streifen 1,0 m vor der Wand zum Stehen. Halten Sie dazu die Schaltflächen Gas und Bremse gedrückt oder verwenden Sie die Pfeiltasten ↑ (Gas) und ↓ (Bremse).</div>
+      <p class="leise">Ohne Gas und Bremse rollt das Auto weiter und verliert nur langsam an Geschwindigkeit. Der Fehler (englisch Loss) ist der Abstand zwischen Fahrzeugfront und Ziellinie in Zentimetern; ein Aufprall wird mit 1&nbsp;000 cm gewertet.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= Modul 2 -->
+<section class="folie modul" id="m2">
+  <div class="mnr">2</div>
+  <p class="kicker">Modul 2 <span class="dauer">20 min</span></p>
+  <h2>Das künstliche Neuron</h2>
+  <p>Ein künstliches Neuron macht aus einer Eingangszahl eine Ausgangszahl. Wie es das tut, legen zwei Parameter fest: das Gewicht und der Schwellwert. Am Ende des Moduls steuert ein Neuron das Auto.</p>
+</section>
 <section class="folie" id="einstieg">
-  <p class="kicker">Einstieg · alle · 5 min</p>
+  <p class="kicker">Modul 2 · alle · 5 min</p>
   <h2>Nervenzelle und künstliches Neuron</h2>
   <div class="zwei">
     <figure class="bild">
@@ -227,83 +280,70 @@ table.formeln td:last-child { font-family: var(--mono); font-size: 0.84rem; }
       </svg>
     </figure>
     <div>
-      <p>Eine Nervenzelle erhält Reize und gibt einen Impuls weiter, wenn der Reiz stark genug ist. Das künstliche Neuron bildet dieses Verhalten stark vereinfacht mit einer einzigen Formel nach.</p>
-      <div class="formel gross">a = tanh(w · x + b)</div>
-      <dl class="symbole">
-        <dt>x</dt><dd>Eingabewert, zum Beispiel ein Messwert</dd>
-        <dt>w</dt><dd>Gewicht (englisch weight): verstärkt oder schwächt den Eingabewert</dd>
-        <dt>b</dt><dd>Schwellwert (englisch bias): verschiebt den Eingabewert, ab dem das Neuron ein positives Signal ausgibt</dd>
-        <dt>tanh</dt><dd>Aktivierungsfunktion (Tangens hyperbolicus): begrenzt das Ergebnis auf Werte zwischen −1 und +1</dd>
-        <dt>a</dt><dd>Ausgabewert, auch Aktivierung genannt</dd>
-      </dl>
+      <p>Eine Nervenzelle empfängt Reize, etwa Licht auf der Netzhaut oder eine Berührung, und gibt einen Impuls weiter, zum Beispiel an einen Muskel. Das künstliche Neuron vereinfacht das stark: Eine Zahl geht hinein, eine Zahl kommt heraus.</p>
+      <p>Was die Zahlen bedeuten, legt die Anwendung fest. Bei der Bilderkennung ist der Eingabewert die Helligkeit eines Bildpunkts, beim Einparken der gemessene Abstand zur Wand.</p>
+      <table class="vergleich-neuron">
+        <thead><tr><th>Nervenzelle</th><th>Künstliches Neuron</th><th>Einparken</th></tr></thead>
+        <tbody>
+          <tr><td>Reiz</td><td>Eingabewert x</td><td>Abstand d zur Wand</td></tr>
+          <tr><td>Verstärkung des Reizes</td><td>Gewicht w</td><td>wie stark das Pedal auf den Abstand reagiert</td></tr>
+          <tr><td>Reizschwelle</td><td>Schwellwert b</td><td>ab welchem Abstand gebremst wird</td></tr>
+          <tr><td>Impuls</td><td>Ausgabewert a</td><td>Pedalstellung zwischen −1 und +1</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
 
-<!-- ======================================================= Modul 1 -->
-<section class="folie modul" id="m1">
-  <div class="mnr">1</div>
-  <p class="kicker">Modul 1 <span class="dauer">10 min</span></p>
-  <h2>Das künstliche Neuron</h2>
-  <p>Gewicht und Schwellwert bestimmen, wie das Neuron auf einen Eingabewert reagiert.</p>
+<section class="folie" id="schritte">
+  <p class="kicker">Modul 2 · alle · 5 min</p>
+  <h2>Die Formel in drei Schritten</h2>
+  <div class="drei-schritte">
+    <div class="karte" data-schritt><h4>1 · Verstärken oder abschwächen</h4>
+      <p>Das Neuron multipliziert den Eingabewert mit dem Gewicht w.</p>
+      <div class="formel">w · x</div>
+      <p>w = 2 verstärkt: 3 · 2 = 6.<br>w = 0,5 schwächt ab: 3 · 0,5 = 1,5.</p></div>
+    <div class="karte" data-schritt><h4>2 · Schwellwert</h4>
+      <p>Das Signal soll erst ab einer bestimmten Stärke wirken. Dazu wird der Schwellwert b addiert, hier b = −6.</p>
+      <div class="formel">w · x + b</div>
+      <p>3 · 2 − 6 = 0: keine Wirkung.<br>5 · 2 − 6 = 4: Das Signal wirkt.</p></div>
+    <div class="karte" data-schritt><h4>3 · Begrenzen</h4>
+      <p>Eine Nervenzelle sendet keinen beliebig starken Impuls. Die Funktion tanh (Tangens hyperbolicus) begrenzt das Ergebnis auf Werte zwischen −1 und +1.</p>
+      <div class="formel">tanh(w · x + b)</div>
+      <p>tanh(0) = 0 · tanh(4) = 0,999 · tanh(−4) = −0,999</p></div>
+  </div>
+  <div class="zwei textlinks" data-schritt>
+    <div class="formel gross">a = tanh(w · x + b)</div>
+    <dl class="symbole">
+      <dt>x</dt><dd>Eingabewert; beim Einparken der Abstand d in m</dd>
+      <dt>w</dt><dd>Gewicht (englisch weight)</dd>
+      <dt>b</dt><dd>Schwellwert (englisch bias)</dd>
+      <dt>a</dt><dd>Ausgabewert, auch Aktivierung; beim Einparken das Pedal: +1 Vollgas, 0 kein Pedal, −1 Vollbremsung</dd>
+    </dl>
+  </div>
 </section>
 
 <section class="folie" id="neuron">
-  <p class="kicker">Board 1 · einzeln · 5 min</p>
-  <h2>Gewicht und Schwellwert</h2>
+  <p class="kicker">Board 2 · einzeln · 5 min</p>
+  <h2>Gewicht und Schwellwert am Pedal</h2>
   <div class="zwei">
     <figure class="bild">
-      <svg id="n1-plot" viewBox="0 0 540 310" role="img" aria-label="Diagramm: Ausgabe a des Neurons über dem Eingang x von 0 bis 14."></svg>
-      <figcaption>Orange: Ausgabewert a mit Aktivierungsfunktion. Grau gestrichelt: w · x + b ohne Aktivierungsfunktion. Orange gestrichelt: Vorzeichenwechsel bei x = −b/w. Der Punkt markiert den eingestellten Eingabewert.</figcaption>
-      <div class="merke" data-schritt><b>Merke:</b> Das Gewicht bestimmt die Steigung der Kurve; ein negatives Gewicht kehrt sie um. Der Schwellwert verschiebt die Stelle, an der der Ausgabewert das Vorzeichen wechselt. Ohne Aktivierungsfunktion wächst der Ausgabewert unbegrenzt.</div>
+      <svg id="n1-plot" viewBox="0 0 540 310" role="img" aria-label="Diagramm: Pedalstellung a des Neurons über dem Abstand d von 0 bis 14 m; oberhalb der Nulllinie Gas, unterhalb Bremse."></svg>
+      <figcaption>Orange: Pedalstellung a für jeden Abstand. Grau gestrichelt: w · x + b ohne Begrenzung durch tanh. Orange gestrichelt: Umschaltpunkt von Gas auf Bremse bei x = −b/w. Der Punkt markiert den eingestellten Abstand.</figcaption>
+      <div class="merke" data-schritt><b>Merke:</b> Das Gewicht bestimmt, wie stark das Pedal auf eine Änderung des Abstands reagiert; ein negatives Gewicht kehrt die Wirkung um. Der Schwellwert legt fest, bei welchem Abstand das Pedal von Gas auf Bremse wechselt, nämlich bei x = −b/w. Ohne tanh wächst der Ausgabewert unbegrenzt, ein Pedal kann aber höchstens Vollgas geben.</div>
     </figure>
     <div>
       <div class="werkzeug no-print">
-        <label>Eingabewert x <span id="n1-xv"></span><input type="range" id="n1-x" min="0" max="14" step="0.1" value="5"></label>
+        <label>Abstand d = Eingabewert x in m <span id="n1-xv"></span><input type="range" id="n1-x" min="0" max="14" step="0.1" value="5"></label>
         <label>Gewicht w <span id="n1-wv"></span><input type="range" id="n1-w" min="-3" max="3" step="0.1" value="1"></label>
         <label>Schwellwert b <span id="n1-bv"></span><input type="range" id="n1-b" min="-10" max="10" step="0.5" value="0"></label>
         <div class="zeile schalter"><button type="button" id="n1-tanh" aria-pressed="true">Aktivierungsfunktion tanh</button></div>
       </div>
       <div class="kette" id="n1-kette"></div>
-      <div class="auftrag"><b>Aufgabe:</b> Stellen Sie w und b so ein, dass der Ausgabewert bei x = 3 höchstens 0 und bei x = 5 mindestens 0,9 beträgt.
+      <div class="auftrag"><b>Aufgabe:</b> Das Neuron soll bei 5 m Abstand fast Vollgas geben (a mindestens 0,9) und bei 3 m Abstand kein Gas mehr geben (a höchstens 0). Stellen Sie w und b entsprechend ein.
         <div class="zeile no-print" style="margin-top:0.4rem"><button type="button" class="btn primary" id="n1-check">Prüfen</button></div></div>
       <div class="fb" id="n1-fb"></div>
-      <div class="loesung"><p><b>Eine Lösung:</b> w = 1, b = −3. Bei x = 3 ergibt sich tanh(0) = 0, bei x = 5 tanh(2) = 0,96. Ebenso möglich ist w = 2, b = −6. Der Ausgabewert wechselt bei x = −b/w das Vorzeichen.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- ======================================================= Modul 2 -->
-<section class="folie modul" id="m2">
-  <div class="mnr">2</div>
-  <p class="kicker">Modul 2 <span class="dauer">15 min</span></p>
-  <h2>Einparken</h2>
-  <p>Ein Auto soll 1,0 m vor der Garagenwand anhalten. Zuerst steuern Sie das Auto selbst, danach steuert es ein Neuron.</p>
-</section>
-
-<section class="folie" id="hand">
-  <p class="kicker">Board 2 · einzeln · 5 min</p>
-  <h2>Einparken von Hand</h2>
-  <canvas class="cv park-cv" id="h-cv" aria-label="Simulation: Auto vor einer Garage, grüner Zielstreifen 1,0 m vor der Wand."></canvas>
-  <div class="anzeigen">
-    <div class="anz"><small>Abstand zur Wand</small><b id="h-d">14,00 m</b></div>
-    <div class="anz"><small>Geschwindigkeit</small><b id="h-v">0 km/h</b></div>
-    <div class="anz"><small>Zeit</small><b id="h-t">0,0 s</b></div>
-    <div class="anz"><small>Pedal</small><b id="h-u">0 %</b><div class="pedal"><i id="h-pedal"></i></div></div>
-  </div>
-  <div class="zwei gleich">
-    <div>
-      <div class="fahren no-print">
-        <button type="button" class="btn primary halten" id="h-gas">Gas ↑</button>
-        <button type="button" class="btn bremse halten" id="h-bremse">Bremse ↓</button>
-        <button type="button" class="btn outline" id="h-neu">Zurücksetzen</button>
-      </div>
-      <ul class="versuche no-print" id="h-liste"></ul>
-      <div class="fb" id="h-fb"></div>
-    </div>
-    <div>
-      <div class="auftrag"><b>Aufgabe:</b> Bringen Sie das Auto im grünen Streifen 1,0 m vor der Wand zum Stehen. Halten Sie dazu die Schaltflächen Gas und Bremse gedrückt oder verwenden Sie die Pfeiltasten ↑ (Gas) und ↓ (Bremse).</div>
-      <p class="leise">Ohne Gas und Bremse rollt das Auto weiter und verliert nur langsam an Geschwindigkeit. Der Fehler (englisch Loss) ist der Abstand zwischen Fahrzeugfront und Ziellinie in Zentimetern; ein Aufprall wird mit 1&nbsp;000 cm gewertet.</p>
+      <div class="loesung"><p><b>Eine Lösung:</b> w = 1, b = −3. Bei 3 m ergibt sich tanh(0) = 0, bei 5 m tanh(2) = 0,96. Ebenso möglich ist w = 2, b = −6, also das Zahlenbeispiel der vorigen Folie. Das Pedal wechselt bei −b/w = 3 m von Gas auf Bremse.</p></div>
     </div>
   </div>
 </section>
@@ -1078,8 +1118,12 @@ window.VL_SEITE = function (K) {
       svg.appendChild(s("text", { x: px0 - 8, y: PY(a) + 4, "text-anchor": "end", "font-size": 12, fill: "#475569" }, f(a, a % 1 ? 1 : 0)));
     });
     for (var x = 0; x <= 14; x += 2) svg.appendChild(s("text", { x: PX(x), y: py1 + 18, "text-anchor": "middle", "font-size": 12, fill: "#475569" }, x));
-    svg.appendChild(s("text", { x: (px0 + px1) / 2, y: 304, "text-anchor": "middle", "font-size": 13, fill: "#002B49", "font-weight": 700 }, "Eingabewert x"));
-    svg.appendChild(s("text", { x: 14, y: (py0 + py1) / 2, "text-anchor": "middle", "font-size": 13, fill: "#002B49", "font-weight": 700, transform: "rotate(-90 14 " + (py0 + py1) / 2 + ")" }, "Ausgabewert a"));
+    svg.appendChild(s("text", { x: (px0 + px1) / 2, y: 304, "text-anchor": "middle", "font-size": 13, fill: "#002B49", "font-weight": 700 }, "Abstand d zur Wand in m (Eingabewert x)"));
+    svg.appendChild(s("text", { x: 14, y: (py0 + py1) / 2, "text-anchor": "middle", "font-size": 13, fill: "#002B49", "font-weight": 700, transform: "rotate(-90 14 " + (py0 + py1) / 2 + ")" }, "Pedal a"));
+    svg.insertBefore(s("rect", { x: px0, y: PY(1.25), width: px1 - px0, height: PY(0) - PY(1.25), fill: "#FFF4EC" }), svg.firstChild.nextSibling);
+    svg.insertBefore(s("rect", { x: px0, y: PY(0), width: px1 - px0, height: PY(-1.25) - PY(0), fill: "#EEF4FA" }), svg.firstChild.nextSibling);
+    svg.appendChild(s("text", { x: px1 - 6, y: PY(1.1), "text-anchor": "end", "font-size": 12, "font-weight": 700, fill: "#D95A00" }, "Gas"));
+    svg.appendChild(s("text", { x: px1 - 6, y: PY(-1.0), "text-anchor": "end", "font-size": 12, "font-weight": 700, fill: "#1E4E79" }, "Bremse"));
     var g = s("g", { "clip-path": "url(#n1-clip)" }); svg.appendChild(g);
     var us = s("line", { y1: py0, y2: py1, stroke: "#FF6A00", "stroke-width": 1.5, "stroke-dasharray": "5 5" }); g.appendChild(us);
     var lin = s("path", { fill: "none", stroke: "#94A3B8", "stroke-width": 2, "stroke-dasharray": "6 5" }); g.appendChild(lin);
@@ -1099,7 +1143,7 @@ window.VL_SEITE = function (K) {
       var z = w * xv + b, a = akt(z);
       pkt.setAttribute("cx", PX(xv)); pkt.setAttribute("cy", PY(Math.max(-1.25, Math.min(1.25, a))));
       var u = w !== 0 ? -b / w : NaN;
-      if (isFinite(u) && u >= 0 && u <= 14) { us.style.display = ""; us.setAttribute("x1", PX(u)); us.setAttribute("x2", PX(u)); ustext.textContent = "x = −b/w = " + f(u, 2); ustext.setAttribute("x", Math.min(PX(u) + 6, px1 - 110)); }
+      if (isFinite(u) && u >= 0 && u <= 14) { us.style.display = ""; us.setAttribute("x1", PX(u)); us.setAttribute("x2", PX(u)); ustext.textContent = "Umschaltpunkt −b/w = " + f(u, 2) + " m"; ustext.setAttribute("x", Math.min(PX(u) + 6, px1 - 110)); }
       else { us.style.display = "none"; ustext.textContent = ""; }
       $("n1-kette").innerHTML = "w · x = " + f(w, 1) + " · " + f(xv, 1) + " = " + f(w * xv, 2) + "<br>+ b: " + f(w * xv, 2) + " + (" + f(b, 1) + ") = " + f(z, 2) + "<br>" +
         (mitTanh ? "tanh(" + f(z, 2) + ") = <b>a = " + f(a, 2) + "</b>" : "ohne Aktivierungsfunktion: <b>a = " + f(a, 2) + "</b>");
@@ -1110,11 +1154,11 @@ window.VL_SEITE = function (K) {
     $("n1-check").addEventListener("click", function () {
       var w = +$("n1-w").value, b = +$("n1-b").value, a3 = akt(3 * w + b), a5 = akt(5 * w + b), fb = $("n1-fb");
       if (a3 <= 0.001 && a5 >= 0.9) {
-        fb.className = "fb ok"; fb.textContent = "Richtig. Bei x = 3 ist a = " + f(a3, 2) + ", bei x = 5 ist a = " + f(a5, 2) + ". Das Neuron gibt ab x = " + f(-b / w, 2) + " ein positives Signal aus.";
+        fb.className = "fb ok"; fb.textContent = "Richtig. Bei 3 m ist a = " + f(a3, 2) + ", bei 5 m ist a = " + f(a5, 2) + ". Oberhalb von " + f(-b / w, 2) + " m gibt das Neuron Gas, darunter bremst es.";
         Score.award("n1", 1);
       } else {
         fb.className = "fb no";
-        fb.textContent = "Noch nicht: Bei x = 3 ist a = " + f(a3, 2) + (a3 > 0.001 ? " (soll höchstens 0 sein)" : "") + ", bei x = 5 ist a = " + f(a5, 2) + (a5 < 0.9 ? " (soll mindestens 0,9 sein)" : "") + ". Hinweis: Der Ausgabewert wechselt bei x = −b/w das Vorzeichen.";
+        fb.textContent = "Noch nicht: Bei 3 m ist a = " + f(a3, 2) + (a3 > 0.001 ? " (soll höchstens 0 sein)" : "") + ", bei 5 m ist a = " + f(a5, 2) + (a5 < 0.9 ? " (soll mindestens 0,9 sein)" : "") + ". Hinweis: Das Pedal wechselt bei −b/w von Gas auf Bremse.";
       }
     });
     upd();
